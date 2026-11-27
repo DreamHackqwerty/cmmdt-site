@@ -160,3 +160,47 @@
     }
   });
 })();
+
+// Current version and total downloads for each product, live from GitHub.
+// The page already shows the numbers from the last update; these refresh them.
+(() => {
+  'use strict';
+  const repos = [...new Set([...document.querySelectorAll('[data-gh-repo],[data-gh-downloads]')]
+    .map(el => el.dataset.ghRepo || el.dataset.ghDownloads))];
+  if (!repos.length) return;
+  const TTL = 10 * 60 * 1000;   // GitHub allows 60 unauthenticated requests an hour
+  const versionOf = r => {
+    for (const text of [r.tag_name, r.name, ...(r.assets || []).map(a => a.name)]) {
+      const m = /v?(\d+(?:\.\d+)+)/i.exec(text || '');
+      if (m) return m[1];
+    }
+    return null;
+  };
+  async function stats(repo) {
+    const key = 'gh-stats:' + repo;
+    try {
+      const hit = JSON.parse(localStorage.getItem(key) || 'null');
+      if (hit && Date.now() - hit.at < TTL) return hit;
+    } catch (e) {}
+    const res = await fetch(`https://api.github.com/repos/DreamHackqwerty/${repo}/releases?per_page=100`,
+      {headers: {Accept: 'application/vnd.github+json'}});
+    if (!res.ok) throw new Error(res.status);
+    const releases = (await res.json()).filter(r => !r.draft);
+    const latest = releases.find(r => !r.prerelease) || releases[0];
+    const out = {
+      at: Date.now(),
+      version: latest ? versionOf(latest) : null,
+      downloads: releases.reduce((sum, r) => sum + (r.assets || []).reduce((s, a) => s + (a.download_count || 0), 0), 0)
+    };
+    try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) {}
+    return out;
+  }
+  repos.forEach(repo => stats(repo).then(s => {
+    if (s.version) document.querySelectorAll(`[data-gh-repo="${repo}"]`).forEach(el => {
+      el.textContent = 'Current version: ' + el.dataset.ghVersion.replace('{v}', s.version);
+    });
+    document.querySelectorAll(`[data-gh-downloads="${repo}"] b`).forEach(el => {
+      el.textContent = s.downloads.toLocaleString('en-US');
+    });
+  }).catch(() => {}));   // keep the numbers already on the page
+})();

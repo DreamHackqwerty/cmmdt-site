@@ -438,3 +438,4 @@ main,.panel{min-width:0}
 .btn.play-now { padding: 14px 34px; font-size: 16px; font-weight: 600; background: #ff8a3d; border-color: #ff8a3d; color: #1a1006;
   box-shadow: 0 14px 36px -12px rgb(255 138 61 / .7); }
 .btn.play-now:hover { background: #ff9d5c; border-color: #ff9d5c; }
+.ver-dl b { color: var(--fg); font-weight: 600; }
