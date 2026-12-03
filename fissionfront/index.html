@@ -264,6 +264,16 @@ body.cine #bars .bar{height:12vh}
 .slot.r-purgatory{border-color:transparent;background:radial-gradient(rgba(0,0,0,.16) 1.2px,transparent 1.6px) padding-box,linear-gradient(160deg,#ffc8dc,#9e0f3a) padding-box,linear-gradient(90deg,#ffe0ec,#d2042d,#ffe0ec,#d2042d,#ffe0ec) border-box;background-size:7px 7px,auto,200% 100%;animation:purgflow 2.4s linear infinite;box-shadow:0 0 18px rgba(255,80,130,.35)}
 .rar.r-purgatory{background:linear-gradient(90deg,#ffd6e6,#ff2a5a,#ffd6e6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:godtext 2.4s linear infinite;font-weight:800}
 .dtile.r-purgatory{border-color:#ff5a8a}
+.slot.r-zeus::before,.slot.r-zeus::after{content:'';position:absolute;left:50%;top:52%;width:92%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:1;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 0 3px #ffe25a) drop-shadow(0 0 6px rgba(120,190,255,.8))}
+.slot.r-zeus::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polyline points='94.0,50.0 92.7,54.2 91.0,58.1 93.0,63.1 88.1,65.8 89.0,70.8 85.9,74.0 81.8,76.1 81.1,81.1 76.0,81.7 74.2,86.2 69.4,86.4 65.8,88.2 62.6,91.6 59.0,95.2 54.1,91.4 50.0,92.2 45.6,94.6 40.9,96.0 37.1,92.6 33.4,90.0 27.8,91.5 27.2,84.2 20.6,85.8 19.8,80.2 17.7,76.5 15.4,73.1 12.3,70.2 7.5,67.6 9.8,62.2 6.3,58.7 5.3,54.4 6.8,50.0 5.9,45.7 9.6,42.0 10.6,38.0 11.1,33.9 10.2,28.7 13.8,25.8 16.9,22.8 18.5,18.5 22.3,16.2 26.3,14.5 28.4,9.5 32.7,8.2 37.7,9.5 41.3,6.4 45.7,6.1 50.0,3.6 54.5,4.8 58.3,8.2 63.7,5.0 65.9,11.6 70.5,11.7 75.4,12.0 76.5,17.7 81.1,18.9 81.7,24.0 87.5,25.0 90.3,28.5 91.1,33.0 94.4,36.5 92.0,41.6 95.0,45.6 94.0,50.0' fill='none' stroke='%23fff6b0' stroke-width='1.6' stroke-linejoin='round'/><polyline points='94.0,50.0 92.7,54.2 91.0,58.1 93.0,63.1 88.1,65.8 89.0,70.8 85.9,74.0 81.8,76.1 81.1,81.1 76.0,81.7 74.2,86.2 69.4,86.4 65.8,88.2 62.6,91.6 59.0,95.2 54.1,91.4 50.0,92.2 45.6,94.6 40.9,96.0 37.1,92.6 33.4,90.0 27.8,91.5 27.2,84.2 20.6,85.8 19.8,80.2 17.7,76.5 15.4,73.1 12.3,70.2 7.5,67.6 9.8,62.2 6.3,58.7 5.3,54.4 6.8,50.0 5.9,45.7 9.6,42.0 10.6,38.0 11.1,33.9 10.2,28.7 13.8,25.8 16.9,22.8 18.5,18.5 22.3,16.2 26.3,14.5 28.4,9.5 32.7,8.2 37.7,9.5 41.3,6.4 45.7,6.1 50.0,3.6 54.5,4.8 58.3,8.2 63.7,5.0 65.9,11.6 70.5,11.7 75.4,12.0 76.5,17.7 81.1,18.9 81.7,24.0 87.5,25.0 90.3,28.5 91.1,33.0 94.4,36.5 92.0,41.6 95.0,45.6 94.0,50.0' fill='none' stroke='%23ffd23a' stroke-width='4' stroke-opacity='.35' stroke-linejoin='round'/></svg>");animation:zring 1.6s linear infinite,zcrack .18s steps(2) infinite}
+.slot.r-zeus::after{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polyline points='94.0,50.0 94.9,54.4 94.9,58.9 92.2,62.8 90.7,66.9 88.2,70.4 89.2,76.2 83.0,77.1 79.5,79.5 76.9,82.8 73.6,85.3 70.2,87.8 66.3,89.3 62.0,89.7 58.4,92.1 54.2,92.6 50.0,94.4 45.9,91.9 42.0,90.5 37.8,90.3 33.1,90.9 29.6,88.2 24.7,87.8 20.9,85.5 19.3,80.7 18.0,76.3 12.2,75.3 9.8,71.5 10.0,66.6 6.9,63.1 8.1,58.3 3.6,54.6 3.9,50.0 4.4,45.5 4.0,40.8 9.5,37.7 9.1,33.1 9.9,28.6 11.8,24.5 16.5,22.5 20.5,20.5 21.6,15.4 27.0,15.5 28.6,10.0 34.4,12.3 37.3,8.2 41.4,7.0 45.9,8.6 50.0,6.1 54.3,6.2 58.4,7.7 63.5,5.5 67.7,7.2 71.9,9.0 73.5,14.8 76.0,18.3 80.6,19.4 82.1,23.7 87.7,24.8 87.5,30.0 88.5,34.1 90.8,37.6 92.5,41.5 95.3,45.5 94.0,50.0' fill='none' stroke='%23fff6b0' stroke-width='1.6' stroke-linejoin='round'/><polyline points='94.0,50.0 94.9,54.4 94.9,58.9 92.2,62.8 90.7,66.9 88.2,70.4 89.2,76.2 83.0,77.1 79.5,79.5 76.9,82.8 73.6,85.3 70.2,87.8 66.3,89.3 62.0,89.7 58.4,92.1 54.2,92.6 50.0,94.4 45.9,91.9 42.0,90.5 37.8,90.3 33.1,90.9 29.6,88.2 24.7,87.8 20.9,85.5 19.3,80.7 18.0,76.3 12.2,75.3 9.8,71.5 10.0,66.6 6.9,63.1 8.1,58.3 3.6,54.6 3.9,50.0 4.4,45.5 4.0,40.8 9.5,37.7 9.1,33.1 9.9,28.6 11.8,24.5 16.5,22.5 20.5,20.5 21.6,15.4 27.0,15.5 28.6,10.0 34.4,12.3 37.3,8.2 41.4,7.0 45.9,8.6 50.0,6.1 54.3,6.2 58.4,7.7 63.5,5.5 67.7,7.2 71.9,9.0 73.5,14.8 76.0,18.3 80.6,19.4 82.1,23.7 87.7,24.8 87.5,30.0 88.5,34.1 90.8,37.6 92.5,41.5 95.3,45.5 94.0,50.0' fill='none' stroke='%23ffd23a' stroke-width='4' stroke-opacity='.35' stroke-linejoin='round'/></svg>");animation:zring 2.3s linear infinite reverse,zcrack .26s steps(3) infinite}
+@keyframes zring{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes zcrack{0%{opacity:1}50%{opacity:.35}100%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.slot.r-zeus::before,.slot.r-zeus::after{animation:none}}
+.r-olympian{--rc:#ffe28a;--rb1:#d8a420;--rb2:#3a2a04}
+.slot.r-olympian{background:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.6px) padding-box,linear-gradient(160deg,#fffdf6,#f2d68a 55%,#c8961a) padding-box,linear-gradient(90deg,#ffffff,#ffc21a,#ffffff,#ffc21a,#ffffff) border-box;background-size:7px 7px,auto,200% 100%;box-shadow:0 0 18px rgba(255,200,60,.4)}
+.rar.r-olympian{background:linear-gradient(90deg,#ffffff,#ffc21a,#ffffff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.dtile.r-olympian{border-color:#ffd34a}
 .btn.purg{background:linear-gradient(90deg,#ffb6cf,#d2042d);color:#fff;border-color:#ff8ab8}
 .purgbox{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:8px;border:1px solid rgba(255,120,170,.45);background:linear-gradient(140deg,rgba(255,182,207,.12),rgba(210,4,45,.1))}
 .purgbox h4{margin:0;font-size:15px;color:#ffc2d8;letter-spacing:.04em}
@@ -840,7 +850,7 @@ const THEMES = {
   abyss: { ground: 0x173a48, apron: 0x0c2230, tile: [.53, .22, .46], path: [.58, .35, .2], dash: 0x5fe0ff, dashGlow: true, sky: ['#010a16', '#0b3a5a', '#2a8aa0'], fog: '#0f4a5e', fogNear: 45, fogFar: 150, sun: 0x9fdcff, hemi: [0x8fd8ff, 0x0a2030], scenery: 'abyss' },
   arctic: { ground: 0x1d4a66, apron: 0x16384e, tile: [.55, .35, .86], path: [.57, .4, .55], dash: 0x9ff0ff, dashGlow: true, sky: ['#071028', '#1d5a7a', '#9fe0e8'], fog: '#8fb8cc', fogNear: 60, fogFar: 180, sun: 0xdff2ff, hemi: [0xdff2ff, 0x1a3448], scenery: 'iceberg' },
   love: { ground: 0xe890aa, apron: 0x8a3e5e, tile: [.93, .42, .48], path: [.97, .62, .34], dash: 0xfff0f6, sky: ['#1e0a26', '#8a2f5e', '#f08aaa'], fog: '#a85a7c', sun: 0xffc8da, hemi: [0xf0b8cc, 0x3a1228], scenery: 'love' },
-  olympus: { ground: 0xe6dfd0, apron: 0x9a8f7a, tile: [.12, .16, .84], path: [.11, .42, .6], dash: 0xffd34a, dashGlow: true, sky: ['#2a4a8a', '#7aa8e0', '#fff0c8'], fog: '#c8d8f0', sun: 0xfff4d8, hemi: [0xfff8e8, 0x5a6a8a], scenery: 'olympus' },
+  olympus: { ground: 0x6e675c, apron: 0x3e3a33, tile: [.1, .1, .4], path: [.11, .35, .27], dash: 0xffd34a, dashGlow: true, sky: ['#141f40', '#3a5288', '#b8a878'], fog: '#6a7490', sun: 0xb8ac90, hemi: [0x8a8ea0, 0x1c2030], scenery: 'olympus' },
   underworld: { ground: 0x120f16, apron: 0x08060a, tile: [.72, .12, .11], path: [.5, .3, .1], dash: 0x5fffd0, dashGlow: true, sky: ['#030206', '#140820', '#1f4646'], fog: '#120e1a', fogNear: 40, fogFar: 140, sun: 0x6fa8c8, hemi: [0x4a4a7a, 0x040306], scenery: 'underworld' },
   toxic: { ground: 0x2c2633, apron: 0x16121a, tile: [.75, .1, .34], path: [.32, .35, .16], dash: 0x5dff9a, dashGlow: true, sky: ['#0e0818', '#3a1a4a', '#7ac46a'], fog: '#3a3448', sun: 0xd8c8ff, hemi: [0xd0c0ff, 0x1a1420], scenery: 'crystal' },
 };
@@ -932,7 +942,11 @@ const ORB_CHARGE = 40, ORB_CD = 150;
 const DD_CHARGE = 20, DD_CD = 180, SPEEDS = [1, 2, 4, 10], START_GOLD = 600;
 // Infinite unlocks huge speeds; the sim runs as fast as the computer allows within a per-frame budget
 const INF_SPEEDS = [20, 40, 65, 100, 250, 1000, 1000000], SIM_BUDGET = 28;
-const speedList = () => G.mode === 'infinite' ? SPEEDS.concat(INF_SPEEDS) : SPEEDS;
+// Story also gets 100×; Infinite goes up to 1,000,000×
+const STORY_SPEEDS = [100];
+const speedList = () => G.mode === 'infinite' ? SPEEDS.concat(INF_SPEEDS) : G.mode === 'story' ? SPEEDS.concat(STORY_SPEEDS) : SPEEDS;
+// keep the speed inside what the current mode allows (the fastest allowed speed below it)
+const clampSpeed = () => { const L = speedList(); if (!L.includes(G.speed)) G.speed = L.filter(v => v <= G.speed).pop() || 1; };
 const nextSpeed = () => { const L = speedList(), i = L.indexOf(G.speed); return L[(i + 1) % L.length]; };
 const speedLabel = v => (v >= 1e6 ? v / 1e6 + 'M' : v >= 1e4 ? v / 1e3 + 'K' : v) + '×';
 // advance the game by `total` seconds in 0.05 s steps; stops early when the frame budget runs out. returns time simulated
@@ -1497,6 +1511,9 @@ const iceAgeMul = () => G.iceAgeUntil > G.tick ? ICE_DOT : 1;
 // ---- Zeus: Channeling Shock (chains to 4 more enemies) and Supercharged Conduction (every 4th strike on an enemy: +150% shock)
 const ZEUS_KINDS = new Set(['zeus', 'zeusgod', 'zeuspurg']), ZEUS_OLY_KINDS = new Set(['zeusgod', 'zeuspurg']);
 const ZEUS_CHAIN = 4, ZEUS_JUMP = 4.5, ZEUS_COND_EVERY = 4, ZEUS_COND = 1.5;
+// God Spear (Zeus LV 8, his last attack): a giant spear forms above him, plunges into a big circle, sticks for 0.5 s, then explodes
+const SPEAR_LV = 8, SPEAR_R = 4.5, SPEAR_BOOM_R = 5.4, SPEAR_HIT = .35, SPEAR_BOOM = .65, SPEAR_RATE = 2.2, SPEAR_RISE = .4, SPEAR_FLY = .3, SPEAR_STICK = .5;
+const zeusSpear = t => t.kind === 'zeus' && (t.level || 1) >= SPEAR_LV;
 // Godly Demolition (God of Thunder and Ruler, LV 6): every enemy takes +50% damage for 777 s
 const ZD_LV = 6, ZD_CHARGE = 30, ZD_CD = 900, ZD_T = 777, ZD_MUL = 1.5;
 // Absolute Monarchy (Ruler of the Olympians): Poseidon's, Euphrosyne's and the Frozen Emperor's passives at 35%
@@ -2783,7 +2800,7 @@ function buildDecor(th) {
   }
   if (th.scenery === 'olympus') {
     // marble temples and huge clouds around the summit
-    const marb = std(0xf2eee6, .45, 0, { map: TEX.concrete }), gold = phys(0xffd060, .3, .9, .8), cloud = std(0xffffff, .95, 0, { flatShading: true, emissive: 0x6a7a9a, emissiveIntensity: .12 });
+    const marb = std(0xa8a196, .6, 0, { map: TEX.concrete }), gold = phys(0xffd060, .3, .9, .8), cloud = std(0xb0b6c6, .95, 0, { flatShading: true });
     for (let i = 0; i < 18; i++) {
       const [x, z] = farPos(85, 190), w = rand(10, 18), h = rand(8, 16), mg = new THREE.Group();
       const base = new THREE.Mesh(new THREE.BoxGeometry(w + 2, 1.4, w * .7 + 2), marb); base.position.y = .2; mg.add(base);
@@ -4115,6 +4132,7 @@ function zeusUpdate(t, dt) {
   if (best) t.extra.fig.rotation.y = lerpAngle(t.extra.fig.rotation.y, Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z), Math.min(1, dt * 8));
   if (t.sea && t.sea.length) seaUpdate(t, dt, best);
   if (!best || t.cd > 0) return;
+  if (zeusSpear(t)) { t.cd = stat(t, 'rate') * SPEAR_RATE; t.swing = .3; spearLaunch(t, best); return; }
   t.cd = stat(t, 'rate'); t.swing = .3;
   const D = stat(t, 'dmg'), hit = [best]; let cur = best;
   // Channeling Shock: jumps to the nearest enemy not hit yet, up to 4 more
@@ -4127,6 +4145,63 @@ function zeusUpdate(t, dt) {
   addArc(sky, ep(best)); for (let i = 1; i < hit.length; i++) addArc(ep(hit[i - 1]), ep(hit[i]));
   for (const e of hit) zeusHit(t, e, D);
   flashLight(ep(best), 5, 12, 0xfff2a0, 1); G.shake = Math.max(G.shake, .08); SFX.tesla();
+}
+// ---- God Spear
+function godSpearMesh() {
+  return kc('godSpear', () => {
+    const k = new Kit();
+    k.add(cyl(.09, .11, 4.2, 12), MAT.zeusGold, [0, .5, 0]);
+    k.add(cone(.3, 1.3, 8), MAT.bolt, [0, -2.25, 0], [Math.PI, 0, 0]);
+    k.add(rbox(1.1, .14, .18, .04), MAT.zeusGold, [0, -1.55, 0]);
+    for (const sd of [-1, 1]) k.add(cone(.12, .55, 6), MAT.zeusGold, [sd * .62, -1.72, 0], [0, 0, sd * -2.6]);
+    for (let i = 0; i < 4; i++) k.add(torus(.13, .025, 6, 18), MAT.zeusGold, [0, -1.2 + i * .9, 0], [Math.PI / 2, 0, 0]);
+    k.add(ico(.17), MAT.bolt, [0, 2.7, 0]);
+    for (let i = 0; i < 10; i++) { const a = i * 1.3, y = -1.3 + i * .38; k.rod([Math.cos(a) * .2, y, Math.sin(a) * .2], [Math.cos(a + 1.3) * .2, y + .38, Math.sin(a + 1.3) * .2], .02, MAT.bolt); }
+    return k;
+  });
+}
+function spearLaunch(t, e) {
+  const gp = t.group.position, m = godSpearMesh(); m.add(halo(0xfff27a, 3.4, .55));
+  const from = new V3(gp.x, 8, gp.z); m.position.copy(from); m.scale.setScalar(.01); scene.add(m);
+  G.spears = G.spears || []; G.spears.push({ t, mesh: m, from, to: null, target: e, ph: 0, k: 0, D: stat(t, 'dmg'), boomed: false });
+  for (let i = 0; i < (FAST.on ? 8 : 24); i++) FIRE.spawn(from.x + rand(-.8, .8), from.y + rand(-2, 2), from.z + rand(-.8, .8), rand(-1, 1), rand(-1, 1), rand(-1, 1), .5, .35, .06, [1, 1, .85], [1, .85, .2], 1, 1.5);
+  addArc(new V3(gp.x, 2.6, gp.z), from); SFX.charge();
+}
+function spearDamage(sp, R, mul) {
+  const a = G.atk; G.atk = G.towers.includes(sp.t) ? sp.t : null; const R2 = R * R, c = sp.to;
+  try { for (const e of G.enemies) if (!e.dead && (e.pos.x - c.x) ** 2 + (e.pos.z - c.z) ** 2 <= R2 && (!G.atk || canHit(G.atk, e))) zeusHit(sp.t, e, sp.D * mul); } finally { G.atk = a; }
+}
+function updateSpears(dt) {
+  if (!G.spears || !G.spears.length) return;
+  const down = new V3(0, -1, 0);
+  for (const sp of G.spears) {
+    sp.k += dt;
+    if (sp.ph === 0) { // forms above Zeus
+      const u = Math.min(1, sp.k / SPEAR_RISE); sp.mesh.scale.setScalar(.01 + u * 1.6); sp.mesh.rotation.y += dt * 6;
+      if (u >= 1) { sp.ph = 1; sp.k = 0; const e = sp.target; sp.to = e && !e.dead ? predict(e, SPEAR_FLY) : sp.from.clone().setY(0); sp.to.y = 0; SFX.whoosh(); }
+    } else if (sp.ph === 1) { // plunges
+      const u = Math.min(1, sp.k / SPEAR_FLY), dir = sp.to.clone().sub(sp.from).normalize();
+      sp.mesh.quaternion.setFromUnitVectors(down, dir); sp.mesh.position.copy(sp.from).lerp(sp.to.clone().addScaledVector(dir, -2.1), u * u);
+      if (!FAST.on) FIRE.spawn(sp.mesh.position.x, sp.mesh.position.y, sp.mesh.position.z, 0, .5, 0, .25, .5, .1, [1, 1, .9], [1, .8, .2], 1, 1.5);
+      if (u >= 1) {
+        sp.ph = 2; sp.k = 0; spearDamage(sp, SPEAR_R, SPEAR_HIT);
+        addRing(sp.to, SPEAR_R, 0xfff27a, .5); addRing(sp.to, SPEAR_R * .6, 0xffffff, .4); flashLight(sp.to, 6, 14, 0xfff2a0, 1);
+        for (let i = 0; i < (FAST.on ? 10 : 34); i++) { const a = rand(0, 6.28), v = rand(2, 7); SMOKE.spawn(sp.to.x, .3, sp.to.z, Math.cos(a) * v, rand(.5, 2), Math.sin(a) * v, rand(.4, .8), .4, 1.1, C.dust, C.dustDark, .6, 1.4); }
+        G.shake = Math.max(G.shake, .35); SFX.boom(.6);
+      }
+    } else if (sp.ph === 2) { // stuck in the ground, crackling
+      if (Math.random() < dt * 14) addArc(sp.mesh.position.clone().add(new V3(rand(-.3, .3), rand(-.5, 1.5), rand(-.3, .3))), sp.to.clone().add(new V3(rand(-SPEAR_R, SPEAR_R) * .6, .2, rand(-SPEAR_R, SPEAR_R) * .6)));
+      sp.mesh.scale.setScalar(1.6 + Math.sin(sp.k * 40) * .04);
+      if (sp.k >= SPEAR_STICK) {
+        sp.ph = 3; sp.k = 0; spearDamage(sp, SPEAR_BOOM_R, SPEAR_BOOM);
+        addRing(sp.to, SPEAR_BOOM_R, 0xfff27a, .8); addRing(sp.to, SPEAR_BOOM_R * 1.3, 0xffffff, 1); addRing(sp.to, SPEAR_BOOM_R * .5, 0x9fdcff, .6);
+        for (let i = 0; i < (FAST.on ? 30 : 90); i++) { const a = rand(0, 6.28), v = rand(3, 10); FIRE.spawn(sp.to.x, 1, sp.to.z, Math.cos(a) * v, rand(2, 9), Math.sin(a) * v, rand(.4, .9), .5, .08, [1, 1, .9], [1, .75, .15], 1, 1.4, -10); }
+        for (let i = 0; i < (FAST.on ? 2 : 6); i++) { const a = rand(0, 6.28); addArc(sp.to.clone().setY(1), sp.to.clone().add(new V3(Math.cos(a) * SPEAR_BOOM_R, .3, Math.sin(a) * SPEAR_BOOM_R))); }
+        flashLight(sp.to, 12, 22, 0xfff2a0, 2); G.shake = Math.max(G.shake, .6); SFX.boom(1.1); SFX.tesla();
+      }
+    } else { sp.mesh.scale.multiplyScalar(Math.max(0, 1 - dt * 9)); if (sp.k > .25) sp.done = true; }
+  }
+  G.spears = G.spears.filter(sp => { if (sp.done) scene.remove(sp.mesh); return !sp.done; });
 }
 // ---------------------------------------------------------------- Godly Demolition (Zeus | God of Thunder and up)
 function hasZD() { return G.towers.some(t => ZEUS_OLY_KINDS.has(t.kind) && t.level >= ZD_LV); }
@@ -5164,6 +5239,7 @@ function attackInfo(kind, level = 1, nm) {
     : { type: 'full', name: 'Full AOE', note: 'Godly Emission of Happiness · a wave of joy hits every enemy in range · reload 45 s, 20 / 5 / 2.5 s with 1 / 2 / 3 Cupids' }; }
   if (kind === 'mortar') return { type: 'circle', r: stat(t, 'splash'), name: 'Circle AOE', note: `${tiles(stat(t, 'splash'))}-tile blast where shells land` };
   if (kind === 'cryo') return { type: 'full', name: 'Full AOE', note: 'chills everything in range 35% · every 10 s stuns everything in range for 4 s and makes it take +25% damage' };
+  if (kind === 'zeus' && level >= SPEAR_LV) return { type: 'circle', r: SPEAR_R, name: 'Circle AOE', note: `God Spear · plunges into a ${(SPEAR_R / T).toFixed(1)}-tile circle (${SPEAR_HIT * 100}%), then explodes after ${SPEAR_STICK} s (${SPEAR_BOOM * 100}%, ${(SPEAR_BOOM_R / T).toFixed(1)} tiles)` };
   if (ZEUS_KINDS.has(kind)) return { type: 'chain', name: 'Chain', note: `lightning strikes one enemy and jumps to ${ZEUS_CHAIN} more · every ${ZEUS_COND_EVERY}th strike on an enemy shocks it for ${ZEUS_COND * 100}%` };
   if (kind === 'tesla') return { type: 'chain', name: 'Chain', note: `stuns up to ${stat(t, 'chain') + 1} enemies for ${+stat(t, 'stun').toFixed(1)} s · no damage` };
   if (kind === 'fission') return { type: 'circle', r: stat(t, 'splash'), name: 'Circle AOE', note: level >= UNIT_MAX.fission ? `3 missiles per volley at the first 3 enemies · ${tiles(stat(t, 'splash'))}-tile blasts` : `${tiles(stat(t, 'splash'))}-tile missile blast · 3 per volley at LV ${UNIT_MAX.fission}` };
@@ -5355,7 +5431,8 @@ function panelRows(t) {
       if (S.tier === 3) rows.push(['Shatter', 'Enemies slowed by his breath take +35% damage from everyone']);
     }
     if (ZEUS_KINDS.has(t.kind)) {
-      rows.push(['Channeling Shock', `Lightning strikes one enemy and jumps to up to ${ZEUS_CHAIN} more nearby enemies`]);
+      if (t.kind === 'zeus') rows.splice(1, 0, ['Attack', zeusSpear(t) ? 'God Spear' : 'Chain Lightning'], ...(zeusSpear(t) ? [['Blast', `${(SPEAR_R / T).toFixed(1)} tiles, then a ${(SPEAR_BOOM_R / T).toFixed(1)}-tile explosion`]] : [['Next attack', `LV ${SPEAR_LV} · God Spear`]]));
+      rows.push(['Channeling Shock', zeusSpear(t) ? 'Replaced by God Spear at LV 8' : `Lightning strikes one enemy and jumps to up to ${ZEUS_CHAIN} more nearby enemies`]);
       rows.push(['Supercharged Conduction', `Every ${ZEUS_COND_EVERY}th strike on the same enemy sets off a shock for ${ZEUS_COND * 100}% of his damage`]);
       if (ZEUS_OLY_KINDS.has(t.kind)) {
         const gods = [G.hasPos && 'Poseidon', G.euph && 'Euphrosyne', G.hasEmp && 'Frozen Emperor'].filter(Boolean);
@@ -5623,6 +5700,7 @@ function reset() {
   for (const t of G.towers) { scene.remove(t.group); if (t.beam) scene.remove(t.beam); if (t.odin) scene.remove(t.odin.g); (t.bolts || []).forEach(b => scene.remove(b.mesh)); }
   for (const e of G.enemies) removeEnemy(e);
   for (const b of G.bullets) scene.remove(b.mesh); for (const s of G.shells) scene.remove(s.mesh); for (const m of G.missiles) scene.remove(m.mesh); for (const a of (G.apples || [])) scene.remove(a.mesh); if (G.emb && G.emb.hg) scene.remove(G.emb.hg); if (G.owenCine) { scene.remove(G.owenCine.W); if (G.owenCine.fly) scene.remove(G.owenCine.fly.g); } for (const a of (G.loveArrows || [])) scene.remove(a.mesh);
+  for (const sp of (G.spears || [])) scene.remove(sp.mesh); G.spears = [];
   for (const d of G.decals) scene.remove(d.mesh); for (const r of G.rings) scene.remove(r.mesh); for (const a of G.arcs) scene.remove(a.line); for (const sl of G.slashes) scene.remove(sl.mesh); for (const d of G.debris) scene.remove(d.mesh);
   for (const w of G.pwaves) scene.remove(w.mesh); for (const r of G.tridents) scene.remove(r.mesh); for (const f of G.iceFx) scene.remove(f.mesh); for (const f of G.flashes) scene.remove(f.mesh); for (const b of G.breaths) scene.remove(b.g);
   Object.assign(G, { owenPricey: false, owenCine: null, apples: [], loveArrows: [], happy: 0, joyFull: false, joyT: 0, euph: null, cupidN: 0, emb: null, embOn: false, embUsed: false });
@@ -5651,6 +5729,8 @@ const euphSlot1 = (L = PROG.loadout) => !!L && L[5] === 'euphrosyne'; // bonus l
 const rarityCap = (r, L) => r === 'mythic' && euphSlot1(L) ? EUPH_MYTHIC : RARITY_CAP[r];
 const capOf = (k, L) => rarityCap(RARITY[k], L) || Infinity;
 const sameRarityIn = (list, kind) => list.filter(k => k !== kind && RARITY[k] === RARITY[kind]);
+// rarity class for cards and slots; the Ruler of the Olympians gets his own gold-and-white purgatory look
+const rcls = k => `r-${RARITY[k]}${k === 'zeuspurg' ? ' r-olympian' : k === 'zeus' ? ' r-zeus' : ''}`;
 const RARITY = { zeus: 'mythic', zeusgod: 'godly', zeuspurg: 'purgatory', owen: 'secret', cupid: 'epic', euphrosyne: 'purgatory', gunner: 'common', mortar: 'common', tesla: 'rare', oilrig: 'rare', cryo: 'epic', tide: 'legendary', fission: 'mythic', overlord: 'mythic', necro: 'mythic', poseidon: 'godly', wallst: 'legendary', emperor: 'godly' };
 const UNLOCK = { zeus: { how: 'Clear Olympus in Story', p: .5 }, zeusgod: { how: 'Evolve Zeus (select it in Units)', p: 1 }, zeuspurg: { how: 'Evolve Zeus | God of Thunder (select it in Units)', p: 1 }, cupid: { how: 'Clear Love City in Story', p: .75 }, euphrosyne: { how: 'Evolve Cupid (select it in Units)', p: 1 }, fission: { how: 'Evolve Mortar (select it in Units)', p: 1 }, emperor: { how: 'Evolve Cryo Spire (select it in Units)', p: 1 }, wallst: { how: 'Evolve Oil Rig (select it in Units)', p: 1 }, poseidon: { how: 'Evolve TideCrasher (select it in Units)', p: 1 }, tide: { how: 'Defeat the Leviathan of Atlantis', p: 1 }, cryo: { how: 'Clear Frost Pass in Story', p: .25 }, overlord: { how: 'Defeat the Colossus of Crater Zero', p: .45 }, necro: { how: 'Reach wave 50 in Infinite on Crater Zero', p: 1 } };
 const DROPS = { story: { frost: 'cryo', love: 'cupid', olympus: 'zeus' }, raid: { crater: 'overlord', atlantis: 'tide' } };
@@ -5751,7 +5831,7 @@ function dropTiles(mode, map) {
   const out = [], how = mode === 'raid' ? 'defeat the raid boss' : mode === 'story' ? 'clear this stage' : 'clear a wave';
   const unit = (k, badge, chance, p, lines, extra = '') => {
     const own = PROG.owned.includes(k);
-    out.push({ cls: `unit r-${RARITY[k]}${own ? ' own' : ' new'}${extra}`, rar: RARITY[k], icon: THUMB[k] ? `<img src="${THUMB[k]}" alt="">` : `<i class="ph" style="background:${TOWERS[k].color}"></i>`,
+    out.push({ cls: `unit ${rcls(k)}${own ? ' own' : ' new'}${extra}`, rar: RARITY[k], icon: THUMB[k] ? `<img src="${THUMB[k]}" alt="">` : `<i class="ph" style="background:${TOWERS[k].color}"></i>`,
       badge: own ? '✓' : badge, name: TOWERS[k].name, kind: `${RARITY[k]} unit`, chance, p, lines: [own ? ['ok', 'Already in your collection'] : ['', 'Not owned yet'], ...lines] });
   };
   const mat = (m, badge, chance, p, lines, extra = '') => {
@@ -5953,7 +6033,7 @@ function startGame(mode, en) {
   buildWorld(en.map); reset();
   Object.assign(G, { mode, run: en, maxWave: mode === 'infinite' ? 0 : en.waves, hpMul: mode === 'raid' ? RAID_HP_MUL : mode === 'tutorial' ? .5 : 1, started: true, over: false, paused: false });
   if (mode === 'tutorial') { G.gold = 1000; G.speed = 1; }
-  if (mode !== 'infinite' && G.speed > 10) G.speed = 10;
+  clampSpeed();
   cam.target.set(0, 0, 1.5); cam.r = 40; cam.theta = -.28; cam.phi = .92;
   buildHotbar(); $('overlay').hidden = true; ui();
   { const n = planList().length; toast(`${MODE_NAME[mode]} · ${en.name || MAPS[en.map].name}` + (G.maxWave ? ` · hold ${G.maxWave} waves` : '') + (n ? ` · auto placing ${n} unit${n === 1 ? '' : 's'}` : '')); }
@@ -5981,7 +6061,7 @@ function resumeRun() {
     if (s.zjoy) t.zjoy = s.zjoy;
   }
   G.embUsed = !!d.embUsed;
-  if (G.mode !== 'infinite' && G.speed > 10) G.speed = 10;
+  clampSpeed();
   if (d.happy && d.towers.some(x => x.kind === 'euphrosyne')) { G.happy = Math.min(G.embUsed ? EMB_AFTER : JOY_MAX, d.happy); G.joyFull = G.happy >= JOY_FULL; }
   cam.target.set(0, 0, 1.5); cam.r = 40; cam.theta = -.28; cam.phi = .92;
   buildHotbar(); $('overlay').hidden = true; ui();
@@ -6213,7 +6293,7 @@ function buildHotbar() {
   for (let i = 0; i < 6; i++) {
     const kind = LO[i], b = document.createElement('button');
     if (!kind) { b.className = 'slot empty'; b.disabled = true; b.innerHTML = `<span class="k">${i + 1}</span>`; hb.appendChild(b); continue; }
-    b.className = `slot r-${RARITY[kind]}`; b.dataset.kind = kind; b.setAttribute('aria-label', `${TOWERS[kind].name}, ${TOWERS[kind].cost} gold`);
+    b.className = `slot ${rcls(kind)}`; b.dataset.kind = kind; b.setAttribute('aria-label', `${TOWERS[kind].name}, ${TOWERS[kind].cost} gold`);
     b.innerHTML = slotInner(kind, i);
     b.addEventListener('click', () => { audioInit(); G.placing = G.placing === kind ? null : kind; G.selected = null; ui(); });
     hb.appendChild(b);
@@ -6247,7 +6327,7 @@ function unitSheet(kind) {
     ['At max', attackInfo(kind, mx).note]];
   if (kind === 'fission') facts.push(['Abilities', `Sunrise Protocol at LV ${NUKE_LV} · Doomsday Barrage at LV ${mx}`]);
   if (kind === 'overlord') facts.push(['Abilities', `Orbital Lance at LV ${ORB_LV}`]);
-  if (kind === 'zeus') facts.push(['Passive', `Channeling Shock: lightning jumps to up to ${ZEUS_CHAIN} more enemies. Supercharged Conduction: every ${ZEUS_COND_EVERY}th strike on an enemy shocks it for ${ZEUS_COND * 100}% of his damage.`]);
+  if (kind === 'zeus') facts.push(['Passive', `Channeling Shock: lightning jumps to up to ${ZEUS_CHAIN} more enemies. Supercharged Conduction: every ${ZEUS_COND_EVERY}th strike on an enemy shocks it for ${ZEUS_COND * 100}% of his damage.`], [`LV ${SPEAR_LV} attack`, `God Spear: a giant spear forms above him, plunges into a big circle for ${SPEAR_HIT * 100}% damage, sticks for ${SPEAR_STICK} s, then explodes for ${SPEAR_BOOM * 100}% in a wider circle.`]);
   if (kind === 'zeusgod' || kind === 'zeuspurg') facts.push(['Passive', `Channeling Shock and Supercharged Conduction (as Zeus). True Olympian: with Poseidon, Euphrosyne or the Frozen Emperor on the team, he inflicts their status effects and they inflict his Electrified, at 25%.`], [`Active (LV ${ZD_LV}, G)`, `Godly Demolition: every enemy takes +50% damage for ${ZD_T} s. ${ZD_CD} s cooldown.`]);
   if (kind === 'zeuspurg') facts.push(['Absolute Monarchy', 'Every passive of Poseidon (sea creatures at LV 3/5/7/9, Wrath of the Waters), Euphrosyne (his own Happiness, Suppression of Dread, Joy of Wealth) and the Frozen Emperor (Frostbound, Frostbite, Critical Absolution, Subzero Hypothermia, Subzero Cataclysm, Cryotic Intersection) at 35%. He also inflicts Wet.']);
   if (kind === 'emperor') facts.push(['Passive', 'Enemies in range take +35% damage from him and +25% from every other unit, and lose 0.8% max HP per second (not bosses). +20% damage to bosses, +50% on Frost Pass. Dragon breath slows 85% and makes enemies take +35% damage from all sources. Slot 1 bonus: every enemy moves 10% slower (bosses 5%).'], ['Passive', 'Critical Absolution: every hit adds 5 Frostbite stacks, each making Subzero Hypothermia 5% stronger. Subzero Hypothermia: 50% of his damage every second, scaled by stacks; each application raises the stack cap by 2 (max 10,000). Subzero Cataclysm: after 5 hits, every 3rd hit Shatters the enemy for 1.5% of its lost HP. Cryotic Intersection: Cryo Spires stun 50% longer and add 5% of his damage.'], [`Active (LV ${ICE_LV}, I)`, `Ice Age: every enemy slowed 75% and Shattered; Frostbite and Hypothermia deal +55% for ${ICE_T} s. ${ICE_CD} s cooldown.`]);
@@ -6283,9 +6363,9 @@ function renderTraitBox(msg) {
       <table class="odds"><thead><tr><th>Trait</th><th>Chance</th><th>Effect</th></tr></thead><tbody>${rows}</tbody></table>`;
   const evoHtmlStr = EVO[kind] ? evoHtml(kind) : EVO_FROM[kind] ? `<p class="ddesc">Evolved from ${TOWERS[EVO_FROM[kind]].name}. It kept that unit's trait.</p>` : '';
   box.innerHTML = `<div class="dhead">
-      <span class="slot big r-${RARITY[kind]}">${slotInner(kind)}</span>
+      <span class="slot big ${rcls(kind)}">${slotInner(kind)}</span>
       <div class="tinfo">
-        <div class="tname"><b>${TOWERS[kind].name}</b><span class="rar r-${RARITY[kind]}">${RARITY[kind]}</span></div>
+        <div class="tname"><b>${TOWERS[kind].name}</b><span class="rar ${rcls(kind)}">${RARITY[kind]}</span></div>
         <span class="ddesc">${TOWERS[kind].desc}</span>
         <div class="trow"><button class="btn${eq ? '' : ' go'}" id="equipBtn">${eq ? `Unequip from slot ${PROG.loadout.indexOf(kind) + 1}` : 'Equip'}</button>${EVO_FROM[kind] && PROG.owned.includes(kind) ? '<button class="btn godly" id="replayEvo">▶ Replay evolution</button>' : ''}${cur ? traitChip(cur) : ''}</div>
         <span class="tmsg" id="tmsg">${msg || ''}</span>
@@ -6503,10 +6583,10 @@ function evcModel(kind) {
 function playUnlock(kind) { if (EVC.on) return; playEvolve(null, kind, () => {}); }
 function playEvolve(from, to, done) {
   if (!evcInit()) { done && done(); return; }
-  const el = $('evoCine'), col = RAR_HEX[RARITY[to]] || 0xffffff;
+  const el = $('evoCine'), col = to === 'zeuspurg' ? 0xffd34a : RAR_HEX[RARITY[to]] || 0xffffff;
   el.hidden = false; el.classList.remove('reveal');
   $('evoLbl').textContent = from ? `Evolving ${TOWERS[from].name}…` : 'New unit unlocked'; $('evoName').textContent = TOWERS[to].name;
-  $('evoRar').textContent = RARITY[to]; $('evoRar').className = `rar r-${RARITY[to]}`; $('evoHint').textContent = 'Click to skip';
+  $('evoRar').textContent = RARITY[to]; $('evoRar').className = `rar ${rcls(to)}`; $('evoHint').textContent = 'Click to skip';
   const A = evcModel(from || to), B = evcModel(to); B.g.visible = false; EVC.scene.add(A.g, B.g);
   EVC.rays.children.forEach(m => { m.material.color.setHex(col); m.material.opacity = 0; }); EVC.pts.material.color.setHex(col); EVC.floor.material.color.setHex(col); EVC.glow.color.setHex(col);
   const fit = () => { const w = innerWidth, h = innerHeight; EVC.r.setSize(w, h, false); EVC.cam.aspect = w / h; EVC.cam.updateProjectionMatrix(); };
@@ -6578,7 +6658,7 @@ function renderUnits(msg) {
   for (let i = 0; i < 6; i++) {
     const kind = PROG.loadout[i], b = document.createElement('button');
     b.dataset.slot = i;
-    if (kind) { b.className = `slot big r-${RARITY[kind]}` + (kind === UNITSEL ? ' on' : ''); b.innerHTML = slotInner(kind, i); b.addEventListener('click', () => { if (DRAG.block) return; UNITSEL = kind; renderUnits(); }); b.addEventListener('pointerdown', e => dragStart(e, kind, i, b)); }
+    if (kind) { b.className = `slot big ${rcls(kind)}` + (kind === UNITSEL ? ' on' : ''); b.innerHTML = slotInner(kind, i); b.addEventListener('click', () => { if (DRAG.block) return; UNITSEL = kind; renderUnits(); }); b.addEventListener('pointerdown', e => dragStart(e, kind, i, b)); }
     else { b.className = 'slot big empty'; b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-label', `Empty slot ${i + 1}`); b.innerHTML = `<span class="k">${i + 1}</span><span class="emp">Empty</span>`; }
     lo.appendChild(b);
   }
@@ -6590,7 +6670,7 @@ function renderUnits(msg) {
     w.className = 'ucard' + (own ? '' : ' locked') + (eq ? ' eq' : '') + (kind === UNITSEL ? ' sel' : ''); w.disabled = !own;
     const same = !eq ? sameRarityIn(PROG.loadout, kind) : [], full = !eq && same.length >= capOf(kind);
     const how = own ? (eq ? 'Equipped' : full ? (capOf(kind) === 1 ? `Owned · equipping swaps out ${TOWERS[same[0]].name}` : `Owned · ${capOf(kind)} ${RARITY[kind]} units already equipped`) : 'Owned') : !U ? 'Locked' : `Locked · ${U.how}${U.p < 1 ? ` · <b>${+(U.p * 100).toFixed(1)}% drop</b>` : ''}`;
-    w.innerHTML = `<span class="slot r-${RARITY[kind]}">${slotInner(kind)}</span><span class="un">${TOWERS[kind].name}</span><span class="rar r-${RARITY[kind]}">${RARITY[kind]} · ${attackInfo(kind).name}</span><span class="how">${how}</span>`;
+    w.innerHTML = `<span class="slot ${rcls(kind)}">${slotInner(kind)}</span><span class="un">${TOWERS[kind].name}</span><span class="rar ${rcls(kind)}">${RARITY[kind]} · ${attackInfo(kind).name}</span><span class="how">${how}</span>`;
     if (own) { w.addEventListener('click', () => { if (DRAG.block) return; UNITSEL = kind; renderUnits(); }); w.addEventListener('pointerdown', e => dragStart(e, kind, PROG.loadout.indexOf(kind), w)); }
     co.appendChild(w);
   }
@@ -6774,7 +6854,7 @@ function rollDrop(kind) {
   else { res = 'Not this time. Clear it again for another roll.'; cls = 'miss'; }
   if (cls === 'win') setTimeout(() => playUnlock(kind), 700);
   const badge = cls === 'win' ? '<span class="dbadge win">★ NEW UNIT UNLOCKED</span>' : cls === 'miss' ? '<span class="dbadge miss">✕ Not dropped</span>' : '<span class="dbadge own">✓ Already owned</span>';
-  return `<div class="ditem ${cls}"><span class="slot r-${RARITY[kind]}">${slotInner(kind)}</span><div class="dtx ${cls}">${badge}<span class="lbl">Drop roll · ${pct}% chance</span><b>${name}</b><span>${res}</span></div></div>`;
+  return `<div class="ditem ${cls}"><span class="slot ${rcls(kind)}">${slotInner(kind)}</span><div class="dtx ${cls}">${badge}<span class="lbl">Drop roll · ${pct}% chance</span><b>${name}</b><span>${res}</span></div></div>`;
 }
 { PROG.items = PROG.items || {}; PROG.stats = PROG.stats || {}; PROG.got = PROG.got || {};
   if (!PROG._gotInit) { PROG._gotInit = true; const own = k => PROG.owned.includes(k), bump = (m, n) => { PROG.got[m] = Math.max(PROG.got[m] || 0, n); };
@@ -6861,7 +6941,7 @@ function step(dt) {
   G.wetN = 0; for (const e of allE) if (e.fx && hasFx(e, 'wet')) G.wetN++; G.hasPos = G.towers.some(x => x.kind === 'poseidon');
   G.hasEmp = G.towers.some(x => x.kind === 'emperor'); G.zeusOly = G.towers.some(x => ZEUS_OLY_KINDS.has(x.kind)); G.zpurg = G.towers.find(x => x.kind === 'zeuspurg') || null; G.hadesE = allE.find(e => e.kind === 'hades' && !e.dead) || null;
   for (const t of G.towers) { const c0 = t.cd; G.atk = t; G.enemies = anyFly || (airRules() && AIR_UNITS.has(t.kind)) ? allE.filter(e => canHit(t, e)) : allE; towerUpdate(t, dt); G.enemies = allE; G.atk = null; if (G.euph && t !== G.euph && !isFarm(t.kind) && t.cd > c0) joyGain(); if (G.zpurg && t !== G.zpurg && !isFarm(t.kind) && t.cd > c0) G.zpurg.zjoy = Math.min(JOY_MAX, (G.zpurg.zjoy || 0) + ZJOY_GAIN); }
-  updateProjectiles(dt); updatePoseidonFx(dt); updateIceFx(dt); updateBreaths(dt); autoBuild(dt);
+  updateProjectiles(dt); updatePoseidonFx(dt); updateIceFx(dt); updateSpears(dt); updateBreaths(dt); autoBuild(dt);
   if (hasNukeSilo() && G.nukeCD > 0) G.nukeCD -= dt;
   if (G.ddCD > 0 && hasMaxSilo()) G.ddCD -= dt;
   if (G.waveActive) for (const t of G.towers) if (isFarm(t.kind) && traitOf(t.kind) === 'rich') G.gold += stat(t, 'income') * TRAITS.rich.passive * dt;
