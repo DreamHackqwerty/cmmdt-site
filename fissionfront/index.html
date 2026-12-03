@@ -287,6 +287,12 @@ body.cine #bars .bar{height:12vh}
 .purgbox .itm{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,140,180,.35);font-size:13px}
 .purgbox .itm.have{border-color:#ff8ab8;box-shadow:0 0 12px rgba(255,90,140,.3)}
 .purgbox .itm.no{opacity:.55}
+.btn.purg.olympian{background:linear-gradient(90deg,#fffdf4,#ffc21a);color:#2a1e02;border-color:#ffe28a}
+.purgbox.olympian{border-color:rgba(255,214,110,.55);background:linear-gradient(140deg,rgba(255,250,235,.1),rgba(216,164,32,.12))}
+.purgbox.olympian h4{color:#ffe7a0}
+.purgbox.olympian .qi{border-color:rgba(255,214,110,.55)}
+.purgbox.olympian .itm{border-color:rgba(255,214,110,.4)}
+.purgbox.olympian .itm.have{border-color:#ffd34a;box-shadow:0 0 12px rgba(255,200,60,.3)}
 .purgbox select{background:#1a1218;color:var(--sand);border:1px solid var(--plate-edge);border-radius:6px;padding:4px 6px;font:inherit}
 @keyframes godflow{0%{background-position:0 0,0 0,0% 50%}100%{background-position:0 0,0 0,200% 50%}}
 @keyframes godtext{0%{background-position:0% 50%}100%{background-position:200% 50%}}
@@ -1512,15 +1518,30 @@ const iceAgeMul = () => G.iceAgeUntil > G.tick ? ICE_DOT : 1;
 const ZEUS_KINDS = new Set(['zeus', 'zeusgod', 'zeuspurg']), ZEUS_OLY_KINDS = new Set(['zeusgod', 'zeuspurg']);
 const ZEUS_CHAIN = 4, ZEUS_JUMP = 4.5, ZEUS_COND_EVERY = 4, ZEUS_COND = 1.5;
 // God Spear (Zeus LV 8, his last attack): a giant spear forms above him, plunges into a big circle, sticks for 0.5 s, then explodes
-const SPEAR_LV = 8, SPEAR_R = 4.5, SPEAR_BOOM_R = 5.4, SPEAR_HIT = .35, SPEAR_BOOM = .65, SPEAR_RATE = 2.2, SPEAR_RISE = .4, SPEAR_FLY = .3, SPEAR_STICK = .5;
-const zeusSpear = t => t.kind === 'zeus' && (t.level || 1) >= SPEAR_LV;
+const SPEAR_R = 4.5, SPEAR_BOOM_R = 5.4, SPEAR_HIT = .35, SPEAR_BOOM = .65, SPEAR_RATE = 2.2, SPEAR_RISE = .4, SPEAR_FLY = .3, SPEAR_STICK = .5;
+// Zeus attacks by level: LV 1-5 Lightning Strike (chain), LV 6-7 Heaven Bolt, LV 8-9 God Spear (God of Thunder and up), LV 10-16 Thunder Crash (Ruler only)
+// mythic Zeus keeps Heaven Bolt to LV 8, God of Thunder keeps God Spear to LV 10
+const ZEUS_ATK = {
+  chain: { name: 'Lightning Strike', rate: 1 },
+  heaven: { name: 'Heaven Bolt', rate: 6, lv: 6 },
+  spear: { name: 'God Spear', rate: SPEAR_RATE, rateRuler: SPEAR_RATE * 1.5, lv: 8 },
+  crash: { name: 'Thunder Crash', rate: 8.3, lv: 10 },
+};
+const zeusAtkOf = (kind, L = 1) => kind === 'zeuspurg' && L >= 10 ? 'crash' : kind !== 'zeus' && L >= 8 ? 'spear' : L >= 6 ? 'heaven' : 'chain';
+const zeusNext = (kind, L = 1) => { for (const k of ['heaven', 'spear', 'crash']) { const A = ZEUS_ATK[k]; if (A.lv > L && zeusAtkOf(kind, A.lv) === k && A.lv <= UNIT_MAX[kind]) return k; } return null; };
+// Heaven Bolt: he jumps and hurls a bolt into a medium circle (100%), then a second explosion for 250% of his damage
+const HB_R = 3.2, HB_HIT = .5, HB_BOOM = 2.5, HB_JUMP = .35, HB_FLY = .22, HB_DELAY = .35;
+// Thunder Crash: leaps with the God Spear and slams down; a channeled shock pulses 5 times over everything in range, each pulse inflicts Electrified
+const TC_JUMP = .45, TC_PULSES = 5, TC_GAP = .3, TC_SLAM = .4, TC_PULSE = .25;
+// past LV 10 the Ruler keeps growing, but more slowly
+const ZEUS_LATE = { dmg: 1.02, range: 1.01, rate: .98 };
 // Godly Demolition (God of Thunder and Ruler, LV 6): every enemy takes +50% damage for 777 s
 const ZD_LV = 6, ZD_CHARGE = 30, ZD_CD = 900, ZD_T = 777, ZD_MUL = 1.5;
 // Absolute Monarchy (Ruler of the Olympians): Poseidon's, Euphrosyne's and the Frozen Emperor's passives at 35%
 const MON_EFF = .35;
 // Frost Dragon raid boss aura
 const DRAGON_DMG = .85, DRAGON_RATE = 1.1;
-const UNIT_MAX = { zeus: 8, zeusgod: 10, zeuspurg: 10, owen: 1, cupid: 8, euphrosyne: 10, emperor: 10, wallst: 8, poseidon: 10, tide: 8, gunner: 8, mortar: 8, cryo: 8, tesla: 8, oilrig: 6, fission: 8, overlord: 8, necro: 15 };
+const UNIT_MAX = { zeus: 8, zeusgod: 10, zeuspurg: 16, owen: 1, cupid: 8, euphrosyne: 10, emperor: 10, wallst: 8, poseidon: 10, tide: 8, gunner: 8, mortar: 8, cryo: 8, tesla: 8, oilrig: 6, fission: 8, overlord: 8, necro: 15 };
 const maxLv = t => UNIT_MAX[t.kind] || MAX_LV;
 // the Necromancer forges a new weapon every 3 levels; levels within a weapon make it stronger
 const necroTier = L => Math.min(5, Math.ceil(L / 3));
@@ -3163,6 +3184,7 @@ function baseStat(t, k) {
   if (t.kind === 'necro') { const v = necroStats(t.level, necroModeOf(t))[k]; return v === undefined ? 0 : v; }
   if (t.kind === 'poseidon') { const v = posStats(t.level)[k]; return v === undefined ? 0 : v; }
   if (t.kind === 'emperor') { const v = empStats(t.level)[k]; return v === undefined ? 0 : v; }
+  if (ZEUS_KINDS.has(t.kind) && (k === 'dmg' || k === 'range' || k === 'rate')) { const b = TOWERS[t.kind][k], lv = t.level - 1, a = Math.min(lv, 9), c = Math.max(0, lv - 9); return b * Math.pow(k === 'dmg' ? 1.3 : k === 'range' ? 1.06 : .92, a) * Math.pow(ZEUS_LATE[k], c); }
   const base = TOWERS[t.kind][k], lv = t.level - 1;
   if (base === undefined) return 0;
   if (k === 'dmg') return base * Math.pow(t.kind === 'fission' ? 1.04 : t.kind === 'tide' ? 1.22 : t.kind === 'overlord' ? 1.55 : 1.3, lv);
@@ -4098,7 +4120,9 @@ function updatePoseidonFx0(dt) {
 }
 // ---------------------------------------------------------------- Zeus
 function zeusAnim(t, dt) {
-  const ex = t.extra; ex.fig.position.y = .52 + Math.sin(t.phase * 1.4) * .05 + (ex.form === 3 ? .12 : 0);
+  const ex = t.extra; let jy = 0;
+  if (t.zjump) { t.zjump.k += dt; const u = Math.min(1, t.zjump.k / t.zjump.dur); jy = t.zjump.slam ? (u < .75 ? Math.sin(u / .75 * Math.PI / 2) * t.zjump.h : (1 - (u - .75) / .25) * t.zjump.h) : Math.sin(u * Math.PI) * t.zjump.h; if (u >= 1) t.zjump = null; }
+  ex.fig.position.y = .52 + Math.sin(t.phase * 1.4) * .05 + (ex.form === 3 ? .12 : 0) + jy;
   if (ex.clouds) ex.clouds.rotation.y += dt * .5;
   if (ex.halo) { ex.halo.rotation.z += dt * 1.2; ex.halo.material.opacity = .55 + Math.sin(t.phase * 7) * .2; }
   if (ex.bolt) ex.bolt.rotation.y += dt * 2;
@@ -4132,7 +4156,8 @@ function zeusUpdate(t, dt) {
   if (best) t.extra.fig.rotation.y = lerpAngle(t.extra.fig.rotation.y, Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z), Math.min(1, dt * 8));
   if (t.sea && t.sea.length) seaUpdate(t, dt, best);
   if (!best || t.cd > 0) return;
-  if (zeusSpear(t)) { t.cd = stat(t, 'rate') * SPEAR_RATE; t.swing = .3; spearLaunch(t, best); return; }
+  { const atk = zeusAtkOf(t.kind, t.level);
+    if (atk !== 'chain') { t.cd = stat(t, 'rate') * (t.kind === 'zeuspurg' && ZEUS_ATK[atk].rateRuler || ZEUS_ATK[atk].rate); t.swing = .3; if (atk === 'heaven') heavenLaunch(t, best); else if (atk === 'spear') spearLaunch(t, best); else crashStart(t); return; } }
   t.cd = stat(t, 'rate'); t.swing = .3;
   const D = stat(t, 'dmg'), hit = [best]; let cur = best;
   // Channeling Shock: jumps to the nearest enemy not hit yet, up to 4 more
@@ -4167,15 +4192,69 @@ function spearLaunch(t, e) {
   for (let i = 0; i < (FAST.on ? 8 : 24); i++) FIRE.spawn(from.x + rand(-.8, .8), from.y + rand(-2, 2), from.z + rand(-.8, .8), rand(-1, 1), rand(-1, 1), rand(-1, 1), .5, .35, .06, [1, 1, .85], [1, .85, .2], 1, 1.5);
   addArc(new V3(gp.x, 2.6, gp.z), from); SFX.charge();
 }
-function spearDamage(sp, R, mul) {
-  const a = G.atk; G.atk = G.towers.includes(sp.t) ? sp.t : null; const R2 = R * R, c = sp.to;
+function spearDamage(sp, R, mul, at) {
+  const a = G.atk; G.atk = G.towers.includes(sp.t) ? sp.t : null; const R2 = R * R, c = at || sp.to;
   try { for (const e of G.enemies) if (!e.dead && (e.pos.x - c.x) ** 2 + (e.pos.z - c.z) ** 2 <= R2 && (!G.atk || canHit(G.atk, e))) zeusHit(sp.t, e, sp.D * mul); } finally { G.atk = a; }
+}
+// ---- Heaven Bolt
+function heavenLaunch(t, e) {
+  t.zjump = { k: 0, dur: HB_JUMP + HB_FLY + .15, h: 1.6 };
+  G.spears = G.spears || []; G.spears.push({ type: 'heaven', t, mesh: null, target: e, ph: 0, k: 0, D: stat(t, 'dmg') }); SFX.whoosh();
+}
+// ---- Thunder Crash
+function crashStart(t) {
+  t.zjump = { k: 0, dur: TC_JUMP / .75, h: 3.2, slam: true };
+  const m = godSpearMesh(); m.scale.setScalar(.7); m.position.set(.45, 1.4, .2); t.extra.fig.add(m);
+  G.spears = G.spears || []; G.spears.push({ type: 'crash', t, mesh: m, held: true, ph: 0, k: 0, n: 0, D: stat(t, 'dmg'), to: t.group.position.clone(), R: stat(t, 'range') }); SFX.charge();
+}
+function updateZeusFx(sp, dt) {
+  const t = sp.t, gp = t.group.position;
+  if (sp.type === 'heaven') {
+    if (sp.ph === 0) { if (sp.k >= HB_JUMP) { // apex: the bolt leaves his hand
+        sp.ph = 1; sp.k = 0; const e = sp.target; sp.to = e && !e.dead ? predict(e, HB_FLY) : gp.clone(); sp.to.y = 0;
+        sp.from = new V3(gp.x, 3.4, gp.z); const m = boltKit(1.6).build(); m.add(halo(0xfff27a, 2.4, .7)); m.position.copy(sp.from); scene.add(m); sp.mesh = m; } }
+    else if (sp.ph === 1) {
+      const u = Math.min(1, sp.k / HB_FLY), dir = sp.to.clone().sub(sp.from).normalize();
+      sp.mesh.quaternion.setFromUnitVectors(new V3(0, -1, 0), dir); sp.mesh.position.copy(sp.from).lerp(sp.to, u);
+      if (!FAST.on) FIRE.spawn(sp.mesh.position.x, sp.mesh.position.y, sp.mesh.position.z, 0, .3, 0, .2, .4, .08, [1, 1, .9], [1, .85, .2], 1, 1.5);
+      if (u >= 1) {
+        sp.ph = 2; sp.k = 0; scene.remove(sp.mesh); sp.mesh = null; spearDamage(sp, HB_R, HB_HIT);
+        addRing(sp.to, HB_R, 0xfff27a, .45); addArc(sp.to.clone().setY(9), sp.to.clone().setY(.3)); flashLight(sp.to, 6, 12, 0xfff2a0, 1);
+        for (let i = 0; i < (FAST.on ? 10 : 30); i++) { const a = rand(0, 6.28), v = rand(2, 6); FIRE.spawn(sp.to.x, .5, sp.to.z, Math.cos(a) * v, rand(1, 4), Math.sin(a) * v, .35, .35, .06, [1, 1, .85], [1, .8, .2], 1, 1.4, -8); }
+        G.shake = Math.max(G.shake, .2); SFX.tesla();
+      }
+    } else if (sp.ph === 2) {
+      if (Math.random() < dt * 10) addArc(sp.to.clone().add(new V3(rand(-1, 1), .3, rand(-1, 1))), sp.to.clone().add(new V3(rand(-HB_R, HB_R) * .7, .2, rand(-HB_R, HB_R) * .7)));
+      if (sp.k >= HB_DELAY) { // second explosion
+        sp.done = true; spearDamage(sp, HB_R * 1.15, HB_BOOM);
+        addRing(sp.to, HB_R * 1.15, 0xffffff, .7); addRing(sp.to, HB_R * .7, 0xfff27a, .5);
+        for (let i = 0; i < (FAST.on ? 20 : 60); i++) { const a = rand(0, 6.28), v = rand(3, 8); FIRE.spawn(sp.to.x, .8, sp.to.z, Math.cos(a) * v, rand(2, 7), Math.sin(a) * v, rand(.4, .8), .45, .08, [1, 1, .9], [1, .75, .15], 1, 1.4, -10); }
+        flashLight(sp.to, 10, 16, 0xfff2a0, 2); G.shake = Math.max(G.shake, .4); SFX.boom(.8);
+      }
+    }
+    return;
+  }
+  // Thunder Crash
+  if (sp.ph === 0) { if (sp.k >= TC_JUMP) { // slam
+      sp.ph = 1; sp.k = 0; if (sp.held) { t.extra.fig.remove(sp.mesh); sp.held = false; sp.mesh = null; }
+      spearDamage(sp, sp.R, TC_SLAM, gp);
+      addRing(gp, sp.R, 0xfff27a, .8); addRing(gp, sp.R * .55, 0xffffff, .6); addRing(gp, 2, 0x9fdcff, .4); flashLight(gp, 12, 24, 0xfff2a0, 1.5);
+      for (let i = 0; i < (FAST.on ? 16 : 48); i++) { const a = i / 48 * Math.PI * 2; SMOKE.spawn(gp.x + Math.cos(a), .3, gp.z + Math.sin(a), Math.cos(a) * sp.R * 1.4, rand(1, 3), Math.sin(a) * sp.R * 1.4, .7, .5, 1.4, C.dust, C.dustDark, .6, 1.3); }
+      G.shake = Math.max(G.shake, .7); SFX.boom(1.1); } }
+  else if (sp.k >= TC_GAP) { // channeled pulses
+    sp.k = 0; sp.n++; spearDamage(sp, sp.R, TC_PULSE, gp);
+    addRing(gp, sp.R * (.5 + sp.n * .1), 0xfff27a, .35);
+    const near = G.enemies.filter(e => !e.dead && (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2 <= sp.R * sp.R);
+    for (let i = 0; i < Math.min(FAST.on ? 2 : 6, near.length); i++) { const e = near[Math.floor(Math.random() * near.length)]; addArc(new V3(gp.x, 1.6, gp.z), new V3(e.pos.x, e.fly ? FLY_H : .7, e.pos.z)); }
+    SFX.tesla(); if (sp.n >= TC_PULSES) sp.done = true;
+  }
 }
 function updateSpears(dt) {
   if (!G.spears || !G.spears.length) return;
   const down = new V3(0, -1, 0);
   for (const sp of G.spears) {
     sp.k += dt;
+    if (sp.type) { updateZeusFx(sp, dt); continue; }
     if (sp.ph === 0) { // forms above Zeus
       const u = Math.min(1, sp.k / SPEAR_RISE); sp.mesh.scale.setScalar(.01 + u * 1.6); sp.mesh.rotation.y += dt * 6;
       if (u >= 1) { sp.ph = 1; sp.k = 0; const e = sp.target; sp.to = e && !e.dead ? predict(e, SPEAR_FLY) : sp.from.clone().setY(0); sp.to.y = 0; SFX.whoosh(); }
@@ -4201,7 +4280,7 @@ function updateSpears(dt) {
       }
     } else { sp.mesh.scale.multiplyScalar(Math.max(0, 1 - dt * 9)); if (sp.k > .25) sp.done = true; }
   }
-  G.spears = G.spears.filter(sp => { if (sp.done) scene.remove(sp.mesh); return !sp.done; });
+  G.spears = G.spears.filter(sp => { if (sp.done && sp.mesh) { if (sp.held && sp.t.extra) sp.t.extra.fig.remove(sp.mesh); scene.remove(sp.mesh); } return !sp.done; });
 }
 // ---------------------------------------------------------------- Godly Demolition (Zeus | God of Thunder and up)
 function hasZD() { return G.towers.some(t => ZEUS_OLY_KINDS.has(t.kind) && t.level >= ZD_LV); }
@@ -5239,7 +5318,10 @@ function attackInfo(kind, level = 1, nm) {
     : { type: 'full', name: 'Full AOE', note: 'Godly Emission of Happiness · a wave of joy hits every enemy in range · reload 45 s, 20 / 5 / 2.5 s with 1 / 2 / 3 Cupids' }; }
   if (kind === 'mortar') return { type: 'circle', r: stat(t, 'splash'), name: 'Circle AOE', note: `${tiles(stat(t, 'splash'))}-tile blast where shells land` };
   if (kind === 'cryo') return { type: 'full', name: 'Full AOE', note: 'chills everything in range 35% · every 10 s stuns everything in range for 4 s and makes it take +25% damage' };
-  if (kind === 'zeus' && level >= SPEAR_LV) return { type: 'circle', r: SPEAR_R, name: 'Circle AOE', note: `God Spear · plunges into a ${(SPEAR_R / T).toFixed(1)}-tile circle (${SPEAR_HIT * 100}%), then explodes after ${SPEAR_STICK} s (${SPEAR_BOOM * 100}%, ${(SPEAR_BOOM_R / T).toFixed(1)} tiles)` };
+  if (ZEUS_KINDS.has(kind)) { const a = zeusAtkOf(kind, level);
+    if (a === 'heaven') return { type: 'circle', r: HB_R, name: 'Circle AOE', note: `Heaven Bolt · leaps and hurls a bolt into a ${(HB_R / T).toFixed(1)}-tile circle (${HB_HIT * 100}%), then a second explosion for ${HB_BOOM * 100}%` };
+    if (a === 'spear') return { type: 'circle', r: SPEAR_R, name: 'Circle AOE', note: `God Spear · plunges into a ${(SPEAR_R / T).toFixed(1)}-tile circle (${SPEAR_HIT * 100}%), then explodes after ${SPEAR_STICK} s (${SPEAR_BOOM * 100}%, ${(SPEAR_BOOM_R / T).toFixed(1)} tiles)` };
+    if (a === 'crash') return { type: 'full', name: 'Full AOE', note: `Thunder Crash · slams down with the God Spear (${TC_SLAM * 100}%), then a channeled shock pulses ${TC_PULSES} times over everything in range (${TC_PULSE * 100}% each, Electrified every pulse)` }; }
   if (ZEUS_KINDS.has(kind)) return { type: 'chain', name: 'Chain', note: `lightning strikes one enemy and jumps to ${ZEUS_CHAIN} more · every ${ZEUS_COND_EVERY}th strike on an enemy shocks it for ${ZEUS_COND * 100}%` };
   if (kind === 'tesla') return { type: 'chain', name: 'Chain', note: `stuns up to ${stat(t, 'chain') + 1} enemies for ${+stat(t, 'stun').toFixed(1)} s · no damage` };
   if (kind === 'fission') return { type: 'circle', r: stat(t, 'splash'), name: 'Circle AOE', note: level >= UNIT_MAX.fission ? `3 missiles per volley at the first 3 enemies · ${tiles(stat(t, 'splash'))}-tile blasts` : `${tiles(stat(t, 'splash'))}-tile missile blast · 3 per volley at LV ${UNIT_MAX.fission}` };
@@ -5431,8 +5513,8 @@ function panelRows(t) {
       if (S.tier === 3) rows.push(['Shatter', 'Enemies slowed by his breath take +35% damage from everyone']);
     }
     if (ZEUS_KINDS.has(t.kind)) {
-      if (t.kind === 'zeus') rows.splice(1, 0, ['Attack', zeusSpear(t) ? 'God Spear' : 'Chain Lightning'], ...(zeusSpear(t) ? [['Blast', `${(SPEAR_R / T).toFixed(1)} tiles, then a ${(SPEAR_BOOM_R / T).toFixed(1)}-tile explosion`]] : [['Next attack', `LV ${SPEAR_LV} · God Spear`]]));
-      rows.push(['Channeling Shock', zeusSpear(t) ? 'Replaced by God Spear at LV 8' : `Lightning strikes one enemy and jumps to up to ${ZEUS_CHAIN} more nearby enemies`]);
+      { const a = zeusAtkOf(t.kind, t.level), nx = zeusNext(t.kind, t.level); rows.splice(1, 0, ['Attack', ZEUS_ATK[a].name], ...(nx ? [['Next attack', `LV ${ZEUS_ATK[nx].lv} · ${ZEUS_ATK[nx].name}`]] : []));
+        rows.push(['Channeling Shock', a === 'chain' ? `Lightning strikes one enemy and jumps to up to ${ZEUS_CHAIN} more nearby enemies` : `Lightning Strike chains to ${ZEUS_CHAIN} more enemies (his LV 1–5 attack)`]); }
       rows.push(['Supercharged Conduction', `Every ${ZEUS_COND_EVERY}th strike on the same enemy sets off a shock for ${ZEUS_COND * 100}% of his damage`]);
       if (ZEUS_OLY_KINDS.has(t.kind)) {
         const gods = [G.hasPos && 'Poseidon', G.euph && 'Euphrosyne', G.hasEmp && 'Frozen Emperor'].filter(Boolean);
@@ -5700,7 +5782,7 @@ function reset() {
   for (const t of G.towers) { scene.remove(t.group); if (t.beam) scene.remove(t.beam); if (t.odin) scene.remove(t.odin.g); (t.bolts || []).forEach(b => scene.remove(b.mesh)); }
   for (const e of G.enemies) removeEnemy(e);
   for (const b of G.bullets) scene.remove(b.mesh); for (const s of G.shells) scene.remove(s.mesh); for (const m of G.missiles) scene.remove(m.mesh); for (const a of (G.apples || [])) scene.remove(a.mesh); if (G.emb && G.emb.hg) scene.remove(G.emb.hg); if (G.owenCine) { scene.remove(G.owenCine.W); if (G.owenCine.fly) scene.remove(G.owenCine.fly.g); } for (const a of (G.loveArrows || [])) scene.remove(a.mesh);
-  for (const sp of (G.spears || [])) scene.remove(sp.mesh); G.spears = [];
+  for (const sp of (G.spears || [])) if (sp.mesh && !sp.held) scene.remove(sp.mesh); G.spears = [];
   for (const d of G.decals) scene.remove(d.mesh); for (const r of G.rings) scene.remove(r.mesh); for (const a of G.arcs) scene.remove(a.line); for (const sl of G.slashes) scene.remove(sl.mesh); for (const d of G.debris) scene.remove(d.mesh);
   for (const w of G.pwaves) scene.remove(w.mesh); for (const r of G.tridents) scene.remove(r.mesh); for (const f of G.iceFx) scene.remove(f.mesh); for (const f of G.flashes) scene.remove(f.mesh); for (const b of G.breaths) scene.remove(b.g);
   Object.assign(G, { owenPricey: false, owenCine: null, apples: [], loveArrows: [], happy: 0, joyFull: false, joyT: 0, euph: null, cupidN: 0, emb: null, embOn: false, embUsed: false });
@@ -5730,7 +5812,7 @@ const rarityCap = (r, L) => r === 'mythic' && euphSlot1(L) ? EUPH_MYTHIC : RARIT
 const capOf = (k, L) => rarityCap(RARITY[k], L) || Infinity;
 const sameRarityIn = (list, kind) => list.filter(k => k !== kind && RARITY[k] === RARITY[kind]);
 // rarity class for cards and slots; the Ruler of the Olympians gets his own gold-and-white purgatory look
-const rcls = k => `r-${RARITY[k]}${k === 'zeuspurg' ? ' r-olympian' : k === 'zeus' ? ' r-zeus' : ''}`;
+const rcls = k => `r-${RARITY[k]}${k === 'zeuspurg' ? ' r-olympian' : ''}${ZEUS_KINDS.has(k) ? ' r-zeus' : ''}`;
 const RARITY = { zeus: 'mythic', zeusgod: 'godly', zeuspurg: 'purgatory', owen: 'secret', cupid: 'epic', euphrosyne: 'purgatory', gunner: 'common', mortar: 'common', tesla: 'rare', oilrig: 'rare', cryo: 'epic', tide: 'legendary', fission: 'mythic', overlord: 'mythic', necro: 'mythic', poseidon: 'godly', wallst: 'legendary', emperor: 'godly' };
 const UNLOCK = { zeus: { how: 'Clear Olympus in Story', p: .5 }, zeusgod: { how: 'Evolve Zeus (select it in Units)', p: 1 }, zeuspurg: { how: 'Evolve Zeus | God of Thunder (select it in Units)', p: 1 }, cupid: { how: 'Clear Love City in Story', p: .75 }, euphrosyne: { how: 'Evolve Cupid (select it in Units)', p: 1 }, fission: { how: 'Evolve Mortar (select it in Units)', p: 1 }, emperor: { how: 'Evolve Cryo Spire (select it in Units)', p: 1 }, wallst: { how: 'Evolve Oil Rig (select it in Units)', p: 1 }, poseidon: { how: 'Evolve TideCrasher (select it in Units)', p: 1 }, tide: { how: 'Defeat the Leviathan of Atlantis', p: 1 }, cryo: { how: 'Clear Frost Pass in Story', p: .25 }, overlord: { how: 'Defeat the Colossus of Crater Zero', p: .45 }, necro: { how: 'Reach wave 50 in Infinite on Crater Zero', p: 1 } };
 const DROPS = { story: { frost: 'cryo', love: 'cupid', olympus: 'zeus' }, raid: { crater: 'overlord', atlantis: 'tide' } };
@@ -6327,7 +6409,9 @@ function unitSheet(kind) {
     ['At max', attackInfo(kind, mx).note]];
   if (kind === 'fission') facts.push(['Abilities', `Sunrise Protocol at LV ${NUKE_LV} · Doomsday Barrage at LV ${mx}`]);
   if (kind === 'overlord') facts.push(['Abilities', `Orbital Lance at LV ${ORB_LV}`]);
-  if (kind === 'zeus') facts.push(['Passive', `Channeling Shock: lightning jumps to up to ${ZEUS_CHAIN} more enemies. Supercharged Conduction: every ${ZEUS_COND_EVERY}th strike on an enemy shocks it for ${ZEUS_COND * 100}% of his damage.`], [`LV ${SPEAR_LV} attack`, `God Spear: a giant spear forms above him, plunges into a big circle for ${SPEAR_HIT * 100}% damage, sticks for ${SPEAR_STICK} s, then explodes for ${SPEAR_BOOM * 100}% in a wider circle.`]);
+  if (kind === 'zeus') facts.push(['Passive', `Channeling Shock: lightning jumps to up to ${ZEUS_CHAIN} more enemies. Supercharged Conduction: every ${ZEUS_COND_EVERY}th strike on an enemy shocks it for ${ZEUS_COND * 100}% of his damage.`], ['Attacks', `LV 1–5 Lightning Strike: chains to ${ZEUS_CHAIN} more enemies · LV 6–8 Heaven Bolt: leaps and hurls a bolt into a medium circle, then a second explosion for ${HB_BOOM * 100}% of his damage.`]);
+  if (kind === 'zeusgod') facts.push(['Attacks', 'LV 1–5 Lightning Strike · LV 6–7 Heaven Bolt · LV 8–10 God Spear: a giant spear plunges into a big circle, sticks for 0.5 s, then explodes.']);
+  if (kind === 'zeuspurg') facts.push(['Attacks', 'LV 1–5 Lightning Strike · LV 6–7 Heaven Bolt · LV 8–9 God Spear · LV 10–16 Thunder Crash: leaps with the God Spear and slams down, then a channeled shock pulses 5 times over everything in range, inflicting Electrified each time.']);
   if (kind === 'zeusgod' || kind === 'zeuspurg') facts.push(['Passive', `Channeling Shock and Supercharged Conduction (as Zeus). True Olympian: with Poseidon, Euphrosyne or the Frozen Emperor on the team, he inflicts their status effects and they inflict his Electrified, at 25%.`], [`Active (LV ${ZD_LV}, G)`, `Godly Demolition: every enemy takes +50% damage for ${ZD_T} s. ${ZD_CD} s cooldown.`]);
   if (kind === 'zeuspurg') facts.push(['Absolute Monarchy', 'Every passive of Poseidon (sea creatures at LV 3/5/7/9, Wrath of the Waters), Euphrosyne (his own Happiness, Suppression of Dread, Joy of Wealth) and the Frozen Emperor (Frostbound, Frostbite, Critical Absolution, Subzero Hypothermia, Subzero Cataclysm, Cryotic Intersection) at 35%. He also inflicts Wet.']);
   if (kind === 'emperor') facts.push(['Passive', 'Enemies in range take +35% damage from him and +25% from every other unit, and lose 0.8% max HP per second (not bosses). +20% damage to bosses, +50% on Frost Pass. Dragon breath slows 85% and makes enemies take +35% damage from all sources. Slot 1 bonus: every enemy moves 10% slower (bosses 5%).'], ['Passive', 'Critical Absolution: every hit adds 5 Frostbite stacks, each making Subzero Hypothermia 5% stronger. Subzero Hypothermia: 50% of his damage every second, scaled by stacks; each application raises the stack cap by 2 (max 10,000). Subzero Cataclysm: after 5 hits, every 3rd hit Shatters the enemy for 1.5% of its lost HP. Cryotic Intersection: Cryo Spires stun 50% longer and add 5% of his damage.'], [`Active (LV ${ICE_LV}, I)`, `Ice Age: every enemy slowed 75% and Shattered; Frostbite and Hypothermia deal +55% for ${ICE_T} s. ${ICE_CD} s cooldown.`]);
@@ -6412,8 +6496,8 @@ const MATS = {
 };
 const MAT_DROPS = { raid: { atlantis: [['shell', .25]], crater: [['core', 1]], lair: [['catalyst', 1]], love: [['heart', 1]], underworld: [['lheart', 1]] }, story: { olympus: [['bolt', 1]], dust: [['uranium', .5]], ash: [['barrel', .5], ['plutonium', .35]], frost: [['scale', 1]], love: [['choco', 1]] } };
 const EVO = {
-  zeus: { to: 'zeusgod', need: { lheart: 1, bolt: 5, godshrap: 50 }, blurb: 'Zeus | God of Thunder (godly): chain lightning to 4 more enemies, every 4th strike on an enemy shocks for 150%.<br>True Olympian: inflicts the status effects of every god on the team (Poseidon, Euphrosyne, Frozen Emperor) at 25%, and they inflict his Electrified at 25%. Active (LV 6): Godly Demolition, every enemy takes +50% damage for 777 s.' },
-  zeusgod: { to: 'zeuspurg', need: { lheart: 5, bolt: 9 }, items: { tearAbs: 1 }, blurb: 'Zeus | Ruler of the Olympians (purgatory): everything God of Thunder has, plus Absolute Monarchy, the passives of Poseidon (sea creatures, Wrath of the Waters), Euphrosyne (Excessive Joy, Suppression of Dread, Joy of Wealth) and the Frozen Emperor (Frostbound, Frostbite, Critical Absolution, Subzero Hypothermia, Subzero Cataclysm, Cryotic Intersection) at 35%.' },
+  zeus: { to: 'zeusgod', need: { lheart: 1, bolt: 5, godshrap: 50 }, blurb: 'Zeus | God of Thunder (godly): LV 1–5 Lightning Strike · LV 6–7 Heaven Bolt · LV 8–10 God Spear. Every 4th strike on an enemy shocks for 150%.<br>True Olympian: inflicts the status effects of every god on the team (Poseidon, Euphrosyne, Frozen Emperor) at 25%, and they inflict his Electrified at 25%. Active (LV 6): Godly Demolition, every enemy takes +50% damage for 777 s.' },
+  zeusgod: { to: 'zeuspurg', need: { lheart: 5, bolt: 9 }, items: { tearAbs: 1 }, blurb: 'Zeus | Ruler of the Olympians (purgatory, max LV 16): everything God of Thunder has, LV 10–16 Thunder Crash, plus Absolute Monarchy, the passives of Poseidon (sea creatures, Wrath of the Waters), Euphrosyne (Excessive Joy, Suppression of Dread, Joy of Wealth) and the Frozen Emperor (Frostbound, Frostbite, Critical Absolution, Subzero Hypothermia, Subzero Cataclysm, Cryotic Intersection) at 35%.' },
   cupid: { to: 'euphrosyne', need: { heart: 5, letter: 520, choco: 15 }, items: { tearJoy: 1 }, sacrifice: 'legendary', blurb: 'Euphrosyne (purgatory, hybrid: hits every enemy): LV 1–5 Joy Bloom · LV 6–7 Colossal Love Bow · LV 8–10 Godly Emission of Happiness.<br>Excessive Joy: every ally attack +5 Happiness (max 520). 25: −25% cooldown (not on Godly Emission: its reload is set by Cupids) · 65: +80% damage · 100: her Joy buffs doubled, and every 20 Happiness after that makes them 5% stronger (max ×8 at 1314) · 520: +1.314% enemy max HP damage on her attacks.<br>Suppression of Dread: enemies in range slowed 52.01314% and take +5% damage per hit (up to +500%).<br>Joy of Wealth: money units +50% income, enemies drop 250% more gold.<br>Slot 6 bonus: 2 mythic units can be equipped.' },
   tide: { to: 'poseidon', need: { shell: 5, water: 50 }, blurb: 'LV 1–3 Tidal Wave: a growing wave in a cone · LV 4–5 Abyssal Slam: full AOE that stuns · LV 6–10 Trident Fall: a falling trident with a huge stunning ripple.<br>Fury: +5% per attack. At 100% he enters Neptunium Mode for 12 s: +150% damage, +15% range, slows enemies in range 25%, units in range +15% all stats. In hotbar slot 1, money units earn +25% income.<br>Lord of the Seas: sea creatures at LV 3/5/7/9 · Wrath of the Waters: stronger for every Wet enemy · Tidal Judgement (LV 6): full-map Wet and 99% slow · LV 10: hybrid, hits flying enemies too.' },
   mortar: { to: 'fission', need: { uranium: 3, plutonium: 3, scrap: 80, core: 1 }, blurb: 'Professor Fission (mythic): a missile silo with long range and big blasts. At max level he fires 3 missiles per volley, unlocks Sunrise Protocol at LV 5 and the Doomsday Barrage at max level.' },
@@ -6531,7 +6615,7 @@ function evoReady(kind) { const E = EVO[kind]; return !!E && PROG.owned.includes
 function evoHtml(kind) {
   const E = EVO[kind]; if (!E || !PROG.owned.includes(kind)) return '';
   const to = E.to, rar = RARITY[to], ri = (icon, name, have, need) => `<div class="ri ${have >= need ? 'ok' : 'no'}"><span class="mi">${icon}</span>${name}<b>${Math.min(have, 9999)}/${need}</b></div>`;
-  if (PROG.owned.includes(to)) return `<div class="evo"><span class="slot big r-${rar}">${slotInner(to)}</span><div class="tinfo"><div class="tname"><b>${TOWERS[to].name}</b><span class="rar r-${rar}">${rar}</span></div><small>You already own ${TOWERS[to].name}. ${TOWERS[kind].name} stays available as a normal unit.</small></div></div>`;
+  if (PROG.owned.includes(to)) return `<div class="evo"><span class="slot big ${rcls(to)}">${slotInner(to)}</span><div class="tinfo"><div class="tname"><b>${TOWERS[to].name}</b><span class="rar ${rcls(to)}">${rar}</span></div><small>You already own ${TOWERS[to].name}. ${TOWERS[kind].name} stays available as a normal unit.</small></div></div>`;
   const I = PROG.items || {}, sacs = sacOptions(E); if (E.sacrifice && !sacs.includes(EVO_SAC)) EVO_SAC = sacs[0] || null;
   const reqs = Object.entries(E.items || {}).map(([m, n]) => ri(itemIcon(m), `${ITEMS[m].name} · ${ITEMS[m].how}`, I[m] || 0, n)).join('') + ri(THUMB[kind] ? `<img src="${THUMB[kind]}" alt="">` : '', TOWERS[kind].name, 1, 1) + Object.entries(E.need).map(([m, n]) => ri(matIcon(m, 22), `${MATS[m].name} · ${MATS[m].how}`, PROG.mats[m], n)).join('')
     + (E.sacrifice ? `<div class="ri ${sacs.length ? 'ok' : 'no'}"><span class="mi"></span>1 ${E.sacrifice} unit of your choice (it’s used up) ${sacs.length ? `<select id="evoSac">${sacs.map(k => `<option value="${k}" ${k === EVO_SAC ? 'selected' : ''}>${TOWERS[k].name}</option>`).join('')}</select>` : '<b>none owned</b>'}</div>` : '');
@@ -6539,16 +6623,16 @@ function evoHtml(kind) {
   const purg = PG ? (() => {
     const tc = transcendChecks(), qs = PG.quests().map(q => { const [a, b] = q.p(); return { t: q.t, a, b, done: a >= b }; });
     const itm = (id, n) => `<span class="itm ${n > 0 ? 'have' : 'no'}">${itemIcon(id, 24)}${ITEMS[id].name}<b>×${n}</b></span>`;
-    return `<div class="purgbox"><h4>PURGATORY · ${ITEMS[tid].name}</h4>
+    return `<div class="purgbox${to === 'zeuspurg' ? ' olympian' : ''}"><h4>PURGATORY · ${ITEMS[tid].name}</h4>
       <div class="items">${itm('transcend', I.transcend || 0)}${itm(PG.rune, I[PG.rune] || 0)}${itm(tid, I[tid] || 0)}</div>
       <div><small>Tear of Transcendence: clear every raid and collect every raid drop (one Tear per purgatory unit)${I.transcendGiven ? ` · obtained ×${I.transcendN || 1} ✓` : ''}</small>${tc.map((c, i) => `<div class="qrow ${c.done ? 'done' : ''}"><span class="qi">${c.done ? '✓' : i + 1}</span><span>${c.label}<br><small>${c.sub}</small></span><b>${c.done ? 'done' : ''}</b></div>`).join('')}</div>
       <div><small>${PG.line} → ${ITEMS[PG.rune].name}${I[PG.given] ? ' · obtained ✓' : ''}</small>${qs.map((q, i) => `<div class="qrow ${q.done ? 'done' : ''}"><span class="qi">${q.done ? '✓' : i + 1}</span><span>${q.t}</span><b>${q.a}/${q.b}</b></div>`).join('')}</div>
-      <div class="trow"><button class="btn purg" id="craftTear" data-tear="${tid}" ${(I.transcend > 0 && I[PG.rune] > 0) ? '' : 'disabled'}>Craft ${ITEMS[tid].name}</button></div></div>`; })() : '';
-  return `<div class="evo"><span class="slot big r-${rar}">${slotInner(to)}</span><div class="tinfo">
-    <div class="tname"><b>Evolve into ${TOWERS[to].name}</b><span class="rar r-${rar}">${rar}</span></div>
+      <div class="trow"><button class="btn purg${to === 'zeuspurg' ? ' olympian' : ''}" id="craftTear" data-tear="${tid}" ${(I.transcend > 0 && I[PG.rune] > 0) ? '' : 'disabled'}>Craft ${ITEMS[tid].name}</button></div></div>`; })() : '';
+  return `<div class="evo"><span class="slot big ${rcls(to)}">${slotInner(to)}</span><div class="tinfo">
+    <div class="tname"><b>Evolve into ${TOWERS[to].name}</b><span class="rar ${rcls(to)}">${rar}</span></div>
     <small>${E.blurb} Keeps ${TOWERS[kind].name}'s trait.</small>
     <div class="req">${reqs}</div>
-    <div class="trow"><button class="btn ${rar === 'purgatory' ? 'purg' : 'godly'}" id="evoBtn" ${evoReady(kind) ? '' : 'disabled'}>Evolve${STARTERS.includes(kind) ? '' : ` · uses ${TOWERS[kind].name}`}${E.sacrifice && EVO_SAC ? ` and ${TOWERS[EVO_SAC].name}` : ''}</button></div>
+    <div class="trow"><button class="btn ${rar === 'purgatory' ? 'purg' : 'godly'}${to === 'zeuspurg' ? ' olympian' : ''}" id="evoBtn" ${evoReady(kind) ? '' : 'disabled'}>Evolve${STARTERS.includes(kind) ? '' : ` · uses ${TOWERS[kind].name}`}${E.sacrifice && EVO_SAC ? ` and ${TOWERS[EVO_SAC].name}` : ''}</button></div>
   </div></div>${purg}`;
 }
 // ---- evolution cutscene: old unit charges up, flash, new unit revealed
@@ -6751,12 +6835,13 @@ function dragEnd(e) {
 function setTrait(kind, id) { PROG.traits[kind] = id; if (!id) delete PROG.traits[kind]; saveProg(); buildHotbar(); }
 const CFM = { yes: null };
 // ---- update popup: shown once per update, reopened from "What’s new" on the main menu
-const UPD = { ver: 'olympus-1', title: 'Update: Olympus', sub: 'Zeus arrives, with a new map and a new raid. ↑ new or buffed · ↓ nerfed',
+const UPD = { ver: 'olympus-2', title: 'Update: Olympus', sub: 'Zeus arrives, with a new map and a new raid. ↑ new or buffed · ↓ nerfed',
   notes: [
     ['New unit line: Zeus', [
       ['up', '<b>Zeus</b> (mythic): lightning chains to 4 more enemies, and every 4th strike on an enemy sets off a 150% shock. 50% drop from clearing Olympus in Story'],
       ['up', '<b>Zeus | God of Thunder</b> (godly): adds True Olympian (shares status effects with Poseidon, Euphrosyne and the Frozen Emperor at 25%) and the active Godly Demolition (LV 6, press G): every enemy takes +50% damage for 777 s'],
       ['up', '<b>Zeus | Ruler of the Olympians</b> (purgatory): adds Absolute Monarchy, every passive of Poseidon, Euphrosyne and the Frozen Emperor at 35%'],
+      ['up', '<b>Zeus attacks:</b> LV 1–5 Lightning Strike · LV 6 Heaven Bolt (leaps and hurls a bolt, then a 250% second explosion) · LV 8 God Spear (God of Thunder and Ruler) · LV 10 Thunder Crash (Ruler): slams down with the God Spear and pulses a channeled shock 5 times. The Ruler now goes up to LV 16'],
     ]],
     ['New places', [
       ['up', '<b>Olympus</b>: Story stage 5 (35 waves) and a new Infinite map'],
