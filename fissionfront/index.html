@@ -839,14 +839,14 @@ const ease = t => t * t * (3 - 2 * t);
 const T = 2, COLS = 22, ROWS = 14;
 const tw = (c, r) => new V3((c - (COLS - 1) / 2) * T, 0, (r - (ROWS - 1) / 2) * T);
 const MAPS = {
-  dust: { name: 'Dust Road', blurb: 'Sun-baked mesas and a winding desert highway.', theme: 'desert', way: [[-3,2],[5,2],[5,8],[2,8],[2,11],[10,11],[10,4],[15,4],[15,10],[19,10],[19,2],[21,2]] },
-  frost: { name: 'Frost Pass', blurb: 'A frozen mountain road between snowbound pines.', theme: 'frost', way: [[-3,11],[3,11],[3,3],[8,3],[8,10],[13,10],[13,1],[17,1],[17,12],[21,12]] },
-  ash: { name: 'Ash Wastes', blurb: 'Black basalt flats split by glowing lava fissures.', theme: 'lava', way: [[-3,6],[4,6],[4,1],[10,1],[10,12],[15,12],[15,4],[20,4],[20,9],[18,9]] },
-  atlantis: { name: 'Sunken Atlantis', blurb: 'Drowned ruins on the sea floor, where the Leviathan sleeps.', theme: 'abyss', way: [[-3,12],[4,12],[4,2],[9,2],[9,11],[14,11],[14,2],[19,2],[19,8],[21,8]] },
-  lair: { name: "Frost Dragon's Lair", blurb: 'A frozen sea of icebergs under the aurora, where the Frost Dragon nests.', theme: 'arctic', way: [[-3,2],[4,2],[4,11],[8,11],[8,4],[12,4],[12,12],[16,12],[16,2],[20,2],[20,9],[21,9]] },
-  love: { name: 'Love City', blurb: 'Pink streets, cherry blossoms and heart lanterns, where Eris sows discord.', theme: 'love', way: [[-3,6],[3,6],[3,2],[7,2],[7,6],[9,6],[9,11],[11,11],[11,6],[13,6],[13,2],[17,2],[17,10],[21,10]] },
-  olympus: { name: 'Olympus', blurb: 'Marble temples above the clouds, where the gods hold court.', theme: 'olympus', way: [[-3,7],[3,7],[3,2],[8,2],[8,11],[12,11],[12,3],[16,3],[16,11],[19,11],[19,5],[21,5]] },
-  underworld: { name: "Hades' Lair", blurb: 'A cavern of soul-fire on the banks of the Styx, where Hades rules the dead.', theme: 'underworld', way: [[-3,1],[6,1],[6,6],[2,6],[2,12],[10,12],[10,4],[14,4],[14,12],[18,12],[18,2],[21,2]] },
+  dust: { name: 'Dust Road', blurb: 'Sun-baked mesas and a winding desert highway.', theme: 'desert', way: [[-3,2],[18,2],[18,11],[3,11],[3,6],[13,6]] },
+  frost: { name: 'Frost Pass', blurb: 'A frozen mountain road between snowbound pines.', theme: 'frost', way: [[-3,12],[4,12],[4,9],[8,9],[8,6],[12,6],[12,3],[16,3],[16,0],[20,0],[20,12],[15,12],[15,9]] },
+  ash: { name: 'Ash Wastes', blurb: 'Black basalt flats split by glowing lava fissures.', theme: 'lava', way: [[10,16],[10,11],[3,11],[3,2],[18,2],[18,11],[14,11],[14,7]] },
+  atlantis: { name: 'Sunken Atlantis', blurb: 'Drowned ruins on the sea floor, where the Leviathan sleeps.', theme: 'abyss', way: [[11,-3],[11,4],[3,4],[3,11],[18,11],[18,4],[14,4],[14,8],[7,8]] },
+  lair: { name: "Frost Dragon's Lair", blurb: 'A frozen sea of icebergs under the aurora, where the Frost Dragon nests.', theme: 'arctic', way: [[-3,1],[19,1],[19,5],[2,5],[2,9],[17,9]] },
+  love: { name: 'Love City', blurb: 'Pink streets, cherry blossoms and heart lanterns, where Eris sows discord.', theme: 'love', way: [[-3,7],[4,7],[4,2],[17,2],[17,11],[8,11],[8,7],[13,7]] },
+  olympus: { name: 'Olympus', blurb: 'Marble temples above the clouds, where the gods hold court.', theme: 'olympus', way: [[10,16],[10,9],[3,9],[3,3],[18,3],[18,9],[13,9],[13,6],[7,6]] },
+  underworld: { name: "Hades' Lair", blurb: 'A cavern of soul-fire on the banks of the Styx, where Hades rules the dead.', theme: 'underworld', way: [[-3,1],[4,1],[4,4],[8,4],[8,7],[12,7],[12,10],[17,10],[17,13],[20,13],[20,1],[10,1]] },
   crater: { name: 'Crater Zero', blurb: 'A poisoned blast crater spiralling toward its core.', theme: 'toxic', way: [[-3,1],[20,1],[20,12],[1,12],[1,4],[17,4],[17,9],[5,9],[5,7],[12,7]] },
 };
 const THEMES = {
@@ -912,9 +912,9 @@ const TOWERS = {
   owen: { name: 'Owen Chen', cost: 599, range: 0, rate: 0, dmg: 0, color: '#8a9ab0', desc: 'Secret support unit. Just chilling on his laptop. Does nothing, and every wave he spends 80% of your gold (at least $10,000) on Claude Opus credits, even if it puts you in debt.' },
   cupid: { name: 'Cupid', cost: 450, range: 8, rate: 1.0, dmg: 34, color: '#ff7aa8', desc: 'Winged archer with heart-tipped arrows. Only buffs Euphrosyne: with 0/1/2/3 Cupids she deals ×0.2/×1/×1.5/×2 damage, +5% range each, −15% cooldown each, and Godly Emission reloads in 45/20/5/2.5 s.' },
   euphrosyne: { name: 'Euphrosyne', cost: 3500, range: 9, rate: 1.6, dmg: 180, splash: 2.6, color: '#ffb0d0', desc: 'Purgatory goddess of joy. Hybrid: hits ground and flying enemies, and can stand anywhere. Joy Bloom, then the Colossal Love Bow, then the Godly Emission of Happiness. Builds Happiness as your units attack, slows and weakens enemies around her, and makes money flow.' },
-  zeus: { name: 'Zeus', cost: 1800, range: 8, rate: 1.4, dmg: 75, color: '#ffe25a', desc: 'King of the gods. Hurls lightning that chains through up to 4 more enemies; every 4th strike on an enemy sets off a 150% shock.' },
-  zeusgod: { name: 'Zeus | God of Thunder', cost: 3200, range: 9.5, rate: 1.3, dmg: 380, color: '#ffd34a', desc: 'Godly thunder god. Chain lightning, Supercharged Conduction, True Olympian with every god on the team, and Godly Demolition.' },
-  zeuspurg: { name: 'Zeus | Ruler of the Olympians', cost: 4200, range: 10.5, rate: 1.6, dmg: 100, color: '#fff2a0', desc: 'Purgatory ruler of Olympus. Everything God of Thunder does, plus Absolute Monarchy: the passives of Poseidon, Euphrosyne and the Frozen Emperor at 35%.' },
+  zeus: { name: 'Zeus', cost: 1800, range: 8, rate: 1.4, dmg: 110, color: '#ffe25a', desc: 'King of the gods. Hurls lightning that chains through up to 4 more enemies; every 4th strike on an enemy sets off a 150% shock.' },
+  zeusgod: { name: 'Zeus | God of Thunder', cost: 3200, range: 9.5, rate: 1.3, dmg: 520, color: '#ffd34a', desc: 'Godly thunder god. Chain lightning, Supercharged Conduction, True Olympian with every god on the team, and Godly Demolition.' },
+  zeuspurg: { name: 'Zeus | Ruler of the Olympians', cost: 4200, range: 10.5, rate: 1.6, dmg: 130, color: '#fff2a0', desc: 'Purgatory ruler of Olympus. Everything God of Thunder does, plus Absolute Monarchy: the passives of Poseidon, Euphrosyne and the Frozen Emperor at 35%.' },
   overlord: { name: 'Galactic Overlord', cost: 1500, range: 12, rate: .12, dmg: 15, pct: .01, lock: 4, color: '#9b6bff', desc: 'Orbiting lance engine fires a continuous plasma laser.' },
 };
 const TKEYS = ['gunner', 'mortar', 'cryo', 'tesla', 'fission', 'overlord', 'necro'];
@@ -937,7 +937,7 @@ const ENEMY = {
 const ENEMY_HP_MUL = 8;
 // raids: tougher minions, much tougher bosses, and %-max-HP damage is weaker against raid bosses
 const RAID_HP_MUL = 2.5, RAID_BOSS_MUL = 1.5, RAID_PCT_MUL = .15, RAID_NUKE_PCT = .25;
-const cine = () => G.cine || G.dd || G.orb || G.owenCine || G.emb;
+const cine = () => G.cine || G.dd || G.orb || G.owenCine || G.emb || G.acine;
 // placing Wall Street before Owen Chen makes him cost a very specific amount (charged as $3,501: the bank doesn't do decimals)
 const OWEN_WS_PRICE = '3500.000000000000000000000000000000000000000000000000000000000000000001';
 const owenPricey = () => !!G.owenPricey && !(G.towers || []).some(t => t.kind === 'owen');
@@ -4285,8 +4285,8 @@ function updateSpears(dt) {
 // ---------------------------------------------------------------- Godly Demolition (Zeus | God of Thunder and up)
 function hasZD() { return G.towers.some(t => ZEUS_OLY_KINDS.has(t.kind) && t.level >= ZD_LV); }
 function zdReady() { return hasZD() && G.zdCD <= 0 && !cine() && !G.over && G.started && G.enemies.some(e => !e.dead); }
-function startDemolition() {
-  if (!zdReady()) return; audioInit();
+function doDemolition() {
+  audioInit();
   const z = G.towers.filter(t => ZEUS_OLY_KINDS.has(t.kind)).sort((a, b) => b.level - a.level)[0], gp = z.group.position;
   G.demoUntil = G.tick + ZD_T; G.zdCD = ZD_CD; G.zdUsed = true;
   for (const e of G.enemies) { if (e.dead) continue; addArc(new V3(e.pos.x + rand(-1, 1), 12, e.pos.z + rand(-1, 1)), new V3(e.pos.x, e.fly ? FLY_H : .7, e.pos.z)); if (G.arcs.length > 60) break; }
@@ -4573,7 +4573,7 @@ function startNuke() {
   SFX.siren(); SFX.launch();
 }
 function caption(i, main, sub) {
-  const K = G.cine || G.dd || G.orb || G.emb; if (K.cap === i) return; K.cap = i;
+  const K = G.cine || G.dd || G.orb || G.emb || G.acine; if (!K || K.cap === i) return; K.cap = i;
   const el = $('caption');
   if (!main) { el.classList.remove('show'); return; }
   $('capMain').textContent = main; $('capSub').textContent = sub || ''; el.classList.add('show');
@@ -5165,15 +5165,15 @@ function finishEmbrace() {
   ui();
 }
 function skipEmbrace() { const K = G.emb; if (!K) return; if (!K.boom) K.t = EMB_BOOM - .01; else finishEmbrace(); }
-function skipAny() { if (G.emb) skipEmbrace(); else if (G.dd) skipDD(); else if (G.orb) skipOrbital(); else skipCine(); }
+function skipAny() { if (G.emb) skipEmbrace(); else if (G.dd) skipDD(); else if (G.orb) skipOrbital(); else if (G.acine) skipAbilityCine(); else skipCine(); }
 
 // ---------------------------------------------------------------- Poseidon active: Tidal Judgement · Frozen Emperor active: Ice Age
 function hasTJ() { return G.towers.some(t => t.kind === 'poseidon' && t.level >= TJ_LV); }
 function hasIce() { return G.towers.some(t => t.kind === 'emperor' && t.level >= ICE_LV); }
 function tjReady() { return hasTJ() && G.tjCD <= 0 && !cine() && !G.over && G.started && G.enemies.some(e => !e.dead); }
 function iceReady() { return hasIce() && G.iceCD <= 0 && !cine() && !G.over && G.started && G.enemies.some(e => !e.dead); }
-function startTidal() {
-  if (!tjReady()) return; audioInit(); const p = topUnit('poseidon'), gp = p.group.position;
+function doTidal() {
+  audioInit(); const p = topUnit('poseidon'), gp = p.group.position;
   for (const e of G.enemies) {
     if (e.dead || ENEMY[e.kind].immune) continue;
     applyStatus(e, 'wet', p); if (e.dead || !e.fx.wet) continue; e.fx.wet.until = Math.max(e.fx.wet.until, G.tick + TJ_WET_T);
@@ -5185,8 +5185,8 @@ function startTidal() {
   flashLight(gp, 8, 34, 0x4ff0ff, 3); G.shake = Math.max(G.shake, .6); SFX.wave(); SFX.boom(1);
   G.tjCD = TJ_CD; G.tjUsed = true; toast('Tidal Judgement · every enemy is Wet and slowed 99%'); ui();
 }
-function startIceAge() {
-  if (!iceReady()) return; audioInit(); const p = topUnit('emperor'), gp = p.group.position;
+function doIceAge() {
+  audioInit(); const p = topUnit('emperor'), gp = p.group.position;
   G.iceAgeUntil = G.tick + ICE_T;
   for (const e of G.enemies) {
     if (e.dead) continue;
@@ -5199,6 +5199,49 @@ function startIceAge() {
   flashLight(gp, 8, 34, 0x9fe6ff, 3); G.shake = Math.max(G.shake, .55); SFX.cryo(); SFX.boom(.9);
   G.iceCD = ICE_CD; G.iceUsed = true; toast(`Ice Age · every enemy slowed 75% and Shattered · Frostbite and Hypothermia +55% for ${ICE_T} s`); ui();
 }
+// ---------------------------------------------------------------- ability cutscenes: Tidal Judgement, Ice Age, Godly Demolition
+// the camera circles in while the unit charges, the ability fires at the peak, then the camera pulls back over the whole map
+const ACINE = {
+  tj: { title: 'TIDAL JUDGEMENT', sub: 'Poseidon summons the sea', done: 'Every enemy is Wet and slowed 99%', hit: 2.4, end: 5, flash: '#bff3ff', fire: () => doTidal(),
+    charge(u, dt, k) { const p = u.group.position; for (let i = 0; i < 6; i++) { const a = rand(0, 6.28), r = rand(.6, 2.4 - k); SMOKE.spawn(p.x + Math.cos(a) * r, .3, p.z + Math.sin(a) * r, -Math.sin(a) * 3, rand(3, 8) * (.5 + k), Math.cos(a) * 3, rand(.5, .9), .35, .9, [.9, .98, 1], [.3, .8, 1], .75, 1.2, -4); } if (Math.random() < dt * 3) addRing(p, 1.2 + k * 3, 0x4ff0ff, .5); } },
+  ice: { title: 'ICE AGE', sub: 'The Frozen Emperor stills the world', done: 'Every enemy slowed 75% and Shattered', hit: 2.4, end: 5, flash: '#eefaff', fire: () => doIceAge(),
+    charge(u, dt, k) { const p = u.group.position; for (let i = 0; i < 8; i++) { const a = rand(0, 6.28), r = rand(.5, 3 - k * 1.5), y = rand(.3, 4); FIRE.spawn(p.x + Math.cos(a) * r, y, p.z + Math.sin(a) * r, -Math.cos(a) * 2, rand(-.5, .5), -Math.sin(a) * 2, .7, .22, .05, [1, 1, 1], [.55, .85, 1], 1, .8, 0); } if (Math.random() < dt * 3) addRing(p, 3.4 - k * 2, 0xbfefff, .5); } },
+  zd: { title: 'GODLY DEMOLITION', sub: 'Zeus passes judgement', done: `Every enemy takes +50% damage for ${ZD_T} s`, hit: 2.4, end: 5, flash: '#fff6c0', fire: () => doDemolition(),
+    charge(u, dt, k) { const p = u.group.position; if (Math.random() < dt * (4 + k * 10)) addArc(new V3(p.x + rand(-4, 4), 14, p.z + rand(-4, 4)), new V3(p.x, 2.4, p.z)); for (let i = 0; i < 5; i++) { const a = rand(0, 6.28), r = rand(.5, 2); FIRE.spawn(p.x + Math.cos(a) * r, rand(.5, 3), p.z + Math.sin(a) * r, 0, rand(1, 3), 0, .5, .3, .05, [1, 1, .85], [1, .8, .2], 1, 1); } } },
+};
+function abilityCine(id, u) {
+  if (!u) return; audioInit();
+  saved = { ...cam, target: cam.target.clone() };
+  G.selected = null; G.placing = null; ui();
+  G.acine = { id, t: 0, u, fired: false };
+  document.body.classList.add('cine'); $('skip').hidden = false; SFX.charge();
+}
+function updateAbilityCine(dt) {
+  const A = G.acine, D = ACINE[A.id], p = A.u.group.position; A.t += dt; const t = A.t;
+  if (t < D.hit) {
+    const k = t / D.hit, a = 2.3 + k * 1.8, r = 8 - k * 3;
+    camera.position.set(p.x + Math.sin(a) * r, 2.4 + k * 3.5, p.z + Math.cos(a) * r); look.set(p.x, 1.6 + k * 1.2, p.z);
+    caption(0, D.title, D.sub); D.charge(A.u, dt, k);
+  } else {
+    if (!A.fired) { A.fired = true; D.fire(); flashScreen(D.flash, .8); G.shake = Math.max(G.shake, .6); }
+    const k = clamp((t - D.hit) / (D.end - D.hit), 0, 1), e = ease(k);
+    camera.position.set(lerp(p.x + 6, 0, e), lerp(7, 60, e), lerp(p.z + 6, 46, e)); look.set(lerp(p.x, 0, e), lerp(2, 0, e), lerp(p.z, 0, e));
+    caption(1, D.title, D.done);
+  }
+  camera.lookAt(look);
+  if (t > D.end + .4) endAbilityCine();
+}
+function endAbilityCine() {
+  const A = G.acine; if (!A) return;
+  if (!A.fired) { A.fired = true; ACINE[A.id].fire(); }
+  G.acine = null;
+  if (saved) { Object.assign(cam, saved); cam.target = saved.target; }
+  $('flash').style.background = ''; document.body.classList.remove('cine'); $('caption').classList.remove('show'); $('skip').hidden = true; ui();
+}
+function skipAbilityCine() { const A = G.acine; if (!A) return; if (A.t < ACINE[A.id].hit) A.t = ACINE[A.id].hit; else endAbilityCine(); }
+function startTidal() { if (tjReady()) abilityCine('tj', topUnit('poseidon')); }
+function startIceAge() { if (iceReady()) abilityCine('ice', topUnit('emperor')); }
+function startDemolition() { if (zdReady()) abilityCine('zd', G.towers.filter(t => ZEUS_OLY_KINDS.has(t.kind)).sort((a, b) => b.level - a.level)[0]); }
 // ---------------------------------------------------------------- camera rig & input
 const cam = { target: new V3(0, 0, 1.5), r: 40, theta: -0.28, phi: 0.92 };
 function applyCam() {
@@ -5787,7 +5830,7 @@ function reset() {
   for (const w of G.pwaves) scene.remove(w.mesh); for (const r of G.tridents) scene.remove(r.mesh); for (const f of G.iceFx) scene.remove(f.mesh); for (const f of G.flashes) scene.remove(f.mesh); for (const b of G.breaths) scene.remove(b.g);
   Object.assign(G, { owenPricey: false, owenCine: null, apples: [], loveArrows: [], happy: 0, joyFull: false, joyT: 0, euph: null, cupidN: 0, emb: null, embOn: false, embUsed: false });
   Object.assign(G, { decals: [], rings: [], arcs: [], slashes: [], debris: [], clouds: [], pwaves: [], tridents: [], iceFx: [], flashes: [], breaths: [], shake: 0 });
-  Object.assign(G, { gold: START_GOLD, ddCD: DD_CHARGE, ddUsed: false, orbCD: ORB_CHARGE, orbUsed: false, tjCD: TJ_CHARGE, tjUsed: false, iceCD: ICE_CHARGE, iceUsed: false, iceAgeUntil: 0, whaleUntil: 0, wetN: 0, zdCD: ZD_CHARGE, zdUsed: false, demoUntil: 0, lives: 100, wave: 0, waveActive: false, queue: [], waveT: 0, speed: SET.speed, autoT: 0, towers: [], enemies: [], bullets: [], shells: [], missiles: [],
+  Object.assign(G, { gold: START_GOLD, ddCD: DD_CHARGE, ddUsed: false, orbCD: ORB_CHARGE, orbUsed: false, acine: null, tjCD: TJ_CHARGE, tjUsed: false, iceCD: ICE_CHARGE, iceUsed: false, iceAgeUntil: 0, whaleUntil: 0, wetN: 0, zdCD: ZD_CHARGE, zdUsed: false, demoUntil: 0, lives: 100, wave: 0, waveActive: false, queue: [], waveT: 0, speed: SET.speed, autoT: 0, towers: [], enemies: [], bullets: [], shells: [], missiles: [],
     occ: new Array(COLS * ROWS).fill(null), placing: null, selected: null, nukeCD: NUKE_CHARGE, nukeUsed: false, hadSilo: false, wsOpened: false, planSkip: new Set(), abT: 0, over: false });
   ui();
 }
@@ -7106,6 +7149,7 @@ function frame() {
   else if (G.cine) updateCine(raw);
   else if (G.dd) updateDD(raw);
   else if (G.orb) updateOrbital(raw);
+  else if (G.acine) updateAbilityCine(raw);
   else {
     if (G.started && !G.over && !G.paused) G.simDone = runSim(raw * G.speed); else G.simDone = 0;
     applyCam();
