@@ -930,7 +930,7 @@ const TOWERS = {
   euphrosyne: { name: 'Euphrosyne', cost: 3500, range: 9, rate: 1.6, dmg: 180, splash: 2.6, color: '#ffb0d0', desc: 'Purgatory goddess of joy. Hybrid: hits ground and flying enemies, and can stand anywhere. Joy Bloom, then the Colossal Love Bow, then the Godly Emission of Happiness. Builds Happiness as your units attack, slows and weakens enemies around her, and makes money flow.' },
   zeus: { name: 'Zeus', cost: 1800, range: 8, rate: 1.4, dmg: 110, color: '#ffe25a', desc: 'King of the gods. Hurls lightning that chains through up to 4 more enemies; every 4th strike on an enemy sets off a 150% shock.' },
   zeusgod: { name: 'Zeus | God of Thunder', cost: 3200, range: 9.5, rate: 1.3, dmg: 520, color: '#ffd34a', desc: 'Godly thunder god. Chain lightning, Supercharged Conduction, Elemental Perfection and Godly Demolition.' },
-  zeuspurg: { name: 'Zeus | Ruler of the Olympians', cost: 4200, range: 10.5, rate: 1.6, dmg: 700, color: '#fff2a0', desc: 'Purgatory ruler of Olympus. Everything God of Thunder does, plus Absolute Monarchy: the passives of Poseidon, Euphrosyne and the Frozen Emperor at 35%.' },
+  zeuspurg: { name: 'Zeus | Ruler of the Olympians', cost: 4200, range: 10.5, rate: 1.6, dmg: 700, color: '#fff2a0', desc: 'Purgatory ruler of Olympus. Everything God of Thunder does, plus Absolute Monarchy: he absorbs the power of Hercules, Poseidon, Apollo and Hades as he levels up.' },
   overlord: { name: 'Galactic Overlord', cost: 1500, range: 12, rate: .12, dmg: 15, pct: .01, lock: 4, color: '#9b6bff', desc: 'Orbiting lance engine fires a continuous plasma laser.' },
 };
 const TKEYS = ['gunner', 'mortar', 'cryo', 'tesla', 'fission', 'overlord', 'necro'];
@@ -1476,7 +1476,7 @@ const NECRO_LV = [
 // Poseidon swaps attacks: LV 1-3 tidal wave (cone), LV 4-5 slam (full AOE stun), LV 6-10 falling trident (big circle stun)
 // role tuning: how hard each unit hits bosses (Poseidon best, Overlord next; wipers and starters weak)
 const BOSS_MUL = { poseidon: 5, overlord: 1.5, necro: .5, fission: .5, gunner: .8, mortar: .6, euphrosyne: .7 };
-const ROLE = { zeus: 'Chain lightning · good mid game', zeusgod: 'Chain lightning + global damage debuff', zeuspurg: 'Rules them all · every god’s passives at 35%', gunner: 'Starter · cheap, simple single-target damage', mortar: 'Starter · cheap splash damage', fission: 'Best opener (pair with Wall Street) · falls off late', overlord: 'Late-game boss killer · weak early', necro: 'Mid–late minion wiper · weak on bosses', poseidon: 'Best late-game boss killer', emperor: 'Best debuffer · medium-high damage', euphrosyne: 'Best damage · needs Cupids', tide: 'Best support', tesla: 'Cheap stunner', wallst: 'Best money', oilrig: 'Money', cupid: 'Euphrosyne’s support · only buffs her', cryo: 'Crowd control' };
+const ROLE = { zeus: 'Chain lightning · good mid game', zeusgod: 'Chain lightning + global damage debuff', zeuspurg: 'Rules them all · absorbs the powers of Hercules, Poseidon, Apollo and Hades', gunner: 'Starter · cheap, simple single-target damage', mortar: 'Starter · cheap splash damage', fission: 'Best opener (pair with Wall Street) · falls off late', overlord: 'Late-game boss killer · weak early', necro: 'Mid–late minion wiper · weak on bosses', poseidon: 'Best late-game boss killer', emperor: 'Best debuffer · medium-high damage', euphrosyne: 'Best damage · needs Cupids', tide: 'Best support', tesla: 'Cheap stunner', wallst: 'Best money', oilrig: 'Money', cupid: 'Euphrosyne’s support · only buffs her', cryo: 'Crowd control' };
 // Poseidon reloads 150% slower than before (×2.5); he no longer deals a slice of boss max HP
 const POS_RELOAD = 2.5;
 const POS_LV = [
@@ -1569,7 +1569,7 @@ const SHADE_EVERY = 5, SHADE_SPEED = 3.2, SHADE_PCT = .1, SHADE_SPLASH = .05, SH
 const mon = (t, k) => t && t.kind === 'zeuspurg' && (t.level || 1) >= MON_LV[k];
 // Frost Dragon raid boss aura
 const DRAGON_DMG = .85, DRAGON_RATE = 1.1;
-const UNIT_MAX = { zeus: 8, zeusgod: 10, zeuspurg: 16, owen: 1, cupid: 8, euphrosyne: 10, emperor: 10, wallst: 4, poseidon: 10, tide: 8, gunner: 8, mortar: 8, cryo: 8, tesla: 8, oilrig: 6, fission: 8, overlord: 8, necro: 15 };
+const UNIT_MAX = { zeus: 8, zeusgod: 10, zeuspurg: 16, owen: 1, cupid: 8, euphrosyne: 10, emperor: 10, wallst: 8, poseidon: 10, tide: 8, gunner: 8, mortar: 8, cryo: 8, tesla: 8, oilrig: 6, fission: 8, overlord: 8, necro: 15 };
 const maxLv = t => UNIT_MAX[t.kind] || MAX_LV;
 // the Necromancer forges a new weapon every 3 levels; levels within a weapon make it stronger
 const necroTier = L => Math.min(5, Math.ceil(L / 3));
@@ -5810,9 +5810,9 @@ function upgrade() {
 }
 // ---- upgrade button particles: coins on every upgrade; the purgatory units get their own look (Ruler: crackling electricity, Euphrosyne: hearts)
 const UPFX = { parts: [], last: 0, still: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
-const upTheme = () => { const k = G.selected && G.selected.kind; return k === 'zeuspurg' ? 'zeus' : k === 'euphrosyne' ? 'heart' : null; };
+const upTheme = () => { const k = G.selected && G.selected.kind; return ZEUS_KINDS.has(k) ? 'zeus' : k === 'euphrosyne' ? 'heart' : null; };
 function upBurst() {
-  const c = $('pUpFx'); if (!c || UPFX.still) return; const w = c.clientWidth, h = c.clientHeight, cx = w / 2, cy = h / 2, th = upTheme();
+  const c = $('pUpFx'); if (!c) return; const w = c.clientWidth, h = c.clientHeight, cx = w / 2, cy = h / 2, th = upTheme();
   for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 110; UPFX.parts.push({ k: 'coin', x: cx + (Math.random() - .5) * w * .4, y: cy, vx: Math.cos(a) * v, vy: -Math.abs(Math.sin(a)) * v - 40, life: .7 + Math.random() * .3, age: 0, spin: Math.random() * 6 }); }
   if (th === 'zeus') for (let i = 0; i < 7; i++) UPFX.parts.push({ k: 'bolt', x: cx + (Math.random() - .5) * w * .6, y: cy, a: Math.random() * Math.PI * 2, len: 20 + Math.random() * 26, life: .18 + Math.random() * .14, age: 0 });
   if (th === 'heart') for (let i = 0; i < 12; i++) { const a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 80; UPFX.parts.push({ k: 'heart', x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: .9 + Math.random() * .4, age: 0, s: 5 + Math.random() * 4 }); }
@@ -5827,7 +5827,7 @@ function upJagRect(g, x0, y0, x1, y1, jit) {
 function upFxFrame(now) {
   requestAnimationFrame(upFxFrame);
   const c = $('pUpFx'); if (!c || document.hidden || $('panel').hidden) { UPFX.parts.length = 0; return; }
-  const dt = Math.min(.05, (now - (UPFX.last || now)) / 1000); UPFX.last = now; if (dt <= 0) return;
+  if (now - (UPFX.last || 0) < 32) return; const dt = Math.min(.06, (now - (UPFX.last || now)) / 1000); UPFX.last = now; if (dt <= 0) return;
   const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w) return;
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -5837,8 +5837,8 @@ function upFxFrame(now) {
   if (!UPFX.still && th) {
     g.globalCompositeOperation = 'lighter';
     if (th === 'zeus') { // crackling border + sparks and short bolts jumping off it
-      g.shadowColor = 'rgba(255,214,70,1)'; g.shadowBlur = 8; upJagRect(g, x0 - 2, y0 - 2, x1 + 2, y1 + 2, live ? 5 : 3); g.strokeStyle = `rgba(255,236,150,${(live ? .65 : .3) + Math.random() * .3})`; g.lineWidth = 1.3; g.stroke();
-      g.shadowColor = 'rgba(130,195,255,1)'; upJagRect(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 4); g.strokeStyle = `rgba(160,210,255,${(live ? .5 : .2) + Math.random() * .3})`; g.lineWidth = .8; g.stroke(); g.shadowBlur = 0;
+      upJagRect(g, x0 - 2, y0 - 2, x1 + 2, y1 + 2, live ? 5 : 3); g.strokeStyle = 'rgba(255,200,60,.25)'; g.lineWidth = 5; g.stroke(); g.strokeStyle = `rgba(255,236,150,${(live ? .65 : .3) + Math.random() * .3})`; g.lineWidth = 1.3; g.stroke();
+      upJagRect(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 4); g.strokeStyle = `rgba(160,210,255,${(live ? .5 : .2) + Math.random() * .3})`; g.lineWidth = .8; g.stroke();
       if (Math.random() < dt * (live ? 9 : 3)) { const side = Math.random() * 4 | 0, u = Math.random(), x = side === 1 ? x1 : side === 3 ? x0 : x0 + (x1 - x0) * u, y = side === 0 ? y0 : side === 2 ? y1 : y0 + (y1 - y0) * u, a = side === 0 ? -Math.PI / 2 : side === 1 ? 0 : side === 2 ? Math.PI / 2 : Math.PI; UPFX.parts.push({ k: 'bolt', x, y, a: a + (Math.random() - .5) * 1.2, len: 8 + Math.random() * 12, life: .1 + Math.random() * .1, age: 0 }); }
       if (Math.random() < dt * (live ? 16 : 5)) { const u = Math.random(), top = Math.random() < .5, x = x0 + (x1 - x0) * u, y = top ? y0 : y1; UPFX.parts.push({ k: 'spark', x, y, vx: (Math.random() - .5) * 50, vy: (top ? -1 : 1) * (15 + Math.random() * 35), life: .3 + Math.random() * .3, age: 0 }); }
     } else { // hearts drifting up around the button
@@ -5848,11 +5848,11 @@ function upFxFrame(now) {
   }
   for (const p of UPFX.parts) {
     p.age += dt; const a = 1 - p.age / p.life; if (a <= 0) continue;
-    if (p.k === 'bolt') { g.globalCompositeOperation = 'lighter'; g.beginPath(); let x = p.x, y = p.y; g.moveTo(x, y); for (let i = 1; i <= 4; i++) { x = p.x + Math.cos(p.a) * p.len * i / 4 + (Math.random() - .5) * 6; y = p.y + Math.sin(p.a) * p.len * i / 4 + (Math.random() - .5) * 6; g.lineTo(x, y); } g.shadowColor = 'rgba(140,200,255,1)'; g.shadowBlur = 8; g.strokeStyle = `rgba(230,245,255,${a})`; g.lineWidth = 1.3; g.stroke(); g.shadowBlur = 0; g.globalCompositeOperation = 'source-over'; continue; }
+    if (p.k === 'bolt') { g.globalCompositeOperation = 'lighter'; g.beginPath(); let x = p.x, y = p.y; g.moveTo(x, y); for (let i = 1; i <= 4; i++) { x = p.x + Math.cos(p.a) * p.len * i / 4 + (Math.random() - .5) * 6; y = p.y + Math.sin(p.a) * p.len * i / 4 + (Math.random() - .5) * 6; g.lineTo(x, y); } g.strokeStyle = `rgba(120,190,255,${a * .3})`; g.lineWidth = 4; g.stroke(); g.strokeStyle = `rgba(230,245,255,${a})`; g.lineWidth = 1.3; g.stroke(); g.globalCompositeOperation = 'source-over'; continue; }
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.k === 'coin') { p.vy += 380 * dt; p.spin += dt * 14; const sx = Math.abs(Math.cos(p.spin)) * 4 + .6; g.fillStyle = `rgba(255,${200 + 30 * Math.cos(p.spin) | 0},60,${a})`; g.beginPath(); g.ellipse(p.x, p.y, sx, 4.4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = `rgba(255,250,210,${a * .8})`; g.beginPath(); g.ellipse(p.x - sx * .3, p.y - 1.4, sx * .35, 1.2, 0, 0, Math.PI * 2); g.fill(); }
     else if (p.k === 'spark') { p.vy += 30 * dt; g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,${210 + Math.random() * 45 | 0},120,${a})`; g.beginPath(); g.arc(p.x, p.y, .8 + a, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-over'; }
-    else if (p.k === 'heart') { p.vx *= .98; p.x += Math.sin(p.age * 5 + (p.sway || 0)) * .25; g.fillStyle = `rgba(255,${90 + 60 * a | 0},${150 + 40 * a | 0},${a})`; g.shadowColor = 'rgba(255,90,150,.8)'; g.shadowBlur = 6; upHeart(g, p.x, p.y, p.s * (.7 + .3 * a)); g.shadowBlur = 0; }
+    else if (p.k === 'heart') { p.vx *= .98; p.x += Math.sin(p.age * 5 + (p.sway || 0)) * .25; g.fillStyle = `rgba(255,${90 + 60 * a | 0},${150 + 40 * a | 0},${a})`; upHeart(g, p.x, p.y, p.s * (.7 + .3 * a)); }
   }
   UPFX.parts = UPFX.parts.filter(p => p.age < p.life).slice(-160);
 }
@@ -6624,38 +6624,35 @@ function drawZRing(c, t) {
   if (t > S.nextPulse) { S.pulse = 1; S.nextPulse = t + .9 + Math.random() * 1.6; } S.pulse = Math.max(0, S.pulse - dt * 4);
   const glow = 6 + S.pulse * 14, flick = .65 + Math.random() * .35;
   // soft halo band
-  g.shadowBlur = 0; g.strokeStyle = `rgba(255,214,80,${.12 + S.pulse * .25})`; g.lineWidth = R * .22; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = `rgba(255,214,80,${.12 + S.pulse * .25})`; g.lineWidth = R * .22; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
   // on the light gold Ruler card, a dark under-line keeps the ring readable
   if (S.dark === undefined) S.dark = !!(c.parentElement && c.parentElement.classList.contains('r-olympian'));
-  if (S.dark) { g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; zrJag(g, cx, cy, R, 56, R * .1, t * 1.1); g.strokeStyle = 'rgba(70,40,0,.55)'; g.lineWidth = 3.4; g.stroke(); g.globalCompositeOperation = 'lighter'; }
+  if (S.dark) { g.globalCompositeOperation = 'source-over'; zrJag(g, cx, cy, R, 56, R * .1, t * 1.1); g.strokeStyle = 'rgba(70,40,0,.55)'; g.lineWidth = 3.4; g.stroke(); g.globalCompositeOperation = 'lighter'; }
   // two jagged loops spinning opposite ways, redrawn with new jitter every frame
-  g.shadowColor = 'rgba(255,210,60,1)'; g.shadowBlur = glow;
-  zrJag(g, cx, cy, R, 56, R * .16, t * 1.1); g.strokeStyle = `rgba(255,238,150,${flick})`; g.lineWidth = 1.7 + S.pulse; g.stroke();
-  g.shadowColor = 'rgba(120,190,255,1)';
-  zrJag(g, cx, cy, R * .97, 44, R * .2, -t * 1.6); g.strokeStyle = `rgba(150,205,255,${flick * .85})`; g.lineWidth = 1.1; g.stroke();
+  zrJag(g, cx, cy, R, 56, R * .16, t * 1.1); g.strokeStyle = `rgba(255,200,60,${.22 + S.pulse * .2})`; g.lineWidth = 5 + glow * .25; g.stroke(); g.strokeStyle = `rgba(255,238,150,${flick})`; g.lineWidth = 1.7 + S.pulse; g.stroke();
+  zrJag(g, cx, cy, R * .97, 44, R * .2, -t * 1.6); g.strokeStyle = 'rgba(110,180,255,.22)'; g.lineWidth = 4; g.stroke(); g.strokeStyle = `rgba(150,205,255,${flick * .85})`; g.lineWidth = 1.1; g.stroke();
   zrJag(g, cx, cy, R, 56, R * .07, t * 1.1); g.strokeStyle = `rgba(255,255,255,${.5 + Math.random() * .5})`; g.lineWidth = .7; g.stroke();
   // forking bolts that jump off the ring
   if (Math.random() < dt * (7 + S.pulse * 20)) S.bolts.push(zrBolt(cx, cy, R));
   for (const b of S.bolts) {
     b.age += dt; const a = 1 - b.age / b.life; if (a <= 0) continue;
-    for (const [line, lw] of [[b.pts, 1.5], [b.fork, .9]]) { g.beginPath(); line.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.shadowColor = 'rgba(140,200,255,1)'; g.shadowBlur = 10; g.strokeStyle = `rgba(200,230,255,${a})`; g.lineWidth = lw; g.stroke(); g.shadowBlur = 0; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = lw * .45; g.stroke(); }
+    for (const [line, lw] of [[b.pts, 1.5], [b.fork, .9]]) { g.beginPath(); line.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = `rgba(120,190,255,${a * .3})`; g.lineWidth = lw * 4; g.stroke(); g.strokeStyle = `rgba(200,230,255,${a})`; g.lineWidth = lw; g.stroke(); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = lw * .45; g.stroke(); }
     if (Math.random() < .5) { const [x, y] = b.pts[b.pts.length - 1]; S.sparks.push({ x, y, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .3 + Math.random() * .3, age: 0 }); }
   }
   S.bolts = S.bolts.filter(b => b.age < b.life);
   // sparks flying off the ring
   for (let i = 0, n = Math.random() < dt * 30 ? 1 + (Math.random() < .4) : 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 50; S.sparks.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, vx: Math.cos(a) * sp - Math.sin(a) * sp * .6, vy: Math.sin(a) * sp + Math.cos(a) * sp * .6, life: .35 + Math.random() * .4, age: 0 }); }
-  g.shadowColor = 'rgba(255,220,90,1)'; g.shadowBlur = 6;
   for (const p of S.sparks) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt; const a = 1 - p.age / p.life; if (a <= 0) continue; g.fillStyle = `rgba(255,${200 + Math.random() * 55 | 0},120,${a})`; g.beginPath(); g.arc(p.x, p.y, .8 + a * 1.2, 0, Math.PI * 2); g.fill(); }
   S.sparks = S.sparks.filter(p => p.age < p.life).slice(-60);
-  g.shadowBlur = 0; g.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'source-over';
 }
 function zringFrame(now) {
-  if (!ZR.still) requestAnimationFrame(zringFrame);
+  requestAnimationFrame(zringFrame);
   if (document.hidden || now - ZR.last < 33) return; ZR.last = now;
-  for (const c of document.querySelectorAll('canvas.zring')) { if (!c.offsetParent) continue; const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; drawZRing(c, now / 1000); }
+  for (const c of document.querySelectorAll('canvas.zring')) { if (!c.offsetParent || (ZR.still && c.dataset.drawn === String(c.clientWidth))) continue; if (ZR.still) { c.dataset.drawn = String(c.clientWidth); Math.random = ZR.calm; } const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; try { drawZRing(c, ZR.still ? 0 : now / 1000); } finally { if (ZR.still) Math.random = ZR.rnd; } }
 }
+ZR.rnd = Math.random; ZR.calm = () => .5; // reduced motion: draw a steady, unjittered ring once
 requestAnimationFrame(zringFrame);
-if (ZR.still) setInterval(() => zringFrame(performance.now() + 1e6), 1000);
 function slotInner(kind, idx) {
   const d = TOWERS[kind], a = attackInfo(kind);
   return `${idx !== undefined ? `<span class="k">${idx + 1}</span><span class="cnt"></span>` : ''}<span class="ic">${atkIcon(a.type)}</span>` +
@@ -6907,6 +6904,16 @@ function matDrop(mode, map) {
   }).join('');
 }
 function evoReady(kind) { const E = EVO[kind]; return !!E && PROG.owned.includes(kind) && !PROG.owned.includes(E.to) && Object.entries(E.need).every(([m, n]) => PROG.mats[m] >= n) && Object.entries(E.items || {}).every(([m, n]) => ((PROG.items || {})[m] || 0) >= n) && (!E.sacrifice || sacOptions(E).length > 0); }
+// the purgatory Tear box: what crafts the Tear (Tear of Transcendence + the unit's Rune) and both questlines; read-only once the evolution is done
+function purgBox(E, to, done) {
+  const I = PROG.items || {}, tid = E.items && Object.keys(E.items).find(k => PURG[k]), PG = tid && PURG[tid]; if (!PG) return '';
+    const tc = transcendChecks(), qs = PG.quests().map(q => { const [a, b] = q.p(); return { t: q.t, a, b, done: a >= b }; });
+    const itm = (id, n) => `<span class="itm ${n > 0 ? 'have' : 'no'}">${itemIcon(id, 24)}${ITEMS[id].name}<b>×${n}</b></span>`;
+    return `<div class="purgbox${to === 'zeuspurg' ? ' olympian' : ''}"><h4>PURGATORY · ${ITEMS[tid].name}${done ? ' · crafted and used ✓' : ''}</h4>
+      <div class="items">${itm('transcend', I.transcend || 0)}${itm(PG.rune, I[PG.rune] || 0)}${itm(tid, I[tid] || 0)}</div>
+      <div><small>Tear of Transcendence: clear every raid and collect every raid drop (one Tear per purgatory unit)${I.transcendGiven ? ` · obtained ×${I.transcendN || 1} ✓` : ''}</small>${tc.map((c, i) => `<div class="qrow ${c.done ? 'done' : ''}"><span class="qi">${c.done ? '✓' : i + 1}</span><span>${c.label}<br><small>${c.sub}</small></span><b>${c.done ? 'done' : ''}</b></div>`).join('')}</div>
+      <div><small>${PG.line} → ${ITEMS[PG.rune].name}${I[PG.given] ? ' · obtained ✓' : ''}</small>${qs.map((q, i) => `<div class="qrow ${q.done ? 'done' : ''}"><span class="qi">${q.done ? '✓' : i + 1}</span><span>${q.t}</span><b>${q.a}/${q.b}</b></div>`).join('')}</div>
+      ${done ? '' : `<div class="trow"><button class="btn purg${to === 'zeuspurg' ? ' olympian' : ''}" id="craftTear" data-tear="${tid}" ${(I.transcend > 0 && I[PG.rune] > 0) ? '' : 'disabled'}>Craft ${ITEMS[tid].name}</button></div>`}</div>`; }
 // what an evolution took, shown after it's done (everything ticked off)
 function evoDoneHtml(from, note) {
   const E = EVO[from], to = E.to, rar = RARITY[to];
@@ -6915,7 +6922,7 @@ function evoDoneHtml(from, note) {
     + row(THUMB[from] ? `<img src="${THUMB[from]}" alt="">` : '', TOWERS[from].name, 1)
     + Object.entries(E.need).map(([m, n]) => row(matIcon(m, 22), `${MATS[m].name} · ${MATS[m].how}`, n)).join('')
     + (E.sacrifice ? row('', `1 ${E.sacrifice} unit of your choice (used up)`, 1) : '');
-  return `<div class="evo done"><span class="slot big ${rcls(to)}">${slotInner(to)}</span><div class="tinfo"><div class="tname"><b>${TOWERS[from].name} → ${TOWERS[to].name}</b><span class="rar ${rcls(to)}">${rar}</span></div><small>${note}</small><div class="req">${reqs}</div></div></div>`;
+  return `<div class="evo done"><span class="slot big ${rcls(to)}">${slotInner(to)}</span><div class="tinfo"><div class="tname"><b>${TOWERS[from].name} → ${TOWERS[to].name}</b><span class="rar ${rcls(to)}">${rar}</span></div><small>${note}</small><div class="req">${reqs}</div></div></div>${purgBox(E, to, true)}`;
 }
 function evoHtml(kind) {
   const E = EVO[kind]; if (!E || !PROG.owned.includes(kind)) return '';
@@ -6924,15 +6931,7 @@ function evoHtml(kind) {
   const I = PROG.items || {}, sacs = sacOptions(E); if (E.sacrifice && !sacs.includes(EVO_SAC)) EVO_SAC = sacs[0] || null;
   const reqs = Object.entries(E.items || {}).map(([m, n]) => ri(itemIcon(m), `${ITEMS[m].name} · ${ITEMS[m].how}`, I[m] || 0, n)).join('') + ri(THUMB[kind] ? `<img src="${THUMB[kind]}" alt="">` : '', TOWERS[kind].name, 1, 1) + Object.entries(E.need).map(([m, n]) => ri(matIcon(m, 22), `${MATS[m].name} · ${MATS[m].how}`, PROG.mats[m], n)).join('')
     + (E.sacrifice ? `<div class="ri ${sacs.length ? 'ok' : 'no'}"><span class="mi"></span>1 ${E.sacrifice} unit of your choice (it’s used up) ${sacs.length ? `<select id="evoSac">${sacs.map(k => `<option value="${k}" ${k === EVO_SAC ? 'selected' : ''}>${TOWERS[k].name}</option>`).join('')}</select>` : '<b>none owned</b>'}</div>` : '');
-  const tid = E.items && Object.keys(E.items).find(k => PURG[k]), PG = tid && PURG[tid];
-  const purg = PG ? (() => {
-    const tc = transcendChecks(), qs = PG.quests().map(q => { const [a, b] = q.p(); return { t: q.t, a, b, done: a >= b }; });
-    const itm = (id, n) => `<span class="itm ${n > 0 ? 'have' : 'no'}">${itemIcon(id, 24)}${ITEMS[id].name}<b>×${n}</b></span>`;
-    return `<div class="purgbox${to === 'zeuspurg' ? ' olympian' : ''}"><h4>PURGATORY · ${ITEMS[tid].name}</h4>
-      <div class="items">${itm('transcend', I.transcend || 0)}${itm(PG.rune, I[PG.rune] || 0)}${itm(tid, I[tid] || 0)}</div>
-      <div><small>Tear of Transcendence: clear every raid and collect every raid drop (one Tear per purgatory unit)${I.transcendGiven ? ` · obtained ×${I.transcendN || 1} ✓` : ''}</small>${tc.map((c, i) => `<div class="qrow ${c.done ? 'done' : ''}"><span class="qi">${c.done ? '✓' : i + 1}</span><span>${c.label}<br><small>${c.sub}</small></span><b>${c.done ? 'done' : ''}</b></div>`).join('')}</div>
-      <div><small>${PG.line} → ${ITEMS[PG.rune].name}${I[PG.given] ? ' · obtained ✓' : ''}</small>${qs.map((q, i) => `<div class="qrow ${q.done ? 'done' : ''}"><span class="qi">${q.done ? '✓' : i + 1}</span><span>${q.t}</span><b>${q.a}/${q.b}</b></div>`).join('')}</div>
-      <div class="trow"><button class="btn purg${to === 'zeuspurg' ? ' olympian' : ''}" id="craftTear" data-tear="${tid}" ${(I.transcend > 0 && I[PG.rune] > 0) ? '' : 'disabled'}>Craft ${ITEMS[tid].name}</button></div></div>`; })() : '';
+  const purg = purgBox(E, to, false);
   return `<div class="evo"><span class="slot big ${rcls(to)}">${slotInner(to)}</span><div class="tinfo">
     <div class="tname"><b>Evolve into ${TOWERS[to].name}</b><span class="rar ${rcls(to)}">${rar}</span></div>
     <small>${E.blurb} Keeps ${TOWERS[kind].name}'s trait.</small>
@@ -7117,7 +7116,7 @@ function dropTarget(x, y) {
 function dragMove(e) {
   if (!DRAG.moved) {
     if (Math.hypot(e.clientX - DRAG.x0, e.clientY - DRAG.y0) < 7) return;
-    DRAG.moved = true; const g = document.createElement('div'); g.className = `slot big dragghost r-${RARITY[DRAG.kind]}`; g.innerHTML = slotInner(DRAG.kind);
+    DRAG.moved = true; const g = document.createElement('div'); g.className = `slot big dragghost ${rcls(DRAG.kind)}`; g.innerHTML = slotInner(DRAG.kind);
     document.body.appendChild(g); DRAG.ghost = g; document.body.classList.add('dragging'); if (DRAG.src) DRAG.src.classList.add('dragsrc');
   }
   e.preventDefault();
@@ -7154,7 +7153,7 @@ const UPD = { ver: 'olympus-3', title: 'Update: Olympus', sub: 'Zeus arrives, wi
     ['Wall Street', [
       ['dn', 'Kill bonus: +0.1% income per kill, max +100% (was +0.25%, max +500%)'],
       ['dn', 'Income per wave: $400 at LV 1 to $4,000 at LV 8 (was $500 to $5,000)'],
-      ['dn', 'Placement bonus $2,500 (was $3,500) · up to 4 placed (was 8)'],
+      ['dn', 'Placement bonus $2,500 (was $3,500)'],
     ]],
     ['New places', [
       ['up', '<b>Olympus</b>: Story stage 5 (35 waves) and a new Infinite map'],
