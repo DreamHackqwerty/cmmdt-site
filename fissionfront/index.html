@@ -5809,7 +5809,7 @@ function upgrade() {
   if (ok) { SFX.cash(); upBurst(); saveRun(); ui(); }
 }
 // ---- upgrade button particles: coins on every upgrade; the purgatory units get their own look (Ruler: crackling electricity, Euphrosyne: hearts)
-const UPFX = { parts: [], last: 0, still: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
+const UPFX = { parts: [], last: 0, still: false };
 const upTheme = () => { const k = G.selected && G.selected.kind; return ZEUS_KINDS.has(k) ? 'zeus' : k === 'euphrosyne' ? 'heart' : null; };
 function upBurst() {
   const c = $('pUpFx'); if (!c) return; const w = c.clientWidth, h = c.clientHeight, cx = w / 2, cy = h / 2, th = upTheme();
@@ -6259,7 +6259,7 @@ function openMode(mode) {
     b.className = 'mapcard'; b.disabled = !!en.locked;
     b.innerHTML = `<span class="sw" style="background:linear-gradient(170deg,${th.sky[0]},${th.sky[1]} 55%,${th.sky[2]})"><i style="background:#${new THREE.Color().setHSL(th.path[0], th.path[1], th.path[2] + .1).getHexString()}"></i></span><span class="lbl">${en.label}</span><b>${en.name || M.name}</b><span class="bl">${M.blurb}</span><span class="st">${en.locked ? 'Locked · clear the previous stage' : en.stat}</span><span class="drops"><span class="dl">Drops · hover for details</span><span class="dts">${dropTiles(mode, en.map)}</span></span>`;
     b.addEventListener('mouseenter', () => previewMap(en.map)); b.addEventListener('focus', () => previewMap(en.map));
-    b.addEventListener('click', () => startGame(mode, en));
+    b.addEventListener('click', () => { try { startGame(mode, en); } catch (err) { showError(`Couldn’t start ${MAPS[en.map].name}`, err); } });
     list.appendChild(b);
   }
   showBox('menuMaps');
@@ -6603,7 +6603,7 @@ function traitIcon(id) {
   return `<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`;
 }
 // ---- Zeus cards: a live crackling lightning ring (jagged loops redrawn every frame, forking bolts, flying sparks, glow pulses)
-const ZR = { st: new WeakMap(), last: 0, still: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
+const ZR = { st: new WeakMap(), last: 0, still: false }; // always animated, even with Reduce Motion on (owner's choice)
 function zrJag(g, cx, cy, R, n, jit, rot) {
   g.beginPath();
   for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2 + rot, r = R + (i % n ? (Math.random() - .5) * jit : 0); i ? g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
@@ -7176,6 +7176,15 @@ $('updBtn').onclick = showUpdate;
 $('upd').addEventListener('click', e => { if (e.target.id === 'upd') closeUpdate(); });
 window.addEventListener('keydown', e => { if ($('upd').hidden) return; if (e.key === 'Escape') closeUpdate(); e.stopImmediatePropagation(); }, true);
 setTimeout(() => { let seen = null; try { seen = localStorage.getItem('ff-upd'); } catch (e) {} if (seen !== UPD.ver) showUpdate(); }, 700);
+// errors are shown instead of failing silently, with a button to copy the details for a bug report
+let ERR_LAST = 0;
+function showError(title, err) {
+  console.error(err); const now = performance.now(); if (now - ERR_LAST < 4000) return; ERR_LAST = now;
+  const msg = (err && (err.stack || err.message)) || String(err), short = String((err && err.message) || err).slice(0, 220);
+  askConfirm(title, `Something went wrong: ${short}. Copy the error and send it so it can be fixed.`, 'Close', 'Copy error', () => { try { navigator.clipboard.writeText(`${title}\n${msg}`); toast('Error copied'); } catch (e) {} });
+}
+window.addEventListener('error', e => { if (e.error || e.message) showError('Fission Front hit an error', e.error || e.message); });
+window.addEventListener('unhandledrejection', e => showError('Fission Front hit an error', e.reason));
 function askConfirm(title, text, no, yes, onYes) {
   $('cfmT').textContent = title; $('cfmX').innerHTML = text; $('cfmNo').textContent = no; $('cfmYes').textContent = yes;
   CFM.yes = onYes; $('cfm').hidden = false; setTimeout(() => $('cfmNo').focus(), 30);
