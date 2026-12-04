@@ -870,6 +870,7 @@ const MAPS = {
   lair: { name: "Frost Dragon's Lair", blurb: 'A frozen sea of icebergs under the aurora, where the Frost Dragon nests.', theme: 'arctic', way: [[-3,1],[19,1],[19,5],[2,5],[2,9],[17,9]], raidRoads: [[[10,-3],[10,1]]] },
   love: { name: 'Love City', blurb: 'Pink streets, cherry blossoms and heart lanterns, where Eris sows discord.', theme: 'love', way: [[-3,7],[4,7],[4,2],[17,2],[17,11],[8,11],[8,7],[13,7]], raidRoads: [[[-3,2],[4,2]]] },
   olympus: { name: 'Olympus', blurb: 'Marble temples above the clouds, where the gods hold court.', theme: 'olympus', way: [[10,16],[10,9],[3,9],[3,3],[18,3],[18,9],[13,9],[13,6],[7,6]] },
+  mist: { name: 'Mist Village', blurb: 'A quiet mountain village of torii gates and pagodas, lost in a sea of fog.', theme: 'mist', way: [[-3,10],[5,10],[5,3],[11,3],[11,10],[16,10],[16,3],[20,3],[20,12],[13,12]] },
   underworld: { name: "Hades' Lair", blurb: 'A cavern of soul-fire on the banks of the Styx, where Hades rules the dead.', theme: 'underworld', way: [[-3,1],[4,1],[4,4],[8,4],[8,7],[12,7],[12,10],[17,10],[17,13],[20,13],[20,1],[10,1]], raidRoads: [[[-3,7],[8,7]]] },
   crater: { name: 'Crater Zero', blurb: 'A poisoned blast crater spiralling toward its core.', theme: 'toxic', way: [[-3,1],[20,1],[20,12],[1,12],[1,4],[17,4],[17,9],[5,9],[5,7],[12,7]], raidRoads: [[[13,-3],[13,1]]] },
 };
@@ -881,6 +882,7 @@ const THEMES = {
   arctic: { ground: 0x1d4a66, apron: 0x16384e, tile: [.55, .35, .86], path: [.57, .4, .55], dash: 0x9ff0ff, dashGlow: true, sky: ['#071028', '#1d5a7a', '#9fe0e8'], fog: '#8fb8cc', fogNear: 60, fogFar: 180, sun: 0xdff2ff, hemi: [0xdff2ff, 0x1a3448], scenery: 'iceberg' },
   love: { ground: 0xe890aa, apron: 0x8a3e5e, tile: [.93, .42, .48], path: [.97, .62, .34], dash: 0xfff0f6, sky: ['#1e0a26', '#8a2f5e', '#f08aaa'], fog: '#a85a7c', sun: 0xffc8da, hemi: [0xf0b8cc, 0x3a1228], scenery: 'love' },
   olympus: { ground: 0x6e675c, apron: 0x3e3a33, tile: [.1, .1, .4], path: [.11, .35, .27], dash: 0xffd34a, dashGlow: true, sky: ['#141f40', '#3a5288', '#b8a878'], fog: '#6a7490', sun: 0xb8ac90, hemi: [0x8a8ea0, 0x1c2030], scenery: 'olympus' },
+  mist: { ground: 0x34403a, apron: 0x1e2622, tile: [.33, .16, .2], path: [.08, .06, .33], dash: 0xcfdcea, sky: ['#0c1118', '#2a3646', '#77838f'], fog: '#55606c', fogNear: 45, fogFar: 140, sun: 0xb4bcc8, hemi: [0x8c98a6, 0x10140f], scenery: 'mist' },
   underworld: { ground: 0x120f16, apron: 0x08060a, tile: [.72, .12, .11], path: [.5, .3, .1], dash: 0x5fffd0, dashGlow: true, sky: ['#030206', '#140820', '#1f4646'], fog: '#120e1a', fogNear: 40, fogFar: 140, sun: 0x6fa8c8, hemi: [0x4a4a7a, 0x040306], scenery: 'underworld' },
   toxic: { ground: 0x2c2633, apron: 0x16121a, tile: [.75, .1, .34], path: [.32, .35, .16], dash: 0x5dff9a, dashGlow: true, sky: ['#0e0818', '#3a1a4a', '#7ac46a'], fog: '#3a3448', sun: 0xd8c8ff, hemi: [0xd0c0ff, 0x1a1420], scenery: 'crystal' },
 };
@@ -956,6 +958,7 @@ const TOWERS = {
   zeus: { name: 'Zeus', cost: 1800, range: 8, rate: 1.4, dmg: 110, color: '#ffe25a', desc: 'King of the gods. Hurls lightning that chains through up to 4 more enemies; every 4th strike on an enemy sets off a 150% shock.' },
   zeusgod: { name: 'Zeus | God of Thunder', cost: 3200, range: 9.5, rate: 1.3, dmg: 520, color: '#ffd34a', desc: 'Godly thunder god. Chain lightning, Supercharged Conduction, Elemental Perfection and Godly Demolition.' },
   zeuspurg: { name: 'Zeus | Ruler of the Olympians', cost: 4200, range: 10.5, rate: 1.6, dmg: 700, color: '#fff2a0', desc: 'Purgatory ruler of Olympus. Everything God of Thunder does, plus Absolute Monarchy: he absorbs the power of Hercules, Poseidon, Apollo and Hades as he levels up.' },
+  samurai: { name: 'Misty Samurai', cost: 1500, range: 7, rate: .95, dmg: 70, color: '#9fb8d8', desc: 'Legendary swordsman of the mist. Tempest Slice cones, then four shadows that dance through the enemy, then a Fog Domain that cuts everything around him. Inflicts Mist Burst, and ignores every boss immunity and debuff.' },
   overlord: { name: 'Galactic Overlord', cost: 1500, range: 12, rate: .12, dmg: 15, pct: .01, lock: 4, color: '#9b6bff', desc: 'Orbiting lance engine fires a continuous plasma laser.' },
 };
 const TKEYS = ['gunner', 'mortar', 'cryo', 'tesla', 'fission', 'overlord', 'necro'];
@@ -1472,7 +1475,7 @@ const TRAITS = {
   almighty: { name: 'Almighty', p: .015, color: '#ff5aa0', desc: '+666% damage · +35% range · −35% cooldown · 1 placement', dmg: 7.66, range: 1.35, rate: .65, limit: 1 },
 };
 // Hulk packs a whole squad into one unit, so units you'd normally spam get a bigger boost
-const HULK_BONUS = { zeus: 1, zeusgod: 1, zeuspurg: 1, cupid: 1.6, euphrosyne: 1, emperor: 1, wallst: 1, poseidon: 1, tide: 1, gunner: 2.8, mortar: 2.8, cryo: 2.5, tesla: 1, oilrig: 1, fission: 1, overlord: 1, necro: 1 };
+const HULK_BONUS = { samurai: 1, zeus: 1, zeusgod: 1, zeuspurg: 1, cupid: 1.6, euphrosyne: 1, emperor: 1, wallst: 1, poseidon: 1, tide: 1, gunner: 2.8, mortar: 2.8, cryo: 2.5, tesla: 1, oilrig: 1, fission: 1, overlord: 1, necro: 1 };
 const TRAIT_IDS = ['hulk', 'rich', 'sniper', 'trapper', 'almighty'];
 const TR_STATE = { traits: {}, target: 'almighty' };
 function traitOf(kind) { return TR_STATE.traits[kind] || null; }
@@ -1501,7 +1504,7 @@ const NECRO_LV = [
 // Poseidon swaps attacks: LV 1-3 tidal wave (cone), LV 4-5 slam (full AOE stun), LV 6-10 falling trident (big circle stun)
 // role tuning: how hard each unit hits bosses (Poseidon best, Overlord next; wipers and starters weak)
 const BOSS_MUL = { poseidon: 5, overlord: 1.5, necro: .5, fission: .5, gunner: .8, mortar: .6, euphrosyne: .7 };
-const ROLE = { zeus: 'Chain lightning · good mid game', zeusgod: 'Chain lightning + global damage debuff', zeuspurg: 'Rules them all · absorbs the powers of Hercules, Poseidon, Apollo and Hades', gunner: 'Starter · cheap, simple single-target damage', mortar: 'Starter · cheap splash damage', fission: 'Best opener (pair with Wall Street) · falls off late', overlord: 'Late-game boss killer · weak early', necro: 'Mid–late minion wiper · weak on bosses', poseidon: 'Best late-game boss killer', emperor: 'Best debuffer · medium-high damage', euphrosyne: 'Best damage · needs Cupids', tide: 'Best support', tesla: 'Cheap stunner', wallst: 'Best money', oilrig: 'Money', cupid: 'Euphrosyne’s support · only buffs her', cryo: 'Crowd control' };
+const ROLE = { samurai: 'DPS · cone and full-AOE slashes, Mist Burst, ignores boss immunities', zeus: 'Chain lightning · good mid game', zeusgod: 'Chain lightning + global damage debuff', zeuspurg: 'Rules them all · absorbs the powers of Hercules, Poseidon, Apollo and Hades', gunner: 'Starter · cheap, simple single-target damage', mortar: 'Starter · cheap splash damage', fission: 'Best opener (pair with Wall Street) · falls off late', overlord: 'Late-game boss killer · weak early', necro: 'Mid–late minion wiper · weak on bosses', poseidon: 'Best late-game boss killer', emperor: 'Best debuffer · medium-high damage', euphrosyne: 'Best damage · needs Cupids', tide: 'Best support', tesla: 'Cheap stunner', wallst: 'Best money', oilrig: 'Money', cupid: 'Euphrosyne’s support · only buffs her', cryo: 'Crowd control' };
 // Poseidon reloads 150% slower than before (×2.5); he no longer deals a slice of boss max HP
 const POS_RELOAD = 2.5;
 const POS_LV = [
@@ -1546,6 +1549,25 @@ function empStats(L) {
   return { ...B, tier, dmg: B.dmg * Math.pow(1.12, n), range: B.range * Math.pow(1.03, n), rate: B.rate * Math.pow(.96, n),
     splash: B.splash ? B.splash * Math.pow(1.05, n) : undefined, stun: B.stun ? B.stun + .1 * n : undefined, cone: B.cone ? B.cone + .04 * n : undefined };
 }
+// Misty Samurai (legendary DPS): LV 1-2 Tempest Slice (35° cone), LV 3-5 Shadow Dance (4 shadows slash a 55° cone), LV 6-7 Fog Domain (full AOE)
+const SAM_LV = [
+  { w: 'Tempest Slice', from: 1, range: 7, rate: .95, dmg: 70, cone: 35 / 2 * Math.PI / 180 },
+  { w: 'Shadow Dance', from: 3, range: 9, rate: 3, dmg: 130, cone: 55 / 2 * Math.PI / 180, shadows: 4 },
+  { w: 'Fog Domain', from: 6, range: 7.5, rate: .5, dmg: 170 },
+];
+const samTier = L => L <= 2 ? 1 : L <= 5 ? 2 : 3;
+function samStats(L) {
+  const tier = samTier(L), B = SAM_LV[tier - 1], n = L - B.from;
+  return { ...B, tier, dmg: B.dmg * Math.pow(1.2, n), range: B.range * Math.pow(1.03, n), rate: B.rate * Math.pow(.96, n) };
+}
+const SAM_FX1 = ['mistburst'];
+// Mist Burst: -10% speed; +75% damage taken from units that inflict Wet or Mist Burst; 25% of the unit's damage in 3 ticks over 15 s
+const MB_SLOW = .1, MB_BONUS = 1.75, MB_PCT = .25, MB_TICKS = 3;
+const mbUnit = a => { const f = a && statusOf(a); return !!f && (f.includes('wet') || f.includes('mistburst')); };
+// Shadow of the Mist: every 60 s a shadow clone appears beside him and slashes the first enemy in range: 50% of his damage + 1% of its lost HP
+const SM_EVERY = 60, SM_DMG = .5, SM_LOST = .01;
+// Silent Striker: boss immunities (Eris), boss damage reductions and boss debuffs on units (Hades' River Styx, Eris' apples, the Frost Dragon's aura) don't apply to him
+const ssUnit = t => !!t && t.kind === 'samurai';
 const EMP_MARK_SELF = 1.35, EMP_MARK_OTHERS = 1.25, EMP_BURN = .008, EMP_BOSS = 1.2, EMP_FROST_MAP = 1.5, EMP_VULN = 1.35;
 // Critical Absolution: every Frozen Emperor hit adds 5 Frostbite stacks to the enemy; each stack makes Subzero Hypothermia +5% stronger
 // Subzero Hypothermia: 50% of his damage every second × (1 + 5% per stack). Each application raises the enemy's stack cap by 2 (starts at 20, max 10,000)
@@ -1594,7 +1616,7 @@ const SHADE_EVERY = 5, SHADE_SPEED = 3.2, SHADE_PCT = .1, SHADE_SPLASH = .05, SH
 const mon = (t, k) => t && t.kind === 'zeuspurg' && (t.level || 1) >= MON_LV[k];
 // Frost Dragon raid boss aura
 const DRAGON_DMG = .85, DRAGON_RATE = 1.1;
-const UNIT_MAX = { zeus: 8, zeusgod: 10, zeuspurg: 16, owen: 1, cupid: 8, euphrosyne: 10, emperor: 10, wallst: 8, poseidon: 10, tide: 8, gunner: 8, mortar: 8, cryo: 8, tesla: 8, oilrig: 6, fission: 8, overlord: 8, necro: 15 };
+const UNIT_MAX = { samurai: 7, zeus: 8, zeusgod: 10, zeuspurg: 16, owen: 1, cupid: 8, euphrosyne: 10, emperor: 10, wallst: 8, poseidon: 10, tide: 8, gunner: 8, mortar: 8, cryo: 8, tesla: 8, oilrig: 6, fission: 8, overlord: 8, necro: 15 };
 const maxLv = t => UNIT_MAX[t.kind] || MAX_LV;
 // the Necromancer forges a new weapon every 3 levels; levels within a weapon make it stronger
 const necroTier = L => Math.min(5, Math.ceil(L / 3));
@@ -1605,7 +1627,7 @@ function necroStats(L, mode = necroTier(L)) {
   const B = NECRO_LV[mode - 1], n = L - 1;
   return { ...B, tier: mode, mode, dmg: B.dmg * Math.pow(1.17, n), rate: B.rate * Math.pow(.97, n), range: mode === 5 ? B.range : B.range * Math.pow(1.02, n) };
 }
-const statusOf = t => t.kind === 'necro' ? NECRO_LV[necroModeOf(t) - 1].fx : UNIT_STATUS[t.kind];
+const statusOf = t => t.kind === 'necro' ? NECRO_LV[necroModeOf(t) - 1].fx : t.kind === 'samurai' && samTier(t.level || 1) === 1 ? SAM_FX1 : UNIT_STATUS[t.kind];
 function makeNecroFigure() {
   const root = new THREE.Group(), k = new Kit(), robe = MAT.robe;
   k.add(lathe([[0, 0], [.44, 0], [.42, .08], [.34, .45], [.26, .85], [.21, 1.15], [.23, 1.36], [.19, 1.47], [.09, 1.54], [0, 1.55]], 28), robe);
@@ -1765,6 +1787,25 @@ Object.assign(MAT, {
   empArmor: phys(0x8fc8e8, .3, .5, .9), empRobe: std(0x2a4a7a, .7, 0, { side: THREE.DoubleSide }),
   empStone: std(0x5a7a92, .8, 0, { map: TEX.concrete }), boulder: phys(0xd8f2ff, .15, .05, 1, { transparent: true, opacity: .92, emissive: 0x3a8ab0, emissiveIntensity: .35, flatShading: true }),
 });
+Object.assign(MAT, {
+  samRobe: std(0x2a3550, .75, 0, { map: TEX.fabric }), samHakama: std(0x1a1d26, .8, 0, { map: TEX.fabric, side: THREE.DoubleSide }), samLacquer: phys(0x8a1a22, .35, .3, .9),
+  samBlade: phys(0xe8eef4, .12, 1, 1, { emissive: 0x5a7a9a, emissiveIntensity: .25 }), samStone: std(0x5a6068, .85, 0, { map: TEX.concrete }), samWrap: std(0x161214, .8), samBand: std(0xf0ece4, .7),
+});
+function makeSamuraiFigure() {
+  const h = makeHuman({ style: 'armor', clothMat: MAT.samRobe, hairStyle: 'none', seed: 23 }), k = new Kit();
+  k.add(sphere(.118, 32, 16, 0, Math.PI * 2, 0, Math.PI * .45), MAT.darkHair, [0, 1.71, -.01], [-.36, 0, 0], [.96, 1.1, 1.06]);
+  k.add(capsule(.035, .02, .12, 10), MAT.darkHair, [0, 1.86, -.07], [-.9, 0, 0]).add(sphere(.03, 10, 8), MAT.samBand, [0, 1.83, -.05]);
+  k.add(torus(.119, .013, 6, 32), MAT.samBand, [0, 1.73, -.005], [Math.PI / 2 + .1, 0, 0]);
+  for (const sd of [-1, 1]) { k.add(rbox(.16, .2, .2, .02), MAT.samLacquer, [sd * .24, 1.38, 0], [0, 0, sd * -.35]); for (let j = 0; j < 3; j++) k.add(rbox(.165, .012, .205, .004), MAT.gold, [sd * (.25 + j * .02), 1.45 - j * .065, 0], [0, 0, sd * -.35]); }
+  k.add(rbox(.34, .3, .05, .02), MAT.samLacquer, [0, 1.3, .1]).add(torus(.19, .03, 6, 28), MAT.samLacquer, [0, 1.0, 0], [Math.PI / 2, 0, 0], [1, .68, 1]);
+  k.add(lathe([[0, .3], [.33, .3], [.29, .6], [.22, .95], [0, .95]], 22), MAT.samHakama);
+  k.add(cyl(.022, .026, .85, 8), MAT.samWrap, [-.2, .92, -.05], [.9, 0, .35]);
+  k.build(h);
+  const [, Rarm] = h.userData.arms; Rarm.rotation.z = .35; Rarm.userData.elbow.rotation.x = -1.2;
+  const kat = new Kit().add(cyl(.016, .016, .26, 8), MAT.samWrap, [0, -.13, 0]).add(cyl(.05, .05, .012, 16), MAT.gold, [0, .005, 0]).add(rbox(.018, .9, .045, .006), MAT.samBlade, [0, .46, 0]).build();
+  kat.add(halo(0xbfe4ff, .7, .35)); kat.position.set(.31, 1.0, .3); kat.rotation.x = .9; h.add(kat);
+  return { root: h, arm: Rarm, kat };
+}
 function makeEmperorFigure() {
   const h = makeHuman({ style: 'armor', clothMat: MAT.empArmor, hairStyle: 'none', seed: 13 }), k = new Kit();
   k.add(sphere(.118, 32, 16, 0, Math.PI * 2, 0, Math.PI * .45), MAT.hair, [0, 1.71, -.01], [-.36, 0, 0], [.96, 1.1, 1.06]).add(sphere(.117, 28, 12, Math.PI * .8, Math.PI * 1.4, Math.PI * .35, Math.PI * .32), MAT.hair, [0, 1.71, -.012], [0, 0, 0], [.96, 1.06, 1.05]);
@@ -2143,6 +2184,21 @@ function makeTowerMesh(kind, level = 1) {
     aura.rotation.x = -Math.PI / 2; aura.position.y = .53; aura.visible = false; aura.renderOrder = 2;
     g.add(sw, sw2, fig, aura);
     head = fig; extra = { posei: true, fig, swirl: sw, swirl2: sw2, aura, nepHalo, tri: pf.tri }; muzzle.set(0, 2.4, 0);
+  } else if (kind === 'samurai') {
+    g.add(kc('samBase', () => {
+      const k = new Kit().add(lathe([[0, 0], [1.0, 0], [1.0, .12], [.9, .18], [.86, .3], [.72, .36], [.68, .46], [0, .46]], 8), MAT.samStone, [0, 0, 0], [0, Math.PI / 8, 0]);
+      k.add(torus(.8, .025, 8, 40), glow(0xbfe4ff, 1.6), [0, .37, 0], [Math.PI / 2, 0, 0]);
+      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4, x = Math.cos(a) * .82, z = Math.sin(a) * .82; k.add(cyl(.05, .07, .3, 6), MAT.samStone, [x, .6, z]).add(rbox(.13, .1, .13, .01), glow(0xffb060, 1.6), [x, .78, z]).add(cone(.12, .1, 4), MAT.samStone, [x, .88, z], [0, Math.PI / 4, 0]); }
+      return k;
+    }));
+    const mistDisc = new THREE.Mesh(new THREE.CircleGeometry(1.6, 40), new THREE.MeshBasicMaterial({ map: haloTex, color: 0xc8dcf0, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }));
+    mistDisc.rotation.x = -Math.PI / 2; mistDisc.position.y = .48; mistDisc.renderOrder = 2;
+    const fog = new THREE.Mesh(new THREE.RingGeometry(.4, 1, 64), new THREE.MeshBasicMaterial({ map: haloTex, color: 0xdfeaf6, transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    fog.rotation.x = -Math.PI / 2; fog.position.y = .2; fog.visible = false; fog.renderOrder = 2;
+    const fig = new THREE.Group(); fig.position.y = .46; const sf = makeSamuraiFigure(); sf.root.scale.setScalar(1.08); fig.add(sf.root);
+    g.add(mistDisc, fog, fig);
+    head = fig; extra = { sam: true, fig, figRoot: sf.root, arm: sf.arm, kat: sf.kat, mistDisc, fog, shadows: [], tier: 0 }; muzzle.set(.3, 1.6, .5);
+    applySamTier(extra, samTier(level));
   } else if (kind === 'emperor') {
     g.add(kc('empBase', () => {
       const k = new Kit().add(lathe([[0, 0], [1.05, 0], [1.05, .14], [.92, .2], [.88, .36], [.74, .42], [.7, .52], [0, .52]], 10), MAT.empStone, [0, 0, 0], [0, Math.PI / 10, 0]);
@@ -2318,10 +2374,11 @@ const ENEMY_PAL = {
   arctic: { crawler: 0xcfe8f8, skitter: 0x9fdcff, hauler: 0x8fb4d0, swarm: 0xe8f8ff, titan: 0x6f98b8 },
   love: { crawler: 0xc8906a, skitter: 0xe8304a, hauler: 0x5a3020, swarm: 0xff6a9a, titan: 0xa8566e },
   olympus: { crawler: 0xf2ead8, skitter: 0xffd060, hauler: 0xd8ccb0, swarm: 0xfff4c0, titan: 0xc8a040 },
+  mist: { crawler: 0x3a3a44, skitter: 0x8a2a2a, hauler: 0x2a2a30, swarm: 0xc8ccd8, titan: 0x5a1a1a },
   underworld: { crawler: 0x3a2a4a, skitter: 0x2a6a6a, hauler: 0x2a2430, swarm: 0x4fd8c0, titan: 0x1a1422 },
 };
 // new maps reuse an existing creature family in their own colors: celestial constructs on Olympus, shades and bone golems in the underworld
-const THEME_SHAPE = { olympus: 'arctic', underworld: 'lava' };
+const THEME_SHAPE = { olympus: 'arctic', underworld: 'lava', mist: 'lava' };
 const curTheme = () => (CUR.map && MAPS[CUR.map] ? MAPS[CUR.map].theme : 'toxic');
 function spiderLeg(paint, dark, th = 1) { const lk = new Kit(); lk.rod([0, 0, 0], [.38, .32, 0], .048 * th, paint).rod([.38, .32, 0], [.62, -.55, 0], .036 * th, dark).add(sphere(.055 * th), dark, [.38, .32, 0]).add(sphere(.042 * th), dark, [.62, -.55, 0]).add(sphere(.06 * th), dark); return lk.build(); }
 function mammalLeg(paint, dark, th = 1) { const lk = new Kit(); lk.add(capsule(.075 * th, .055 * th, .32), paint, [0, 0, 0]).add(capsule(.055 * th, .045 * th, .26), paint, [0, -.3, .02], [-.12, 0, 0]).add(sphere(.07 * th, 12, 8), dark, [0, -.55, .05], [0, 0, 0], [1, .55, 1.3]); return lk.build(); }
@@ -2463,7 +2520,7 @@ function themedTemplate(theme, kind) {
   return null;
 }
 const FLY_H = 2.6;
-const FLY_COL = { olympus: 0xf0e6c8, underworld: 0x3a2a5a, desert: 0x9a7a3a, frost: 0xcfeeff, lava: 0x6a2a14, abyss: 0x3a9ac0, arctic: 0xb8e4f8, toxic: 0x6a4a8a, love: 0xff7aa8 };
+const FLY_COL = { mist: 0x4a4e5a, olympus: 0xf0e6c8, underworld: 0x3a2a5a, desert: 0x9a7a3a, frost: 0xcfeeff, lava: 0x6a2a14, abyss: 0x3a9ac0, arctic: 0xb8e4f8, toxic: 0x6a4a8a, love: 0xff7aa8 };
 function flyerTemplate(th, kind) {
   const col = FLY_COL[th] || 0x8a6a3a, paint = phys(col, .35, .3, .8), dark = phys(new THREE.Color(col).multiplyScalar(.4).getHex(), .45, .5, .5), big = kind === 'skybrute', k = new Kit();
   const memb = std(new THREE.Color(col).lerp(new THREE.Color(0xffffff), .5).getHex(), .3, 0, { transparent: true, opacity: .55, side: THREE.DoubleSide });
@@ -2872,6 +2929,39 @@ function buildDecor(th) {
     scatter(new THREE.OctahedronGeometry(.5, 0), crys, 120, (p, q, s) => { const [x, z] = outside(), k = rand(.5, 1.8); p.set(x, k * .4 - .3, z); q.setFromEuler(e.set(rand(-.5, .5), rand(0, 6), rand(-.5, .5))); s.set(k * .5, k * 1.4, k * .5); });
     scatter(new THREE.DodecahedronGeometry(1, 0), ruin, 110, (p, q, s) => { const [x, z] = outside(), k = rand(.4, 1.5); p.set(x, -.45, z); q.setFromEuler(e.set(rand(0, 3), rand(0, 3), 0)); s.set(k, k * .6, k); });
   }
+  if (th.scenery === 'mist') {
+    // Mist Village: misty peaks, pagodas, torii gates, fog banks, bamboo, stone lanterns and maple trees
+    const red = std(0xb8281e, .6, 0, { emissive: 0x3a0806, emissiveIntensity: .3 }), roofM = std(0x2a2e36, .7, .1, { flatShading: true }), plaster = std(0xd8d2c4, .9, 0, { map: TEX.concrete });
+    const stone = std(0x6a6e72, .9, 0, { flatShading: true }), mtn = std(0x3a4450, .95, 0, { flatShading: true }), fogM = std(0x6c7884, .95, 0, { flatShading: true }), lampM = glow(0xffb060, 1.8);
+    for (let i = 0; i < 16; i++) { const [x, z] = farPos(140, 220), h = rand(40, 90), m = new THREE.Mesh(new THREE.ConeGeometry(rand(30, 55), h, 6, 1), mtn); m.position.set(x, h / 2 - 2, z); m.rotation.y = rand(0, 6); g.add(m); }
+    for (let i = 0; i < 10; i++) {
+      const [x, z] = farPos(80, 150), mg = new THREE.Group(), floors = 3 + (i % 3); let y = 0, w = rand(7, 10);
+      for (let f = 0; f < floors; f++) { const hb = 3.2, b = new THREE.Mesh(new THREE.BoxGeometry(w, hb, w), plaster); b.position.y = y + hb / 2; mg.add(b); const r = new THREE.Mesh(new THREE.CylinderGeometry(w * .35, w * .95, 1.6, 4, 1), roofM); r.rotation.y = Math.PI / 4; r.position.y = y + hb + .8; mg.add(r); y += hb + 1.6; w *= .82; }
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(.15, .3, 4, 8), phys(0xc8a040, .4, .8, .8)); sp.position.y = y + 2; mg.add(sp);
+      mg.position.set(x, -.5, z); mg.rotation.y = rand(0, 6); g.add(mg);
+    }
+    for (let i = 0; i < 12; i++) {
+      const [x, z] = farPos(62, 120), mg = new THREE.Group(), w = rand(6, 9), h = rand(7, 10);
+      for (const sd of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.35, .42, h, 12), red); p.position.set(sd * w / 2, h / 2, 0); mg.add(p); }
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w + 3, .6, .9), std(0x1a1414, .6)); top.position.y = h + .3; mg.add(top);
+      const top2 = new THREE.Mesh(new THREE.BoxGeometry(w + 2.2, .5, .7), red); top2.position.y = h - .4; mg.add(top2);
+      const nuki = new THREE.Mesh(new THREE.BoxGeometry(w + .8, .4, .5), red); nuki.position.y = h * .72; mg.add(nuki);
+      mg.position.set(x, -.5, z); mg.rotation.y = Math.atan2(-x, -z) + Math.PI / 2; g.add(mg);
+    }
+    for (let i = 0; i < 30; i++) { const [x, z] = farPos(55, 180), cg = new THREE.Group(); for (let j = 0; j < 5; j++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(4, 8), 1), fogM); c.position.set(rand(-9, 9), rand(-1, 1.5), rand(-4, 4)); c.scale.y = .35; cg.add(c); } cg.position.set(x, rand(0, 5), z); g.add(cg); }
+    for (let i = 0; i < 22; i++) {
+      const [x, z] = outside(), lg = new THREE.Group();
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, .9, 6), stone); ped.position.y = .45; const box = new THREE.Mesh(new THREE.BoxGeometry(.5, .45, .5), stone); box.position.y = 1.12;
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(.3, .26, .3), lampM); lamp.position.y = 1.12; const cap = new THREE.Mesh(new THREE.CylinderGeometry(.08, .5, .3, 4), stone); cap.rotation.y = Math.PI / 4; cap.position.y = 1.5;
+      lg.add(ped, box, lamp, cap); lg.position.set(x, -.5, z); g.add(lg);
+    }
+    scatter(new THREE.CylinderGeometry(.09, .11, 1, 6), std(0x5a8a3a, .6), 320, (p, q, sc) => { const [x, z] = outside(), h = rand(3, 8); p.set(x, h / 2 - .5, z); q.setFromEuler(e.set(rand(-.06, .06), 0, rand(-.06, .06))); sc.set(1, h, 1); });
+    { const pos = []; for (let i = 0; i < 60; i++) { const [x, z] = outside(); pos.push([x, z, rand(1.6, 3), i % 3]); } let n = 0;
+      scatter(new THREE.CylinderGeometry(.12, .18, 1, 6), std(0x3a2a22, .85), 60, (p, q, sc) => { const [x, z, h] = pos[n++]; p.set(x, h / 2 - .5, z); q.identity(); sc.set(1, h, 1); });
+      for (const [k, col] of [[0, 0xc8402a], [1, 0xe88aa0], [2, 0xd86a2a]]) { const L = pos.filter(v => v[3] === k); let m = 0; scatter(new THREE.IcosahedronGeometry(1, 0), std(col, .8, 0, { flatShading: true }), L.length, (p, q, sc) => { const [x, z, h] = L[m++]; p.set(x, h - .3, z); q.setFromEuler(e.set(0, rand(0, 6), 0)); const r = rand(.9, 1.4); sc.set(r, r * .75, r); }); } }
+    scatter(new THREE.DodecahedronGeometry(1, 0), std(0x4a5a46, .9, 0, { flatShading: true }), 100, (p, q, sc) => { const [x, z] = outside(), k = rand(.4, 1.4); p.set(x, -.45, z); q.setFromEuler(e.set(rand(0, 3), rand(0, 3), 0)); sc.set(k, k * .6, k); });
+    scatter(new THREE.IcosahedronGeometry(1, 1), fogM, 40, (p, q, sc) => { const [x, z] = outside(), k = rand(.8, 2.2); p.set(x, -.35, z); q.identity(); sc.set(k * 1.6, k * .3, k); });
+  }
   if (th.scenery === 'olympus') {
     // marble temples and huge clouds around the summit
     const marb = std(0xa8a196, .6, 0, { map: TEX.concrete }), gold = phys(0xffd060, .3, .9, .8), cloud = std(0xb0b6c6, .95, 0, { flatShading: true });
@@ -3102,6 +3192,7 @@ const TRACKS = {
   arctic: { bpm: 74, root: 47, mode: 'harmonic', prog: [0, 5, 3, 4], pad: 'triangle', bass: 'sine', lead: 'triangle', arp: [0, -1, 1, -1, 2, -1, 3, -1, 2, -1, 1, -1, 0, -1, -1, -1], hat: .2, bell: true },
   love: { bpm: 98, root: 53, mode: 'ionian', prog: [0, 5, 3, 4], pad: 'triangle', bass: 'triangle', lead: 'square', arp: [0, 1, 2, 3, 2, 1, 0, -1, 0, 1, 2, 3, 2, 1, 3, -1], hat: .5 },
   olympus: { bpm: 88, root: 48, mode: 'lydian', prog: [0, 1, 4, 0], pad: 'sawtooth', bass: 'triangle', lead: 'triangle', arp: [0, -1, 2, -1, 3, -1, 2, -1, 1, -1, 3, -1, 2, -1, 1, -1], hat: .35, bell: true },
+  mist: { bpm: 72, root: 52, mode: 'phrygian', prog: [0, 1, 5, 0], pad: 'sine', bass: 'sine', lead: 'triangle', arp: [3, -1, 2, -1, -1, 1, -1, -1, 0, -1, -1, 1, -1, 2, -1, -1], hat: .1, bell: true },
   underworld: { bpm: 70, root: 44, mode: 'phrygian', prog: [0, 1, 5, 0], pad: 'sawtooth', bass: 'sawtooth', lead: 'sine', arp: [0, -1, -1, 1, -1, -1, 0, -1, 2, -1, -1, 1, -1, -1, 0, -1], hat: .2, kick: true },
   toxic: { bpm: 108, root: 52, mode: 'phrygian', prog: [0, 6, 5, 1], pad: 'square', bass: 'sawtooth', lead: 'square', arp: [0, 2, 0, 3, 0, 2, 1, 2, 0, 2, 0, 3, 2, 1, 0, -1], hat: .8, kick: true },
 };
@@ -3166,7 +3257,7 @@ const CUPID_CD = .15;
 // Godly Emission reload by Cupids placed: 0, 1, 2, 3
 const GODLY_RELOAD = [45, 20, 5, 2.5];
 const cupidCd = () => Math.max(.1, 1 - CUPID_CD * (G.cupidN || 0));
-function stat(t, k) { if (k === 'rate' && t.kind === 'euphrosyne' && !t.__raw) return euphTier(t.level || 1) === 3 ? GODLY_RELOAD[Math.min(3, G.cupidN || 0)] : stat({ ...t, __raw: true }, 'rate') * cupidCd(); return baseStat(t, k) * traitMul(t.kind, t.level, k) * (k === 'dmg' ? tideBuff(t) : 1) * nepAlly(t, k) * nepSelf(t, k) * (k === 'income' ? slot1Income() * (G.euph ? WEALTH_FARM : 1) * (zeusSlot6() ? ZS6_FARM : 1) : 1) * (k === 'dmg' && t.kind === 'fission' && wsLink() ? dbl(WS_FISSION_DMG) : 1) * (k === 'dmg' && t.kind === 'emperor' && CUR.map === 'frost' ? EMP_FROST_MAP : 1) * (k === 'dmg' && t.kind === 'emperor' && t.cryoUntil > G.tick ? dbl(CRYO_EMP_DMG) : 1) * (G.dragonAura ? (k === 'dmg' ? DRAGON_DMG : k === 'rate' ? DRAGON_RATE : 1) : 1) * (k === 'dmg' ? seaMul(t) : 1) * joyMul(k, t) * monJoyMul(k, t) * cupidMul(k, t); }
+function stat(t, k) { if (k === 'rate' && t.kind === 'euphrosyne' && !t.__raw) return euphTier(t.level || 1) === 3 ? GODLY_RELOAD[Math.min(3, G.cupidN || 0)] : stat({ ...t, __raw: true }, 'rate') * cupidCd(); return baseStat(t, k) * traitMul(t.kind, t.level, k) * (k === 'dmg' ? tideBuff(t) : 1) * nepAlly(t, k) * nepSelf(t, k) * (k === 'income' ? slot1Income() * (G.euph ? WEALTH_FARM : 1) * (zeusSlot6() ? ZS6_FARM : 1) : 1) * (k === 'dmg' && t.kind === 'fission' && wsLink() ? dbl(WS_FISSION_DMG) : 1) * (k === 'dmg' && t.kind === 'emperor' && CUR.map === 'frost' ? EMP_FROST_MAP : 1) * (k === 'dmg' && t.kind === 'emperor' && t.cryoUntil > G.tick ? dbl(CRYO_EMP_DMG) : 1) * (G.dragonAura && !ssUnit(t) ? (k === 'dmg' ? DRAGON_DMG : k === 'rate' ? DRAGON_RATE : 1) : 1) * (k === 'dmg' ? seaMul(t) : 1) * joyMul(k, t) * monJoyMul(k, t) * cupidMul(k, t); }
 // ---- Euphrosyne & Cupid
 // Excessive Joy: every ally attack = +1 Happiness, and it powers Euphrosyne herself. 25: −15% cooldown, 65: +50% damage, 100: her Joy buffs doubled; Happiness never resets
 const JOY1 = 25, JOY2 = 65, JOY_FULL = 100, JOY_MAX = 520, JOY_GAIN = 5, JOY_STACK = 20, JOY_STACK_BUFF = .0167, JOY_PCT = .01314, JOY_T = 120, JOY_RATE = .75, JOY_DMG = 1.8;
@@ -3220,7 +3311,7 @@ function hadesTick(e, dt) {
   if (!FAST.on && Math.random() < dt * 8) FIRE.spawn(e.pos.x + rand(-.6, .6), rand(.5, 3), e.pos.z + rand(-.6, .6), 0, rand(.5, 1.5), 0, .7, .3, .06, [.7, 1, 1], [.2, .6, 1], .9);
   e.styxT = (e.styxT === undefined ? 8 : e.styxT) - dt; if (e.styxT > 0) return;
   e.styxT = e.enraged ? 10 : 14; const R2 = HADES_STYX_R * HADES_STYX_R;
-  const hit = G.towers.filter(t => !isFarm(t.kind) && t.kind !== 'owen' && (t.pos.x - e.pos.x) ** 2 + (t.pos.z - e.pos.z) ** 2 <= R2);
+  const hit = G.towers.filter(t => !isFarm(t.kind) && t.kind !== 'owen' && !ssUnit(t) && (t.pos.x - e.pos.x) ** 2 + (t.pos.z - e.pos.z) ** 2 <= R2);
   for (const t of hit) t.discordUntil = Math.max(t.discordUntil || 0, G.tick + HADES_STYX_T);
   addRing(e.pos, HADES_STYX_R, 0x2fbfa0, 1.1); addRing(e.pos, HADES_STYX_R * .6, 0x4fd8ff, .8);
   for (let i = 0; i < (FAST.on ? 12 : 40); i++) { const a = rand(0, 6.28), r = rand(.5, HADES_STYX_R); SMOKE.spawn(e.pos.x + Math.cos(a) * r, .2, e.pos.z + Math.sin(a) * r, 0, rand(1, 3), 0, rand(.6, 1), .4, 1, [.5, .9, .85], [.1, .4, .4], .7, 1, -2); }
@@ -3230,7 +3321,7 @@ function erisTick(e, dt) {
   e.appleT = (e.appleT === undefined ? 6 : e.appleT) - dt;
   if (e.appleT > 0) return;
   e.appleT = e.enraged ? 8 : 12;
-  const pool = G.towers.filter(t => !isFarm(t.kind) && !(t.discordUntil > G.tick)).sort((a, b) => b.level - a.level || TOWERS[b.kind].cost - TOWERS[a.kind].cost).slice(0, e.enraged ? 3 : 2);
+  const pool = G.towers.filter(t => !isFarm(t.kind) && !ssUnit(t) && !(t.discordUntil > G.tick)).sort((a, b) => b.level - a.level || TOWERS[b.kind].cost - TOWERS[a.kind].cost).slice(0, e.enraged ? 3 : 2);
   G.apples = G.apples || [];
   for (const t of pool) { const m = new THREE.Mesh(sphere(.25, 16, 12), MAT.apple); m.add(halo(0xffc52a, 1.8, .75)); const from = e.pos.clone().setY(4.5); m.position.copy(from); scene.add(m); G.apples.push({ mesh: m, from, to: t.pos.clone().setY(1.3), t: 0, dur: 1.2, tower: t }); }
   if (pool.length) { addRing(e.pos, 5, 0xb04aff, .8); toast(`Eris throws the Apple of Discord · ${pool.map(t => TOWERS[t.kind].name).join(', ')} can't act for ${DISCORD_T} s`); }
@@ -3288,6 +3379,7 @@ function baseStat(t, k) {
   if (t.kind === 'necro') { const v = necroStats(t.level, necroModeOf(t))[k]; return v === undefined ? 0 : v; }
   if (t.kind === 'poseidon') { const v = posStats(t.level)[k]; return v === undefined ? 0 : v; }
   if (t.kind === 'emperor') { const v = empStats(t.level)[k]; return v === undefined ? 0 : v; }
+  if (t.kind === 'samurai') { const v = samStats(t.level)[k]; return v === undefined ? 0 : v; }
   if (ZEUS_KINDS.has(t.kind) && (k === 'dmg' || k === 'range' || k === 'rate')) { const b = TOWERS[t.kind][k], lv = t.level - 1, a = Math.min(lv, 9), c = Math.max(0, lv - 9); return b * Math.pow(k === 'dmg' ? 1.3 : k === 'range' ? 1.06 : .92, a) * Math.pow(ZEUS_LATE[k], c) * (k === 'rate' ? ZEUS_ATK[zeusAtkOf(t.kind, t.level)].rate : 1); }
   const base = TOWERS[t.kind][k], lv = t.level - 1;
   if (base === undefined) return 0;
@@ -3388,9 +3480,10 @@ const STATUS = {
   frostbite: { name: 'Frostbite', color: '#cfeeff', dur: 8, pct: .45, desc: 'takes 45% of the unit’s damage over 8 s, each tick 5% stronger. Every Frozen Emperor hit adds 5 stacks' },
   mutilation: { name: 'Mutilation', color: '#ff3a64', dur: 6, desc: 'every 1 s: 5% of the unit’s damage, +25% per tick (max +100%); from the 4th tick also 1% of max HP, +1% per tick (max 5%, far less on bosses); each tick slows 5% more (max 100%, 50% on bosses). Each reapply makes every effect +50% stronger (max ×5)' },
   sunburn: { name: 'Sunburn', color: '#ffb020', dur: 10, pct: .3, desc: 'takes 30% of the unit’s damage over 10 s. Burning applied on top is absorbed: Sunburn +25% damage and +15% duration. Any other status applied on top deals 25% less but makes Sunburn +15% stronger (max ×8, 30 s)' },
+  mistburst: { name: 'Mist Burst', color: '#b8d0e8', dur: 15, desc: '−10% movement speed; takes 75% more damage from units that inflict Wet or Mist Burst; takes 25% of the unit’s damage in 3 ticks over 15 s' },
   hypothermia: { name: 'Subzero Hypothermia', color: '#6ab8ff', dur: 5, desc: 'every 1 s: 50% of the unit’s damage, +5% per Frostbite stack. Each application raises the stack cap by 2 (starts at 20, max 10,000)' },
 };
-const UNIT_STATUS = { zeus: ['electrified'], zeusgod: ['electrified'], zeuspurg: ['electrified'], overlord: ['burning', 'bleed'], necro: ['crippled', 'bleed'], emperor: ['frozen', 'bleed', 'frostbite', 'hypothermia'], cryo: ['frozen'], euphrosyne: ['lovestruck'], cupid: ['lovestruck'], tide: ['wet'], poseidon: ['wet', 'crippled'], tesla: ['electrified'], gunner: ['bleed'] };
+const UNIT_STATUS = { samurai: ['mistburst', 'bleed'], zeus: ['electrified'], zeusgod: ['electrified'], zeuspurg: ['electrified'], overlord: ['burning', 'bleed'], necro: ['crippled', 'bleed'], emperor: ['frozen', 'bleed', 'frostbite', 'hypothermia'], cryo: ['frozen'], euphrosyne: ['lovestruck'], cupid: ['lovestruck'], tide: ['wet'], poseidon: ['wet', 'crippled'], tesla: ['electrified'], gunner: ['bleed'] };
 function statusIcon(id) {
   const p = {
     bleed: '<path d="M12 3C9.5 7 6.5 10.2 6.5 14a5.5 5.5 0 0011 0C17.5 10.2 14.5 7 12 3z" fill="currentColor"/><path d="M9.6 14.4a2.4 2.4 0 002.4 2.4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".7"/>',
@@ -3403,6 +3496,7 @@ function statusIcon(id) {
     sunburn: '<circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     mutilation: '<path d="M6 3.5c1.2 5 1 10.5-1.5 17M11 3c1.2 5.5 1 11-1.2 18M16 3.5c1.2 5 1 10.5-1.5 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M15 8l5-2-1.5 5z" fill="currentColor"/>',
     hypothermia: '<path d="M10 4.5a2 2 0 014 0v9.2a4 4 0 11-4 0z" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="17" r="2.2" fill="currentColor"/><path d="M12 15V9M17 5l3-1.5M17 8.5h3.5M17 12l3 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    mistburst: '<path d="M3 8.5h11a3 3 0 10-3-3M2.5 12.5h17M4 16.5h9a3 3 0 11-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
     crippled: '<path d="M6.5 4.5a2 2 0 013 2.4l3 3-1.4 1.4-3-3a2 2 0 01-1.6-3.8zM17.5 19.5a2 2 0 01-3-2.4l-2.6-2.6 1.4-1.4 2.6 2.6a2 2 0 011.6 3.8z" fill="currentColor"/><path d="M10.5 13.5l3-3" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.6 1.4"/>',
   }[id] || '';
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -3410,12 +3504,18 @@ function statusIcon(id) {
 const FROZEN_IMM = 3, FROSTBITE_CAP = 20, WET_SHOCK = 1.75;
 const hasFx = (e, id) => !!(e.fx && e.fx[id] && e.fx[id].until > G.tick);
 const fxEff = (e, id) => hasFx(e, id) ? e.fx[id].eff || 1 : 0;
-const fxSpeed = e => !e.fx ? 1 : (1 - .35 * fxEff(e, 'crippled')) * (1 - .15 * fxEff(e, 'wet')) * (hasFx(e, 'mutilation') ? 1 - e.fx.mutilation.slow : 1);
+const fxSpeed = e => !e.fx ? 1 : (1 - .35 * fxEff(e, 'crippled')) * (1 - .15 * fxEff(e, 'wet')) * (hasFx(e, 'mistburst') ? 1 - MB_SLOW : 1) * (hasFx(e, 'mutilation') ? 1 - e.fx.mutilation.slow : 1);
 // status stuns ignore the normal stun-immunity window but stay short on bosses
 function statusStun(e, dur) { if (e.dead || ENEMY[e.kind].immune) return; e.stunT = Math.max(e.stunT || 0, dur * (ENEMY[e.kind].boss ? .3 : 1)); }
 // eff < 1: a weaker copy (Complete Olympian); Dx: the damage the effect scales from, if not the unit's own (sea creatures)
+// Silent Striker: the Misty Samurai's statuses land on immune bosses too, and survive their status wipe
 function applyStatus(e, id, t, eff = 1, Dx) {
-  if (!e || e.dead || ENEMY[e.kind].immune) return;
+  const r = applyStatusX(e, id, t, eff, Dx);
+  if (ssUnit(t) && e && e.fx && e.fx[id]) e.fx[id].ss = true;
+  return r;
+}
+function applyStatusX(e, id, t, eff = 1, Dx) {
+  if (!e || e.dead || (ENEMY[e.kind].immune && !ssUnit(t))) return;
   const ZM = zeusSlot6() ? ZS6_DMG : 1, S0 = STATUS[id], S = ZM > 1 ? { ...S0, dur: S0.dur * ZS6_DUR, bd: S0.dur } : S0, fx = e.fx || (e.fx = {}), D = (Dx !== undefined ? Dx : t ? stat(t, 'dmg') : 0) * eff * ZM, now = G.tick, cur = fx[id] && fx[id].until > now ? fx[id] : null;
   let keepEff = cur ? Math.max(eff, cur.eff || 1) : eff;
   // Sunburn absorbs Burning (+25% damage, +15% duration) and taxes every other status (25% weaker, Sunburn +15%)
@@ -3441,6 +3541,7 @@ function applyStatus0(e, id, t, eff, D, S, fx, now, cur, keepEff) {
     fx.wet = { until: Math.max(now + S.dur, cur ? cur.until : 0), eff: keepEff }; if (t && t.kind === 'poseidon' && eff >= 1) wrathHit(t); return;
   }
   if (id === 'crippled') { fx.crippled = { until: now + S.dur, eff: keepEff }; return; }
+  if (id === 'mistburst') { const gap = S.dur / MB_TICKS; fx.mistburst = { until: now + S.dur, amt: Math.max(cur ? cur.amt : 0, MB_PCT * D / MB_TICKS), gap, next: cur ? cur.next : now + gap }; return; }
   if (id === 'mutilation') { fx.mutilation = { until: now + S.dur, D: Math.max(cur ? cur.D : 0, D), m: cur ? Math.min(MUT_MAX, cur.m + MUT_STACK) : 1, n: cur ? cur.n : 0, next: cur ? cur.next : now + 1, slow: cur ? cur.slow : 0, pf: 1 }; return; }
   if (id === 'hypothermia') { e.fbCap = Math.min(HYPO_CAP_MAX, (e.fbCap || HYPO_CAP0) + HYPO_CAP_STEP); fx.hypothermia = { until: now + S.dur, D: Math.max(cur ? cur.D : 0, D), next: cur ? cur.next : now + 1 }; return; }
   if (id === 'frostbite') { fx.frostbite = { until: now + S.dur, base: Math.max(cur ? cur.base : 0, S.pct * D / (S.bd || S.dur)), n: cur ? cur.n : 0, next: cur ? cur.next : now + 1 }; return; }
@@ -3452,7 +3553,7 @@ function applyStatus0(e, id, t, eff, D, S, fx, now, cur, keepEff) {
 // Mutilation (the Shark's bite): ramps every tick, max-HP damage from the 4th tick, stacks +50% per reapply (max ×5)
 const MUT_BASE = .05, MUT_RAMP = .25, MUT_RAMP_MAX = 1, MUT_PCT = .01, MUT_PCT_MAX = .05, MUT_SLOW = .05, MUT_STACK = .5, MUT_MAX = 5;
 const pctScale = e => ENEMY[e.kind].raidBoss ? RAID_PCT_MUL * .1 : ENEMY[e.kind].boss ? .1 : 1;
-const FX_PUFF = { sunburn: [[1, .9, .5], [1, .45, .05], 3], mutilation: [[1, .45, .55], [.6, 0, .12], -5], hypothermia: [[.85, .95, 1], [.3, .6, 1], 1], bleed: [[1, .3, .3], [.5, 0, 0], -6], burning: [[1, .75, .3], [1, .25, 0], 3], lovestruck: [[1, .7, .85], [1, .3, .6], 2], frozen: [[.9, 1, 1], [.5, .8, 1], 0], wet: [[.7, .85, 1], [.2, .5, 1], -8], electrified: [[1, 1, .7], [1, .85, .2], 0], frostbite: [[.95, 1, 1], [.6, .85, 1], 1], crippled: [[.8, .75, .7], [.4, .38, .35], -2] };
+const FX_PUFF = { mistburst: [[.9, .95, 1], [.55, .65, .8], 1], sunburn: [[1, .9, .5], [1, .45, .05], 3], mutilation: [[1, .45, .55], [.6, 0, .12], -5], hypothermia: [[.85, .95, 1], [.3, .6, 1], 1], bleed: [[1, .3, .3], [.5, 0, 0], -6], burning: [[1, .75, .3], [1, .25, 0], 3], lovestruck: [[1, .7, .85], [1, .3, .6], 2], frozen: [[.9, 1, 1], [.5, .8, 1], 0], wet: [[.7, .85, 1], [.2, .5, 1], -8], electrified: [[1, 1, .7], [1, .85, .2], 0], frostbite: [[.95, 1, 1], [.6, .85, 1], 1], crippled: [[.8, .75, .7], [.4, .38, .35], -2] };
 function statusTick(e, dt) {
   const fx = e.fx; if (!fx) return;
   const now = G.tick, sz = ENEMY[e.kind].size;
@@ -3460,6 +3561,7 @@ function statusTick(e, dt) {
     const st = fx[id]; if (st.until <= now) { delete fx[id]; continue; }
     if (st.dps && now >= st.next) { st.next += .5; damage(e, st.dps * .5, 'dot'); if (e.dead) return; }
     if (id === 'frostbite' && now >= st.next) { st.next += 1; damage(e, st.base * (1 + .05 * Math.min(FROSTBITE_CAP, st.n)) * iceAgeMul(), 'dot'); st.n++; if (e.dead) return; }
+    if (id === 'mistburst' && now >= st.next) { st.next += st.gap; damage(e, st.amt, 'dot'); if (e.dead) return; }
     if (id === 'hypothermia' && now >= st.next) { st.next += 1; damage(e, HYPO_PCT * st.D * (1 + HYPO_STACK * (e.fbStacks || 0)) * iceAgeMul(), 'dot'); if (e.dead) return; }
     if (id === 'mutilation' && now >= st.next) {
       st.next += 1; const n = ++st.n; let amt = MUT_BASE * st.D * (1 + Math.min(MUT_RAMP_MAX, MUT_RAMP * (n - 1))) * st.m;
@@ -3488,6 +3590,7 @@ const HIT_FX = {
   tide: { flash: 0x2aa8ff, c0: [.85, .98, 1], c1: [.15, .6, 1], d: [.05, .3, .8], n: 6, v: 3, life: .5, s: .2, g: -12, kind: 'drop' },
   emperor: { flash: 0x7fd8ff, c0: [1, 1, 1], c1: [.6, .9, 1], d: [.2, .5, .9], n: 9, v: 4, life: .5, s: .22, g: -10, kind: 'shard', ring: 0xbfefff },
   cryo: { flash: 0x6fd8ff, c0: [1, 1, 1], c1: [.6, .9, 1], d: [.2, .5, .9], n: 6, v: 3, life: .45, s: .2, g: -8, kind: 'shard' },
+  samurai: { flash: 0xcfe6ff, c0: [1, 1, 1], c1: [.7, .85, 1], d: [.3, .4, .6], n: 6, v: 4, life: .3, s: .18, g: -6, kind: 'spark' },
   euphrosyne: { flash: 0xff6aa8, c0: [1, .92, .96], c1: [1, .35, .65], d: [.85, .1, .45], n: 8, v: 3.5, life: .6, s: .3, g: -1.5, kind: 'heart', ring: 0xff9cc8 },
 };
 let HIT_BUDGET = 0;
@@ -3527,13 +3630,14 @@ function damage(e, amt, src) {
   if (G.atk && src !== 'dot' && !canHit(G.atk, e)) return;
   // her max-HP hit lands at most once per enemy every 2.5 s, however fast she attacks
   if (G.atk && G.atk.kind === 'euphrosyne' && src !== 'dot' && (G.happy || 0) >= JOY_MAX && !ENEMY[e.kind].immune && !(e.joyPctUntil > G.tick)) { e.joyPctUntil = G.tick + 2.5; amt += e.max * JOY_PCT * (ENEMY[e.kind].raidBoss ? .05 : ENEMY[e.kind].boss ? .2 : 1); }
-  const imm = ENEMY[e.kind].immune;
+  const imm = ENEMY[e.kind].immune && !ssUnit(G.atk);
   if (src !== 'raw' && !imm && e.dread) amt *= 1 + DREAD_STEP * e.dread;
   if (!imm && src !== 'dot' && e.dreadUntil > G.tick && (e.dread || 0) < DREAD_MAX) e.dread = (e.dread || 0) + 1;
   if (src !== 'raw' && !imm && G.demoUntil > G.tick) amt *= ZD_MUL;
   if (src !== 'raw' && !imm && e.fx) { if (hasFx(e, 'crippled')) amt *= 1 + .15 * fxEff(e, 'crippled'); if (src !== 'dot' && hasFx(e, 'frozen')) amt += e.fx.frozen.bonus; }
   if (src !== 'dot' && src !== 'raw' && G.atk && G.atk.kind === 'necro' && !imm) { const nm = necroModeOf(G.atk), N = NECRO_LV[nm - 1]; if (N.pct && (nm !== 4 || e === G.necroPrimary)) amt += N.pct * e.max * (ENEMY[e.kind].raidBoss ? RAID_PCT_MUL * .1 : ENEMY[e.kind].boss ? .1 : 1); if (N.stun) tryStun(e, N.stun); }
   if (src !== 'dot' && src !== 'raw' && src !== 'creature' && G.atk && statusOf(G.atk)) { const a = G.atk; G.atk = null; for (const id of statusOf(a)) applyStatus(e, id, a); olympian(e, a); G.atk = a; if (e.dead) return; }
+  if (src !== 'dot' && src !== 'raw' && !imm && G.atk && hasFx(e, 'mistburst') && mbUnit(G.atk)) amt *= MB_BONUS;
   if (src !== 'raw' && !imm) { if (e.frostUntil > G.tick) amt *= src === 'emperor' ? EMP_MARK_SELF : EMP_MARK_OTHERS; if (e.vulnUntil > G.tick) amt *= EMP_VULN; if (e.cryoVulnUntil > G.tick) amt *= CRYO_VULN; }
   if (src === 'emperor' && G.empCryoUntil > G.tick && Math.random() < CRYO_CRIT_P) { amt *= CRYO_CRIT_X; if (Math.random() < .5) for (let i = 0; i < 6; i++) FIRE.spawn(e.pos.x, .9, e.pos.z, rand(-2, 2), rand(2, 4), rand(-2, 2), .35, .35, .05, C.white, C.ice, 1, .8, -8); }
   if (G.atk && src !== 'dot' && src !== 'raw' && ENEMY[e.kind].boss) {
@@ -3634,6 +3738,7 @@ function towerUpdate(t, dt) {
   if (t.kind === 'tide') return tideUpdate(t, dt);
   if (t.kind === 'poseidon') return poseidonUpdate(t, dt);
   if (t.kind === 'emperor') return emperorUpdate(t, dt);
+  if (t.kind === 'samurai') return samuraiUpdate(t, dt);
   if (ZEUS_KINDS.has(t.kind)) return zeusUpdate(t, dt);
   if (t.extra.crystal) { t.extra.crystal.rotation.y += dt * 1.5; t.extra.crystal.position.y = 1.65 + Math.sin(t.phase * 2) * .08; t.extra.halo.rotation.z += dt; }
   if (t.extra.orb) t.extra.orb.material.emissiveIntensity = 1.2 + Math.sin(t.phase * 9) * .3;
@@ -3983,6 +4088,91 @@ function emperorUpdate(t, dt) {
   if (S.tier === 1) empLeap(t, best, dmg, stat(t, 'splash'));
   else if (S.tier === 2) empBerg(t, best, dmg, stat(t, 'splash'), S.stun * traitMul('emperor', t.level, 'stun'));
   else empBreath(t, best, dmg, rng, S.cone);
+}
+// ---- Misty Samurai
+function applySamTier(ex, tier) { ex.tier = tier; ex.fog.visible = tier === 3; ex.mistDisc.material.opacity = tier === 3 ? .55 : .4; }
+// shadow copies of him (Shadow Dance and Shadow of the Mist): built once, reused
+function samShadow(t, i) {
+  const ex = t.extra; if (ex.shadows[i]) return ex.shadows[i];
+  const m = new THREE.MeshBasicMaterial({ color: 0x1c2636, transparent: true, opacity: 0, depthWrite: false }), c = ex.figRoot.clone(true);
+  c.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false; } });
+  const sh = new THREE.Group(); sh.add(c); sh.scale.setScalar(1.08); sh.visible = false; sh.add(halo(0x9fbcdc, 1.6, .25)); t.group.add(sh);
+  return (ex.shadows[i] = { g: sh, m, anim: null });
+}
+// world point -> the unit's local space (it may be scaled by Hulk)
+function samLocal(t, x, z) { const gp = t.group.position, k = t.group.scale.x || 1; return new V3((x - gp.x) / k, .46, (z - gp.z) / k); }
+function samDash(t, i, from, to, hitAt, fadeAt) { const S = samShadow(t, i); S.anim = { t: 0, from, to, hitAt, fadeAt }; S.g.visible = true; S.g.position.copy(from); S.g.rotation.y = Math.atan2(to.x - from.x, to.z - from.z); }
+function samAnim(t, dt) {
+  const ex = t.extra;
+  ex.mistDisc.rotation.z += dt * .25; if (ex.fog.visible) { ex.fog.rotation.z -= dt * .6; const rng = stat(t, 'range') / (t.group.scale.x || 1); ex.fog.scale.setScalar(rng * (1 + Math.sin(t.phase * 2) * .03)); }
+  ex.fig.position.y = .46 + Math.sin(t.phase * 1.3) * .01;
+  if (ex.swing > 0) { ex.swing = Math.max(0, ex.swing - dt); const k = 1 - ex.swing / .28; ex.arm.rotation.z = .35 + Math.sin(k * Math.PI) * 1.3; ex.arm.rotation.x = -Math.sin(k * Math.PI) * .9; } else { ex.arm.rotation.z = .35; ex.arm.rotation.x = 0; }
+  for (const S of ex.shadows) {
+    const A = S && S.anim; if (!A) continue; A.t += dt;
+    const k = Math.min(1, A.t / A.hitAt); S.g.position.lerpVectors(A.from, A.to, ease(k));
+    S.m.opacity = A.t < .08 ? A.t / .08 * .6 : A.t > A.fadeAt ? Math.max(0, .6 * (1 - (A.t - A.fadeAt) / .25)) : .6;
+    if (A.t > A.fadeAt + .25) { S.anim = null; S.g.visible = false; }
+  }
+}
+// a crescent slash flash on the ground: a ring sector facing dir
+function samArc(p, dir, r, half, color = 0xdfeeff, life = .3) {
+  const ang = Math.atan2(-dir.z, dir.x), geo = new THREE.RingGeometry(r * .35, r, 24, 1, ang - half, half * 2); geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  m.position.set(p.x, .14, p.z); m.renderOrder = 3; scene.add(m); G.slashes.push({ mesh: m, life, max: life, kind: 'strip' });
+}
+function samCone(t, dir, dmg, rng, half) {
+  const gp = t.group.position, cos = Math.cos(half);
+  for (const x of G.enemies) {
+    if (x.dead) continue; const dx = x.pos.x - gp.x, dz = x.pos.z - gp.z, d = Math.hypot(dx, dz);
+    if (d > rng || (d > .8 && (dx * dir.x + dz * dir.z) / d < cos)) continue;
+    damage(x, dmg);
+  }
+}
+function samMist(x, z, n = 6) { if (FAST.on) return; for (let i = 0; i < n; i++) SMOKE.spawn(x + rand(-.6, .6), rand(.2, 1), z + rand(-.6, .6), rand(-.6, .6), rand(.2, .7), rand(-.6, .6), rand(.8, 1.4), .5, 1.6, [.86, .9, .96], [.55, .62, .72], .4, 1.2); }
+function samuraiUpdate(t, dt) {
+  const ex = t.extra, gp = t.group.position, S = samStats(t.level);
+  if (ex.tier !== S.tier) applySamTier(ex, S.tier);
+  samAnim(t, dt);
+  const rng = stat(t, 'range'), r2 = rng * rng;
+  let best = null, bs = -Infinity, first = null, fs = -Infinity;
+  for (const e of G.enemies) {
+    if (e.dead) continue; const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2; if (d2 > r2) continue;
+    const sc = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; }
+    if (prog(e) > fs) { fs = prog(e); first = e; }
+  }
+  t.aimE = best;
+  if (best) ex.fig.rotation.y = lerpAngle(ex.fig.rotation.y, Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z), Math.min(1, dt * 12));
+  // pending Shadow Dance slashes
+  if (t.samQ && t.samQ.length) {
+    t.samQ = t.samQ.filter(q => { if (G.tick < q.at) return true; samCone(t, q.dir, q.dmg, q.rng, q.half); if (!FAST.on) { samArc(gp, q.dir, q.rng, q.half, 0xb8d0f0, .35); SFX.whoosh(); } return false; });
+  }
+  // Shadow of the Mist: a clone every 60 s strikes the first enemy in range
+  t.smT = Math.min(SM_EVERY, (t.smT || 0) + dt);
+  if (t.smT >= SM_EVERY && first) {
+    t.smT = 0; const D = stat(t, 'dmg'); damage(first, SM_DMG * D); if (!first.dead) damage(first, SM_LOST * Math.max(0, first.max - first.hp), 'dot');
+    const side = new V3(Math.cos(ex.fig.rotation.y), 0, -Math.sin(ex.fig.rotation.y)).multiplyScalar(1.1);
+    samDash(t, 4, samLocal(t, gp.x + side.x, gp.z + side.z), samLocal(t, first.pos.x, first.pos.z), .18, .4);
+    if (!FAST.on) { samArc(first.pos, new V3(first.pos.x - gp.x, 0, first.pos.z - gp.z).normalize(), 2.2, 1.1, 0x9fbcdc, .4); samMist(first.pos.x, first.pos.z, 10); addRing(first.pos, 1.8, 0x9fbcdc, .4); }
+  }
+  if (!best || t.cd > 0) return;
+  t.cd = stat(t, 'rate'); const dmg = stat(t, 'dmg'), dir = new V3(best.pos.x - gp.x, 0, best.pos.z - gp.z).normalize();
+  ex.swing = .28;
+  if (S.tier === 1) {
+    samCone(t, dir, dmg, rng, S.cone);
+    if (!FAST.on) { samArc(gp, dir, rng, S.cone); samMist(best.pos.x, best.pos.z, 3); SFX.whoosh(); }
+  } else if (S.tier === 2) {
+    // Shadow Dance: 4 shadows step out of the mist around the target and slash through the cone one after another
+    t.samQ = t.samQ || [];
+    for (let i = 0; i < S.shadows; i++) {
+      t.samQ.push({ at: G.tick + .15 + i * .12, dir: dir.clone(), dmg, rng, half: S.cone });
+      if (!FAST.on) { const a = Math.atan2(dir.x, dir.z) + (i - 1.5) * .45, from = samLocal(t, gp.x + Math.sin(a) * 1.2, gp.z + Math.cos(a) * 1.2), d = Math.min(rng * .8, Math.hypot(best.pos.x - gp.x, best.pos.z - gp.z) + .6), to = samLocal(t, gp.x + Math.sin(a + (i - 1.5) * -.25) * d, gp.z + Math.cos(a + (i - 1.5) * -.25) * d); samDash(t, i, from, to, .15 + i * .12, .3 + i * .12); }
+    }
+    if (!FAST.on) samMist(gp.x, gp.z, 8);
+  } else {
+    // Fog Domain: he cuts continuously through everything in range
+    for (const e of G.enemies) if (!e.dead && (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2 <= r2) damage(e, dmg);
+    if (!FAST.on) { for (let i = 0; i < 3; i++) { const a = rand(0, 6.28), rr = rand(.5, rng), p = new V3(gp.x + Math.cos(a) * rr, 0, gp.z + Math.sin(a) * rr); samArc(p, new V3(Math.cos(a + 1.6), 0, Math.sin(a + 1.6)), rand(1.2, 2), rand(.6, 1), 0xdfeeff, .25); } samMist(gp.x + rand(-rng, rng) * .6, gp.z + rand(-rng, rng) * .6, 3); if (Math.random() < .5) SFX.whoosh(); }
+  }
 }
 function empHit(e, dmg) {
   damage(e, dmg * (ENEMY[e.kind].boss ? EMP_BOSS : 1), 'emperor'); if (e.dead) return;
@@ -5555,6 +5745,7 @@ function click(tile) {
 function attackInfo(kind, level = 1, nm) {
   const t = { kind, level }, tiles = v => (v / T).toFixed(1);
   if (kind === 'emperor') { const S = empStats(level); return S.tier === 1 ? { type: 'circle', r: S.splash, name: 'Circle AOE', note: `leaps and slams an ice boulder · ${tiles(S.splash)}-tile blast` } : S.tier === 2 ? { type: 'circle', r: S.splash, name: 'Circle AOE', note: `teleports and raises an iceberg · ${tiles(S.splash)} tiles · freezes ${+S.stun.toFixed(1)} s` } : { type: 'cone', ang: S.cone, name: 'Cone AOE', note: `frost breath · slows 85% · slowed enemies take +35% damage` }; }
+  if (kind === 'samurai') { const S = samStats(level); return S.tier === 1 ? { type: 'cone', ang: S.cone, name: 'Cone AOE', note: `Tempest Slice · slashes a 35° cone` } : S.tier === 2 ? { type: 'cone', ang: S.cone, name: 'Cone AOE', note: `Shadow Dance · 4 shadows each slash a 55° cone (4 hits)` } : { type: 'full', name: 'Full AOE', note: 'Fog Domain · slashes everything in range, nonstop' }; }
   if (kind === 'poseidon') { const S = posStats(level); return S.tier === 1 ? { type: 'cone', ang: S.cone, name: 'Cone AOE', note: `tidal wave grows as it rolls out · ${Math.round(S.cone * 360 / Math.PI)}° cone` } : S.tier === 2 ? { type: 'full', name: 'Full AOE', note: `slam hits everything in range · stuns ${+S.stun.toFixed(1)} s` } : { type: 'circle', r: S.splash, name: 'Circle AOE', note: `falling trident · ${tiles(S.splash)}-tile ripple · stuns ${+S.stun.toFixed(1)} s` }; }
   if (kind === 'tide') return { type: 'full', name: 'Full AOE', note: 'tidal wave deals no damage · slows everything in range 30% · allies in range +15% damage, +350% with 3+ allies' };
   if (kind === 'oilrig') return { type: 'farm', name: 'Farm', note: `+${OIL_INCOME[level - 1]} gold after every wave` };
@@ -5706,7 +5897,7 @@ function updateSelectionViz() {
 // ---------------------------------------------------------------- UI
 let toastT = 0;
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); toastT = 2.4; }
-const PASSIVE_KEYS = new Set(['Channeling Shock', 'Supercharged Conduction', 'Elemental Perfection', 'Godly Demolition', 'Absolute Monarchy', 'Happiness (Ruler)', 'Lord of the Seas', 'Wrath of the Waters', 'Complete Olympian', 'Tidal Judgement', 'Critical Absolution', 'Subzero Hypothermia', 'Subzero Cataclysm', 'Cryotic Intersection', 'Ice Age', 'Slot 6 bonus', 'Joy', 'Happiness', 'Excessive Joy', 'Suppression of Dread', 'Joy of Wealth', 'Euphrosyne', 'Cupid', 'Frostbound', 'Frostbite', 'Boss slayer', 'Frost Pass', 'Shatter', 'Dragon aura', 'Kill bonus', 'Opening bell', 'Fission link', 'Wall Street', 'Fury', 'Neptunium Mode', 'Ally aura', 'Slot 1 bonus', 'Ally buff', 'Tide aura', 'Convergence', 'Emperor link', 'Cryo link', 'Neptunium', 'Poseidon', 'Immunity', 'Boss damage', 'Rich']);
+const PASSIVE_KEYS = new Set(['Mist Burst', 'Shadow of the Mist', 'Silent Striker', 'Channeling Shock', 'Supercharged Conduction', 'Elemental Perfection', 'Godly Demolition', 'Absolute Monarchy', 'Happiness (Ruler)', 'Lord of the Seas', 'Wrath of the Waters', 'Complete Olympian', 'Tidal Judgement', 'Critical Absolution', 'Subzero Hypothermia', 'Subzero Cataclysm', 'Cryotic Intersection', 'Ice Age', 'Slot 6 bonus', 'Joy', 'Happiness', 'Excessive Joy', 'Suppression of Dread', 'Joy of Wealth', 'Euphrosyne', 'Cupid', 'Frostbound', 'Frostbite', 'Boss slayer', 'Frost Pass', 'Shatter', 'Dragon aura', 'Kill bonus', 'Opening bell', 'Fission link', 'Wall Street', 'Fury', 'Neptunium Mode', 'Ally aura', 'Slot 1 bonus', 'Ally buff', 'Tide aura', 'Convergence', 'Emperor link', 'Cryo link', 'Neptunium', 'Poseidon', 'Immunity', 'Boss damage', 'Rich']);
 const NEXT_KEYS = new Set(['Damage', 'Range', 'Reload', 'Blast', 'Ripple', 'Stun', 'Cone', 'Income', 'Beam', 'Max HP burn', 'Targets', 'Slow', 'Missiles', 'Attack', 'Weapon', 'Building', 'Soul blasts', 'Freeze']);
 function panelRows(t) {
     let rows = [['Damage', stat(t, 'dmg').toFixed(1)], ['Range', (stat(t, 'range') / T).toFixed(1) + ' tiles'], ['Reload', stat(t, 'rate').toFixed(2) + ' s']];
@@ -5760,6 +5951,17 @@ function panelRows(t) {
       rows.push(['Frost Pass', CUR.map === 'frost' ? 'Active: +50% damage on this map' : '+50% damage on Frost Pass']);
       rows.push(['Slot 1 bonus', TR_STATE.slot1 === 'emperor' ? 'Active: Permafrost, every enemy moves 10% slower (bosses 5%)' : 'Equip in hotbar slot 1: every enemy moves 10% slower (bosses 5%)']);
       if (S.tier === 3) rows.push(['Shatter', 'Enemies slowed by his breath take +35% damage from everyone']);
+    }
+    if (t.kind === 'samurai') {
+      const S = samStats(t.level), nl = S.tier < 3 ? SAM_LV[S.tier].from : 0;
+      rows = [['Attack', S.w], ['Damage', Math.round(stat(t, 'dmg')).toLocaleString('en-US') + (S.tier === 2 ? ' × 4 shadows' : '')], ['Range', (stat(t, 'range') / T).toFixed(1) + ' tiles'], ['Reload', stat(t, 'rate').toFixed(2) + ' s']];
+      if (S.cone) rows.push(['Cone', Math.round(S.cone * 360 / Math.PI) + '°']); else rows.push(['Area', 'Full AOE · everything in range']);
+      if (nl) rows.push(['Next attack', `LV ${nl} · ${SAM_LV[S.tier].w}`]);
+      if (airRules()) rows.push(['Targets', 'Ground enemies only']);
+      rows.push(['Inflicts', statusOf(t).map(fxChip).join(' ')]);
+      rows.push(['Mist Burst', `−10% speed · takes +75% damage from units that inflict Wet or Mist Burst (him, TideCrasher, Poseidon) · ${MB_PCT * 100}% of his damage in ${MB_TICKS} ticks over 15 s`]);
+      rows.push(['Shadow of the Mist', `Every ${SM_EVERY} s a shadow clone slashes the first enemy in range for ${SM_DMG * 100}% of his damage + ${SM_LOST * 100}% of its lost HP · next in ${Math.ceil(SM_EVERY - (t.smT || 0))} s`]);
+      rows.push(['Silent Striker', 'Ignores boss immunities and debuffs: hits and inflicts statuses on immune bosses, and River Styx, Eris’ apples and the Frost Dragon’s aura don’t affect him']);
     }
     if (ZEUS_KINDS.has(t.kind)) {
       rows.push(['Slot 6 bonus', `${zeusSlot6() ? 'Active: ' : 'Equip in hotbar slot 6: '}every status effect deals 150% more damage and lasts 50% longer; farms earn 50% more`]);
@@ -5962,7 +6164,7 @@ function upgradeMany(list) {
 function sellMany(list) { const g = list.reduce((a, t) => a + sellVal(t), 0); [...list].forEach(sellTower); toast(`Sold ${list.length} unit${list.length === 1 ? '' : 's'} for ${g.toLocaleString('en-US')} gold`); saveRun(); MG.sig = ''; ui(); }
 
 // ---- placement limits
-const LIMITS = { cryo: 3, owen: 1, cupid: 3, euphrosyne: 1, emperor: 1, wallst: 1, poseidon: 1, tide: 2, gunner: 8, mortar: 8, tesla: 4, oilrig: 2, overlord: 1, fission: 1, necro: 1 };
+const LIMITS = { samurai: 2, cryo: 3, owen: 1, cupid: 3, euphrosyne: 1, emperor: 1, wallst: 1, poseidon: 1, tide: 2, gunner: 8, mortar: 8, tesla: 4, oilrig: 2, overlord: 1, fission: 1, necro: 1 };
 function placeLimit(kind) { const tr = TRAITS[traitOf(kind)]; return Math.min(LIMITS[kind] || Infinity, tr && tr.limit ? tr.limit : Infinity); }
 function placedCount(kind) { return G.towers.filter(t => t.kind === kind).length; }
 
@@ -6110,14 +6312,14 @@ function reset() {
 }
 
 // ---------------------------------------------------------------- modes & menu
-const STORY = [{ map: 'dust', waves: 15 }, { map: 'frost', waves: 20 }, { map: 'ash', waves: 25 }, { map: 'love', waves: 30 }, { map: 'olympus', waves: 35 }];
+const STORY = [{ map: 'dust', waves: 15 }, { map: 'frost', waves: 20 }, { map: 'ash', waves: 25 }, { map: 'love', waves: 30 }, { map: 'olympus', waves: 35 }, { map: 'mist', waves: 40 }];
 const OLY_STAGE = 4;
 const RAIDS = [{ map: 'crater', waves: 12, name: 'Colossus of Crater Zero', boss: 'colossus' }, { map: 'atlantis', waves: 12, name: 'Leviathan of Atlantis', boss: 'leviathan' }, { map: 'lair', waves: 12, name: "Frost Dragon's Lair", boss: 'frostdragon' }, { map: 'love', waves: 15, name: 'Eris of Love City', boss: 'eris' }, { map: 'underworld', waves: 15, name: "Hades' Lair", boss: 'hades' }];
 const INF_MAPS = ['dust', 'frost', 'ash', 'atlantis', 'crater', 'love', 'olympus'];
 const MODE_NAME = { story: 'Story', infinite: 'Infinite', raid: 'Raid', tutorial: 'Tutorial' };
 const TUT_LOADOUT = ['gunner', 'mortar', 'tesla', 'oilrig', null, null];
 const activeLoadout = () => G.mode === 'tutorial' && G.started ? TUT_LOADOUT : PROG.loadout;
-const UNIT_ORDER = ['gunner', 'mortar', 'tesla', 'oilrig', 'cryo', 'cupid', 'tide', 'fission', 'overlord', 'necro', 'zeus', 'poseidon', 'wallst', 'emperor', 'zeusgod', 'euphrosyne', 'zeuspurg'];
+const UNIT_ORDER = ['gunner', 'mortar', 'tesla', 'oilrig', 'cryo', 'cupid', 'tide', 'samurai', 'fission', 'overlord', 'necro', 'zeus', 'poseidon', 'wallst', 'emperor', 'zeusgod', 'euphrosyne', 'zeuspurg'];
 const STARTERS = ['gunner', 'mortar', 'tesla', 'oilrig'];
 // only one of these heavy hitters can sit on the hotbar at a time
 // hotbar caps by rarity: 1 mythic, up to 3 legendaries
@@ -6130,9 +6332,9 @@ const capOf = (k, L) => rarityCap(RARITY[k], L) || Infinity;
 const sameRarityIn = (list, kind) => list.filter(k => k !== kind && RARITY[k] === RARITY[kind]);
 // rarity class for cards and slots; the Ruler of the Olympians gets his own gold-and-white purgatory look
 const rcls = k => `r-${RARITY[k]}${k === 'zeuspurg' ? ' r-olympian r-zeus' : ''}`;
-const RARITY = { zeus: 'mythic', zeusgod: 'godly', zeuspurg: 'purgatory', owen: 'secret', cupid: 'epic', euphrosyne: 'purgatory', gunner: 'common', mortar: 'common', tesla: 'rare', oilrig: 'rare', cryo: 'epic', tide: 'legendary', fission: 'mythic', overlord: 'mythic', necro: 'mythic', poseidon: 'godly', wallst: 'legendary', emperor: 'godly' };
-const UNLOCK = { zeus: { how: 'Clear Olympus in Story', p: .5 }, zeusgod: { how: 'Evolve Zeus (select it in Units)', p: 1 }, zeuspurg: { how: 'Evolve Zeus | God of Thunder (select it in Units)', p: 1 }, cupid: { how: 'Clear Love City in Story', p: .75 }, euphrosyne: { how: 'Evolve Cupid (select it in Units)', p: 1 }, fission: { how: 'Evolve Mortar (select it in Units)', p: 1 }, emperor: { how: 'Evolve Cryo Spire (select it in Units)', p: 1 }, wallst: { how: 'Evolve Oil Rig (select it in Units)', p: 1 }, poseidon: { how: 'Evolve TideCrasher (select it in Units)', p: 1 }, tide: { how: 'Defeat the Leviathan of Atlantis', p: 1 }, cryo: { how: 'Clear Frost Pass in Story', p: .25 }, overlord: { how: 'Defeat the Colossus of Crater Zero', p: .45 }, necro: { how: 'Reach wave 50 in Infinite on Crater Zero', p: 1 } };
-const DROPS = { story: { frost: 'cryo', love: 'cupid', olympus: 'zeus' }, raid: { crater: 'overlord', atlantis: 'tide' } };
+const RARITY = { samurai: 'legendary', zeus: 'mythic', zeusgod: 'godly', zeuspurg: 'purgatory', owen: 'secret', cupid: 'epic', euphrosyne: 'purgatory', gunner: 'common', mortar: 'common', tesla: 'rare', oilrig: 'rare', cryo: 'epic', tide: 'legendary', fission: 'mythic', overlord: 'mythic', necro: 'mythic', poseidon: 'godly', wallst: 'legendary', emperor: 'godly' };
+const UNLOCK = { samurai: { how: 'Clear Mist Village in Story', p: .45 }, zeus: { how: 'Clear Olympus in Story', p: .5 }, zeusgod: { how: 'Evolve Zeus (select it in Units)', p: 1 }, zeuspurg: { how: 'Evolve Zeus | God of Thunder (select it in Units)', p: 1 }, cupid: { how: 'Clear Love City in Story', p: .75 }, euphrosyne: { how: 'Evolve Cupid (select it in Units)', p: 1 }, fission: { how: 'Evolve Mortar (select it in Units)', p: 1 }, emperor: { how: 'Evolve Cryo Spire (select it in Units)', p: 1 }, wallst: { how: 'Evolve Oil Rig (select it in Units)', p: 1 }, poseidon: { how: 'Evolve TideCrasher (select it in Units)', p: 1 }, tide: { how: 'Defeat the Leviathan of Atlantis', p: 1 }, cryo: { how: 'Clear Frost Pass in Story', p: .25 }, overlord: { how: 'Defeat the Colossus of Crater Zero', p: .45 }, necro: { how: 'Reach wave 50 in Infinite on Crater Zero', p: 1 } };
+const DROPS = { story: { frost: 'cryo', love: 'cupid', olympus: 'zeus', mist: 'samurai' }, raid: { crater: 'overlord', atlantis: 'tide' } };
 function dropLine(mode, map) {
   const extra = [...((MAT_DROPS[mode] || {})[map] || []).map(([m, p]) => `${MATS[m].name} · ${Math.round(p * 100)}% chance (you have ${PROG.mats[m]})`), mode === 'infinite' ? '+5 Condensed Water per wave' + (map === 'frost' ? ' · +10 Ice Shrapnel per wave' : '') + (map === 'olympus' ? ' · +2 Shrapnel of God per wave' : '') : '', (map === 'dust' || map === 'ash') && mode !== 'raid' ? '+2 Scrap Metal per wave' : ''].filter(Boolean).join(' · ');
   return [dropLine0(mode, map), extra].filter(Boolean).join(' · ');
@@ -6372,7 +6574,7 @@ const TUT_STEPS = [
   { t: 'Speed and skipping', el: '#waveBtn', x: 'Once every enemy in a wave has spawned, this button turns blue and lets you skip to the next wave and collect its rewards early. The 1× button next to it speeds the game up to 2×, 4× or 10× (locked to 1× here).' },
   { t: 'Hold 3 waves', x: 'Survive 3 waves to win the tutorial match. Place a Mortar (area damage) or Tesla Coil (stuns) if things get busy.', wait: () => TUT.won, pos: 'top', waitText: 'Waiting for you to win the match…' },
   { t: 'Match won!', el: '#resPrimary', x: 'Click Continue tutorial for a quick tour of the menus.', wait: () => !$('menuMain').hidden && $('overlay').hidden === false },
-  { t: 'Game modes', el: '.modes', x: 'Story: three stages, each unlocks the next and can drop new units. Infinite: endless waves on any map, with material rewards and a reroll every 5 waves. Raids: 12 hard waves ending in a raid boss that drops rare units and materials.', enter: () => { refreshMain(); showBox('menuMain'); } },
+  { t: 'Game modes', el: '.modes', x: 'Story: six stages, each unlocks the next and can drop new units. Infinite: endless waves on any map, with material rewards and a reroll every 5 waves. Raids: 12 hard waves ending in a raid boss that drops rare units and materials.', enter: () => { refreshMain(); showBox('menuMain'); } },
   { t: 'Your units', el: '#loadout', x: 'This is your hotbar. Drag units from your collection onto a slot to equip them, drag between slots to swap, or drag one off to unequip. You can equip 1 godly, 1 mythic and up to 3 legendary units.', enter: () => { openUnits(); UNITSEL = 'oilrig'; UTAB = 'stats'; renderUnits(); } },
   { t: 'Collection', el: '.ucoll', x: 'Every unit in the game. Locked ones show where they drop. Filter by Owned or Locked at the top.' },
   { t: 'Unit details', el: '#traitBox', x: 'Click any unit to see its full stats from level 1 to max, its cost, placement limit and how to get it.' },
@@ -6792,6 +6994,7 @@ function unitSheet(kind) {
   if (kind === 'euphrosyne') rows.splice(1, 0, ['Weapon', EUPH_LV[0].w, EUPH_LV[2].w]);
   if (kind === 'poseidon') rows.splice(1, 0, ['Weapon', POS_LV[0].w, POS_LV[2].w]);
   if (kind === 'emperor') rows.splice(1, 0, ['Weapon', EMP_LV[0].w, EMP_LV[2].w]);
+  if (kind === 'samurai') rows.splice(1, 0, ['Weapon', SAM_LV[0].w, SAM_LV[2].w]);
   if (!isFarm(kind)) rows.push(['Range', tl(stat(A, 'range')), kind === 'necro' ? 'Whole map line' : tl(stat(M, 'range'))], ['Reload', stat(A, 'rate').toFixed(2) + ' s', stat(M, 'rate').toFixed(2) + ' s']);
   if (stat(A, 'splash') || stat(M, 'splash')) rows.push(['Blast', stat(A, 'splash') ? tl(stat(A, 'splash')) : '—', stat(M, 'splash') ? tl(stat(M, 'splash')) : '—']);
   if (kind === 'fission') rows.push(['Missiles', '1', '3 per volley']);
@@ -6808,6 +7011,7 @@ function unitSheet(kind) {
   if (kind === 'zeuspurg') facts.push(['Attacks', 'LV 1–5 Lightning Strike · LV 6–7 Heaven Bolt · LV 8–9 God Spear · LV 10–16 Thunder Crash: leaps with the God Spear and slams down, then a channeled shock pulses 5 times over everything in range, inflicting Electrified each time.']);
   if (kind === 'zeusgod' || kind === 'zeuspurg') facts.push(['Passive', `Channeling Shock: his Lightning Strike (LV 1–5) jumps to up to ${ZEUS_CHAIN} more nearby enemies. Supercharged Conduction: every ${ZEUS_COND_EVERY}th strike on the same enemy sets off a shock for ${ZEUS_COND * 100}% of his damage. Elemental Perfection: when an ally (Tesla Coil, Necromancer's Odin) Electrifies an enemy that already has his Electrified, it explodes and every nearby enemy takes ${EP_BASE * EP_MUL * 100}% of his damage (a 5× shock, once a second per enemy).`], [`Active (LV ${ZD_LV}, G)`, `Godly Demolition: every enemy takes +50% damage for ${ZD_T} s. ${ZD_CD} s cooldown.`]);
   if (kind === 'zeuspurg') facts.push(['Absolute Monarchy', 'LV 3 Hercules: every attack adds a strike for 125% of his damage and permanently Cripples the target. LV 6 Poseidon: every attack sends 3 water orbs at random enemies in range, Wet + 45% slow. LV 10 Apollo: a sun bow beside him shoots a piercing line that inflicts Burning and Sunburn; each enemy after the first takes 15% less (max 70% less). LV 15 Hades: every 5th attack a shade walks the road from the Keep to the start, hitting each enemy it touches for 10% max HP (less on bosses) with a small splash; his attacks also deal 2.5% max HP (1.5% on bosses).'], ['Sunburn', 'Status from Apollo’s bow: 30% of the damage over 10 s. Burning applied on top is absorbed into it (+25% damage, +15% duration); any other status applied on top deals 25% less but makes Sunburn +15% stronger (max ×8, 30 s).']);
+  if (kind === 'samurai') facts.push(['Attacks', 'LV 1–2 Tempest Slice: slashes a 35° cone, medium range, 0.95 s reload · LV 3–5 Shadow Dance: 4 shadows each slash a wide 55° cone, medium-long range, 3 s reload, inflicts Bleed · LV 6–7 Fog Domain: slashes everything around him nonstop, inflicts Bleed.'], ['Passive', `Shadow of the Mist: every ${SM_EVERY} s a shadow clone appears beside him and slashes the first enemy in range for ${SM_DMG * 100}% of his damage + ${SM_LOST * 100}% of its lost HP. Silent Striker: ignores every boss immunity and debuff (immune bosses, reduced boss damage, River Styx, Eris’ apples, the Frost Dragon’s aura).`]);
   if (kind === 'emperor') facts.push(['Passive', 'Enemies in range take +35% damage from him and +25% from every other unit, and lose 0.8% max HP per second (not bosses). +20% damage to bosses, +50% on Frost Pass. Dragon breath slows 85% and makes enemies take +35% damage from all sources. Slot 1 bonus: every enemy moves 10% slower (bosses 5%).'], ['Passive', 'Critical Absolution: every hit adds 5 Frostbite stacks, each making Subzero Hypothermia 5% stronger. Subzero Hypothermia: 50% of his damage every second, scaled by stacks; each application raises the stack cap by 2 (max 10,000). Subzero Cataclysm: after 5 hits, every 3rd hit Shatters the enemy for 1.5% of its lost HP. Cryotic Intersection: Cryo Spires stun 50% longer and add 5% of his damage.'], [`Active (LV ${ICE_LV}, I)`, `Ice Age: every enemy slowed 75% and Shattered; Frostbite and Hypothermia deal +55% for ${ICE_T} s. ${ICE_CD} s cooldown.`]);
   if (kind === 'wallst') facts.push(['Passive', `+$${WS_OPEN_BONUS.toLocaleString('en-US')} when placed (once per run). Every kill: +${WS_KILL_PCT * 100}% income (max +${WS_KILL_CAP * 100}%). Professor Fission equipped: +150% damage, −50% upgrade cost.`]);
   if (!isFarm(kind) && kind !== 'owen') facts.push(['Targets', targetNote(kind)]);
@@ -7244,34 +7448,21 @@ const CFM = { yes: null };
 // reroll income per cleared wave (Story/Raid, Infinite) and Ultra Rolls in Infinite
 // Trait Rerolls: RR_RAID per raid clear, 1 every RR_INF_EVERY waves in Infinite. Ultra Rolls: a chance per raid clear / per Infinite wave
 const RR_RAID = 5, RR_INF_EVERY = 5, ULTRA_RAID_P = .01, ULTRA_INF_P = .005;
-const UPD = { ver: 'olympus-5', title: 'Update: Olympus', sub: 'Zeus arrives, with a new map and a new raid. ↑ new or buffed · ↓ nerfed',
+const UPD = { ver: 'mist-1', title: 'Update: Mist Village', sub: 'A new Story stage and a new legendary. ↑ new or buffed · ↓ nerfed',
   notes: [
+    ['New unit: Misty Samurai (legendary)', [
+      ['up', '<b>Misty Samurai</b>: legendary DPS, 7 upgrades. 45% drop from clearing Mist Village in Story'],
+      ['up', '<b>Attacks:</b> LV 1–2 Tempest Slice (35° cone, 0.95 s reload) · LV 3–5 Shadow Dance (4 shadows slash a 55° cone, Bleed) · LV 6–7 Fog Domain (full AOE, nonstop slashes, Bleed)'],
+      ['up', '<b>Mist Burst</b> (new status): −10% speed, +75% damage taken from units that inflict Wet or Mist Burst, 25% of his damage over 15 s'],
+      ['up', '<b>Shadow of the Mist:</b> every minute a shadow clone slashes the first enemy for 50% of his damage + 1% of its lost HP'],
+      ['up', '<b>Silent Striker:</b> ignores every boss immunity and debuff'],
+    ]],
+    ['New place', [
+      ['up', '<b>Mist Village</b>: Story stage 6 (40 waves), a foggy mountain village of torii gates and pagodas, with its own music'],
+    ]],
     ['Rerolls', [
       ['dn', 'Trait Rerolls: 5 per raid clear, and 1 every 5 waves in Infinite (was 20 per wave, 500 in Infinite). Story waves no longer give rerolls'],
       ['dn', 'Ultra Rolls are now a rare drop: 1% per raid clear, 0.5% per Infinite wave (was 5 every 20th Infinite wave)'],
-    ]],
-    ['New unit line: Zeus', [
-      ['up', '<b>Zeus</b> (mythic): lightning chains to 4 more enemies, and every 4th strike on an enemy sets off a 150% shock. 50% drop from clearing Olympus in Story'],
-      ['up', '<b>Zeus | God of Thunder</b> (godly): adds Elemental Perfection (an ally’s Electrified on top of his sets off a shock explosion for 125% of his damage) and the active Godly Demolition (LV 6, press G): every enemy takes +50% damage for 777 s'],
-      ['up', '<b>Zeus | Ruler of the Olympians</b> (purgatory): adds Absolute Monarchy. He absorbs Hercules at LV 3 (extra 125% strike, permanent Cripple), Poseidon at LV 6 (water orbs: Wet + 45% slow), Apollo at LV 10 (a sun bow with the new Sunburn status) and Hades at LV 15 (shades walk the road; attacks deal max-HP damage)'],
-      ['up', '<b>Zeus attacks:</b> LV 1–5 Lightning Strike · LV 6 Heaven Bolt (leaps and hurls a bolt, then a 250% second explosion) · LV 8 God Spear (God of Thunder and Ruler) · LV 10 Thunder Crash (Ruler): slams down with the God Spear and pulses a channeled shock 5 times. The Ruler now goes up to LV 16'],
-    ]],
-    ['Zeus slot 6 bonus', [
-      ['up', 'Any Zeus in hotbar slot 6: every status effect deals 150% more damage and lasts 50% longer, and farms earn 50% more'],
-    ]],
-    ['Wall Street', [
-      ['dn', 'Kill bonus: +0.1% income per kill, max +100% (was +0.25%, max +500%)'],
-      ['dn', 'Income per wave: $400 at LV 1 to $4,000 at LV 8 (was $500 to $5,000)'],
-      ['dn', 'Placement bonus $2,500 (was $3,500)'],
-    ]],
-    ['New places', [
-      ['up', '<b>Olympus</b>: Story stage 5 (35 waves) and a new Infinite map'],
-      ['up', '<b>Hades\' Lair</b>: a new raid. Hades silences nearby units with the River Styx and heals from souls that die near him'],
-    ]],
-    ['Evolving Zeus', [
-      ['up', '<b>Zeus → God of Thunder:</b> 1 Lightning Heart (Hades\' Lair raid), 5 Bolted Shards (Olympus Story), 50 Shrapnel of God (2 per wave in Olympus Infinite)'],
-      ['up', '<b>God of Thunder → Ruler:</b> 1 Tear of Absolution, 5 Lightning Hearts, 9 Bolted Shards'],
-      ['up', '<b>Tear of Absolution</b> = Tear of Transcendence + Rune of Absolution (Zeus questline). Clearing every raid now gives a second Tear of Transcendence'],
     ]],
   ] };
 function showUpdate() {
@@ -7414,7 +7605,7 @@ function step(dt) {
     if (ENEMY[e.kind].raidBoss) bossTick(e, dt);
     if (e.kind === 'eris') erisTick(e, dt);
     if (e.kind === 'hades') hadesTick(e, dt);
-    if (ENEMY[e.kind].immune) { e.stunT = 0; e.slowT = 0; e.convSlowUntil = 0; e.fx = null; }
+    if (ENEMY[e.kind].immune) { e.stunT = 0; e.slowT = 0; e.convSlowUntil = 0; if (e.fx) for (const id in e.fx) if (!e.fx[id].ss) delete e.fx[id]; }
     statusTick(e, dt); if (e.dead) continue;
     const stunned = e.stunT > 0; if (stunned) { e.stunT -= dt; if (e.stunT <= 0) e.stunImm = ENEMY[e.kind].boss ? 3 : 1.5; } else if (e.stunImm > 0) e.stunImm -= dt;
     const f = Math.min(stunned ? 0 : e.slowT > 0 ? e.slowF : 1, e.convSlowUntil > G.tick ? CONV_SLOW : 1); e.slowT = Math.max(0, e.slowT - dt);
