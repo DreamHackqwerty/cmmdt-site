@@ -184,6 +184,10 @@ body.cine #bars .bar{height:12vh}
 .ulayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:14px;align-items:start}
 .udet{position:sticky;top:30px}
 @media (max-width:900px){.ulayout{grid-template-columns:1fr}.udet{position:static;order:-1}}
+/* unit details scroll on their own, so long sheets don't push the page */
+.udet{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+.udet::-webkit-scrollbar{width:8px}.udet::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:4px}.udet::-webkit-scrollbar-track{background:transparent}
+@media (max-width:900px){.udet{max-height:70vh;max-height:70dvh}}
 .dhead{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:start}
 .ddesc{color:var(--dim);font-size:13px;line-height:1.4}
 .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--plate-edge)}
@@ -958,7 +962,7 @@ const TOWERS = {
   zeus: { name: 'Zeus', cost: 1800, range: 8, rate: 1.4, dmg: 110, color: '#ffe25a', desc: 'King of the gods. Hurls lightning that chains through up to 4 more enemies; every 4th strike on an enemy sets off a 150% shock.' },
   zeusgod: { name: 'Zeus | God of Thunder', cost: 3200, range: 9.5, rate: 1.3, dmg: 520, color: '#ffd34a', desc: 'Godly thunder god. Chain lightning, Supercharged Conduction, Elemental Perfection and Godly Demolition.' },
   zeuspurg: { name: 'Zeus | Ruler of the Olympians', cost: 4200, range: 10.5, rate: 1.6, dmg: 700, color: '#fff2a0', desc: 'Purgatory ruler of Olympus. Everything God of Thunder does, plus Absolute Monarchy: he absorbs the power of Hercules, Poseidon, Apollo and Hades as he levels up.' },
-  samurai: { name: 'Misty Samurai', cost: 1500, range: 7, rate: .95, dmg: 70, color: '#9fb8d8', desc: 'Legendary swordsman of the mist. Tempest Slice cones, then four shadows that dance through the enemy, then a Fog Domain that cuts everything around him. Inflicts Mist Burst, and ignores every boss immunity and debuff.' },
+  samurai: { name: 'Misty Samurai', cost: 1500, range: 7, rate: .95, dmg: 140, color: '#9fb8d8', desc: 'Legendary swordsman of the mist. Tempest Slice cones, then four shadows that dance through the enemy, then a Fog Domain that cuts everything around him. Inflicts Mist Burst, and ignores every boss immunity and debuff.' },
   overlord: { name: 'Galactic Overlord', cost: 1500, range: 12, rate: .12, dmg: 15, pct: .01, lock: 4, color: '#9b6bff', desc: 'Orbiting lance engine fires a continuous plasma laser.' },
 };
 const TKEYS = ['gunner', 'mortar', 'cryo', 'tesla', 'fission', 'overlord', 'necro'];
@@ -1504,7 +1508,7 @@ const NECRO_LV = [
 // Poseidon swaps attacks: LV 1-3 tidal wave (cone), LV 4-5 slam (full AOE stun), LV 6-10 falling trident (big circle stun)
 // role tuning: how hard each unit hits bosses (Poseidon best, Overlord next; wipers and starters weak)
 const BOSS_MUL = { poseidon: 5, overlord: 1.5, necro: .5, fission: .5, gunner: .8, mortar: .6, euphrosyne: .7 };
-const ROLE = { samurai: 'DPS · cone and full-AOE slashes, Mist Burst, ignores boss immunities', zeus: 'Chain lightning · good mid game', zeusgod: 'Chain lightning + global damage debuff', zeuspurg: 'Rules them all · absorbs the powers of Hercules, Poseidon, Apollo and Hades', gunner: 'Starter · cheap, simple single-target damage', mortar: 'Starter · cheap splash damage', fission: 'Best opener (pair with Wall Street) · falls off late', overlord: 'Late-game boss killer · weak early', necro: 'Mid–late minion wiper · weak on bosses', poseidon: 'Best late-game boss killer', emperor: 'Best debuffer · medium-high damage', euphrosyne: 'Best damage · needs Cupids', tide: 'Best support', tesla: 'Cheap stunner', wallst: 'Best money', oilrig: 'Money', cupid: 'Euphrosyne’s support · only buffs her', cryo: 'Crowd control' };
+const ROLE = { samurai: 'Hybrid DPS · cone and full-AOE slashes, Mist Burst, ignores boss immunities', zeus: 'Chain lightning · good mid game', zeusgod: 'Chain lightning + global damage debuff', zeuspurg: 'Rules them all · absorbs the powers of Hercules, Poseidon, Apollo and Hades', gunner: 'Starter · cheap, simple single-target damage', mortar: 'Starter · cheap splash damage', fission: 'Best opener (pair with Wall Street) · falls off late', overlord: 'Late-game boss killer · weak early', necro: 'Mid–late minion wiper · weak on bosses', poseidon: 'Best late-game boss killer', emperor: 'Best debuffer · medium-high damage', euphrosyne: 'Best damage · needs Cupids', tide: 'Best support', tesla: 'Cheap stunner', wallst: 'Best money', oilrig: 'Money', cupid: 'Euphrosyne’s support · only buffs her', cryo: 'Crowd control' };
 // Poseidon reloads 150% slower than before (×2.5); he no longer deals a slice of boss max HP
 const POS_RELOAD = 2.5;
 const POS_LV = [
@@ -1551,9 +1555,9 @@ function empStats(L) {
 }
 // Misty Samurai (legendary DPS): LV 1-2 Tempest Slice (35° cone), LV 3-5 Shadow Dance (4 shadows slash a 55° cone), LV 6-7 Fog Domain (full AOE)
 const SAM_LV = [
-  { w: 'Tempest Slice', from: 1, range: 7, rate: .95, dmg: 70, cone: 35 / 2 * Math.PI / 180 },
-  { w: 'Shadow Dance', from: 3, range: 9, rate: 3, dmg: 130, cone: 55 / 2 * Math.PI / 180, shadows: 4 },
-  { w: 'Fog Domain', from: 6, range: 7.5, rate: .5, dmg: 170 },
+  { w: 'Tempest Slice', from: 1, range: 7, rate: .95, dmg: 140, cone: 35 / 2 * Math.PI / 180 },
+  { w: 'Shadow Dance', from: 3, range: 9, rate: 3, dmg: 260, cone: 55 / 2 * Math.PI / 180, shadows: 4 },
+  { w: 'Fog Domain', from: 6, range: 7.5, rate: .5, dmg: 340 },
 ];
 const samTier = L => L <= 2 ? 1 : L <= 5 ? 2 : 3;
 function samStats(L) {
@@ -4129,6 +4133,14 @@ function samArc(p, dir, r, half, color = 0xdfeeff, life = .3) {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   m.position.set(p.x, .14, p.z); m.renderOrder = 3; scene.add(m); G.slashes.push({ mesh: m, life, max: life, kind: 'strip' });
 }
+// a standing crescent that sweeps outward from him (like a sword wave)
+function samWave(p, dir, len, w = 2.4, color = 0xcfe6ff, life = .32, y = 1.1) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.5), new THREE.MeshBasicMaterial({ map: slashTex, color, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  m.rotation.y = Math.atan2(dir.x, dir.z); m.renderOrder = 4; scene.add(m);
+  G.slashes.push({ mesh: m, life, max: life, kind: 'wave', from: new V3(p.x, y, p.z), dir: dir.clone(), len });
+}
+// sparks streaking along a slash
+function samSparks(p, dir, r, half, n = 14) { for (let i = 0; i < n; i++) { const a = Math.atan2(dir.z, dir.x) + rand(-half, half), d = rand(.6, r); FIRE.spawn(p.x + Math.cos(a) * d, rand(.4, 1.4), p.z + Math.sin(a) * d, Math.cos(a + 1.57) * rand(2, 5), rand(-.5, 1.5), Math.sin(a + 1.57) * rand(2, 5), rand(.15, .3), .22, .04, [1, 1, 1], [.55, .75, 1], 1, 2, -2); } }
 function samCone(t, dir, dmg, rng, half) {
   const gp = t.group.position, cos = Math.cos(half);
   for (const x of G.enemies) {
@@ -4137,7 +4149,9 @@ function samCone(t, dir, dmg, rng, half) {
     damage(x, dmg);
   }
 }
-function samMist(x, z, n = 6) { if (FAST.on) return; for (let i = 0; i < n; i++) SMOKE.spawn(x + rand(-.6, .6), rand(.2, 1), z + rand(-.6, .6), rand(-.6, .6), rand(.2, .7), rand(-.6, .6), rand(.8, 1.4), .5, 1.6, [.86, .9, .96], [.55, .62, .72], .4, 1.2); }
+// at high game speeds only draw a slash every ~70 ms of real time per unit
+const samFxOk = t => { const n = performance.now(); if (n - (t.fxAt || 0) < 70) return false; t.fxAt = n; return true; };
+function samMist(x, z, n = 6) { if (FAST.on) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) SMOKE.spawn(x + rand(-.6, .6), rand(.2, 1), z + rand(-.6, .6), rand(-.6, .6), rand(.2, .7), rand(-.6, .6), rand(.8, 1.4), .5, 1.6, [.86, .9, .96], [.55, .62, .72], .4, 1.2); }
 function samuraiUpdate(t, dt) {
   const ex = t.extra, gp = t.group.position, S = samStats(t.level);
   if (ex.tier !== S.tier) applySamTier(ex, S.tier);
@@ -4153,7 +4167,7 @@ function samuraiUpdate(t, dt) {
   if (best) ex.fig.rotation.y = lerpAngle(ex.fig.rotation.y, Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z), Math.min(1, dt * 12));
   // pending Shadow Dance slashes
   if (t.samQ && t.samQ.length) {
-    t.samQ = t.samQ.filter(q => { if (G.tick < q.at) return true; samCone(t, q.dir, q.dmg, q.rng, q.half); if (!FAST.on) { samArc(gp, q.dir, q.rng, q.half, 0xb8d0f0, .35); SFX.whoosh(); } return false; });
+    t.samQ = t.samQ.filter(q => { if (G.tick < q.at) return true; samCone(t, q.dir, q.dmg, q.rng, q.half); if (samFxOk(t)) { samArc(gp, q.dir, q.rng, q.half, 0xb8d0f0, .35); samWave(gp, q.dir, q.rng, 2.6, 0x9fbcdc, .35); samSparks(gp, q.dir, q.rng, q.half, FAST.on ? 5 : 12); SFX.whoosh(); } return false; });
   }
   // Shadow of the Mist: a clone every 60 s strikes the first enemy in range
   t.smT = Math.min(SM_EVERY, (t.smT || 0) + dt);
@@ -4161,26 +4175,30 @@ function samuraiUpdate(t, dt) {
     t.smT = 0; const D = stat(t, 'dmg'); damage(first, SM_DMG * D); if (!first.dead) damage(first, SM_LOST * Math.max(0, first.max - first.hp), 'dot');
     const side = new V3(Math.cos(ex.fig.rotation.y), 0, -Math.sin(ex.fig.rotation.y)).multiplyScalar(1.1);
     samDash(t, 4, samLocal(t, gp.x + side.x, gp.z + side.z), samLocal(t, first.pos.x, first.pos.z), .18, .4);
-    if (!FAST.on) { samArc(first.pos, new V3(first.pos.x - gp.x, 0, first.pos.z - gp.z).normalize(), 2.2, 1.1, 0x9fbcdc, .4); samMist(first.pos.x, first.pos.z, 10); addRing(first.pos, 1.8, 0x9fbcdc, .4); }
+    { const fd = new V3(first.pos.x - gp.x, 0, first.pos.z - gp.z).normalize(); samArc(first.pos, fd, 2.4, 1.2, 0x9fbcdc, .45); samWave(first.pos, fd, 1.2, 3, 0xdfeeff, .4); samMist(first.pos.x, first.pos.z, 10); addRing(first.pos, 2, 0x9fbcdc, .5); flashLight(first.pos, 3, 8, 0xbfe4ff, 1); }
   }
   if (!best || t.cd > 0) return;
   t.cd = stat(t, 'rate'); const dmg = stat(t, 'dmg'), dir = new V3(best.pos.x - gp.x, 0, best.pos.z - gp.z).normalize();
   ex.swing = .28;
   if (S.tier === 1) {
     samCone(t, dir, dmg, rng, S.cone);
-    if (!FAST.on) { samArc(gp, dir, rng, S.cone); samMist(best.pos.x, best.pos.z, 3); SFX.whoosh(); }
+    if (samFxOk(t)) { samArc(gp, dir, rng, S.cone); samArc(gp, dir, rng * .7, S.cone * .8, 0xffffff, .22); samWave(gp, dir, rng, 2.2 + rng * .3); samSparks(gp, dir, rng, S.cone, FAST.on ? 6 : 16); samMist(best.pos.x, best.pos.z, 3); SFX.whoosh(); }
   } else if (S.tier === 2) {
     // Shadow Dance: 4 shadows step out of the mist around the target and slash through the cone one after another
     t.samQ = t.samQ || [];
     for (let i = 0; i < S.shadows; i++) {
       t.samQ.push({ at: G.tick + .15 + i * .12, dir: dir.clone(), dmg, rng, half: S.cone });
-      if (!FAST.on) { const a = Math.atan2(dir.x, dir.z) + (i - 1.5) * .45, from = samLocal(t, gp.x + Math.sin(a) * 1.2, gp.z + Math.cos(a) * 1.2), d = Math.min(rng * .8, Math.hypot(best.pos.x - gp.x, best.pos.z - gp.z) + .6), to = samLocal(t, gp.x + Math.sin(a + (i - 1.5) * -.25) * d, gp.z + Math.cos(a + (i - 1.5) * -.25) * d); samDash(t, i, from, to, .15 + i * .12, .3 + i * .12); }
+      { const a = Math.atan2(dir.x, dir.z) + (i - 1.5) * .45, from = samLocal(t, gp.x + Math.sin(a) * 1.2, gp.z + Math.cos(a) * 1.2), d = Math.min(rng * .8, Math.hypot(best.pos.x - gp.x, best.pos.z - gp.z) + .6), to = samLocal(t, gp.x + Math.sin(a + (i - 1.5) * -.25) * d, gp.z + Math.cos(a + (i - 1.5) * -.25) * d); samDash(t, i, from, to, .15 + i * .12, .3 + i * .12); }
     }
-    if (!FAST.on) samMist(gp.x, gp.z, 8);
+    samMist(gp.x, gp.z, 8); addRing(gp, 1.6, 0x9fbcdc, .4);
   } else {
     // Fog Domain: he cuts continuously through everything in range
     for (const e of G.enemies) if (!e.dead && (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2 <= r2) damage(e, dmg);
-    if (!FAST.on) { for (let i = 0; i < 3; i++) { const a = rand(0, 6.28), rr = rand(.5, rng), p = new V3(gp.x + Math.cos(a) * rr, 0, gp.z + Math.sin(a) * rr); samArc(p, new V3(Math.cos(a + 1.6), 0, Math.sin(a + 1.6)), rand(1.2, 2), rand(.6, 1), 0xdfeeff, .25); } samMist(gp.x + rand(-rng, rng) * .6, gp.z + rand(-rng, rng) * .6, 3); if (Math.random() < .5) SFX.whoosh(); }
+    if (samFxOk(t)) { const tgts = G.enemies.filter(e => !e.dead && (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2 <= r2);
+      for (let i = 0; i < 4; i++) { const e = tgts.length ? tgts[Math.floor(Math.random() * tgts.length)] : null, a = rand(0, 6.28), rr = rand(.5, rng), p = e ? e.pos : new V3(gp.x + Math.cos(a) * rr, 0, gp.z + Math.sin(a) * rr), d = new V3(Math.cos(a), 0, Math.sin(a));
+        samArc(p, d, rand(1.6, 2.6), rand(.7, 1.1), i % 2 ? 0xffffff : 0xcfe6ff, .28); if (i < 2) samWave(new V3(p.x - d.x, 0, p.z - d.z), d, 2, 2.4, 0xdfeeff, .26, e && e.fly ? FLY_H : 1); }
+      t.fogN = (t.fogN || 0) + 1; if (t.fogN % 3 === 0) addRing(gp, rng, 0xcfe6ff, .5);
+      samSparks(gp, dir, rng, Math.PI, FAST.on ? 6 : 14); samMist(gp.x + rand(-rng, rng) * .6, gp.z + rand(-rng, rng) * .6, 3); if (Math.random() < .5) SFX.whoosh(); }
   }
 }
 function empHit(e, dmg) {
@@ -5701,7 +5719,7 @@ const isAir = k => AIR_UNITS.has(k) && airRules();
 const HYBRID_UNITS = new Set(['euphrosyne']);
 // Necromancer turns hybrid once he outgrows his fists (LV 4+)
 // ground-placed units that still hit flyers (role-based): Fission's missiles and Tesla's lightning
-const HITS_AIR = new Set(['fission', 'tesla', 'zeus', 'zeusgod', 'zeuspurg']);
+const HITS_AIR = new Set(['fission', 'tesla', 'zeus', 'zeusgod', 'zeuspurg', 'samurai']);
 const isHybrid = t => HYBRID_UNITS.has(t.kind) || AIR_UNITS.has(t.kind) || HITS_AIR.has(t.kind) || (t.kind === 'necro' && NECRO_LV[necroModeOf(t) - 1].hybrid) || (t.kind === 'emperor' && empTier(t.level || 1) === 3) || (t.kind === 'poseidon' && (t.level || 1) >= POS_HYB_LV);
 function targetNote(kind) {
   if (HYBRID_UNITS.has(kind)) return 'Hybrid: hits ground and flying enemies, can be placed anywhere (hills too)';
@@ -5966,7 +5984,7 @@ function panelRows(t) {
       rows = [['Attack', S.w], ['Damage', Math.round(stat(t, 'dmg')).toLocaleString('en-US') + (S.tier === 2 ? ' × 4 shadows' : '')], ['Range', (stat(t, 'range') / T).toFixed(1) + ' tiles'], ['Reload', stat(t, 'rate').toFixed(2) + ' s']];
       if (S.cone) rows.push(['Cone', Math.round(S.cone * 360 / Math.PI) + '°']); else rows.push(['Area', 'Full AOE · everything in range']);
       if (nl) rows.push(['Next attack', `LV ${nl} · ${SAM_LV[S.tier].w}`]);
-      if (airRules()) rows.push(['Targets', 'Ground enemies only']);
+      if (airRules()) rows.push(['Targets', 'Every enemy · hybrid']);
       rows.push(['Inflicts', statusOf(t).map(fxChip).join(' ')]);
       rows.push(['Mist Burst', `−10% speed · takes +75% damage from units that inflict Wet or Mist Burst (him, TideCrasher, Poseidon) · ${MB_PCT * 100}% of his damage in ${MB_TICKS} ticks over 15 s`]);
       rows.push(['Shadow of the Mist', `Every ${SM_EVERY} s a shadow clone slashes the first enemy in range for ${SM_DMG * 100}% of his damage + ${SM_LOST * 100}% of its lost HP · next in ${Math.ceil(SM_EVERY - (t.smT || 0))} s`]);
@@ -6323,7 +6341,7 @@ function reset() {
 }
 
 // ---------------------------------------------------------------- modes & menu
-const STORY = [{ map: 'dust', waves: 15 }, { map: 'frost', waves: 20 }, { map: 'ash', waves: 25 }, { map: 'love', waves: 30 }, { map: 'olympus', waves: 35 }, { map: 'mist', waves: 40 }];
+const STORY = [{ map: 'dust', waves: 15 }, { map: 'frost', waves: 15 }, { map: 'ash', waves: 15 }, { map: 'love', waves: 15 }, { map: 'olympus', waves: 15 }, { map: 'mist', waves: 15 }];
 const OLY_STAGE = 4;
 const RAIDS = [{ map: 'crater', waves: 12, name: 'Colossus of Crater Zero', boss: 'colossus' }, { map: 'atlantis', waves: 12, name: 'Leviathan of Atlantis', boss: 'leviathan' }, { map: 'lair', waves: 12, name: "Frost Dragon's Lair", boss: 'frostdragon' }, { map: 'love', waves: 15, name: 'Eris of Love City', boss: 'eris' }, { map: 'underworld', waves: 15, name: "Hades' Lair", boss: 'hades' }];
 const INF_MAPS = ['dust', 'frost', 'ash', 'atlantis', 'crater', 'love', 'olympus'];
@@ -7459,10 +7477,10 @@ const CFM = { yes: null };
 // reroll income per cleared wave (Story/Raid, Infinite) and Ultra Rolls in Infinite
 // Trait Rerolls: RR_RAID per raid clear, 1 every RR_INF_EVERY waves in Infinite. Ultra Rolls: a chance per raid clear / per Infinite wave
 const RR_RAID = 5, RR_INF_EVERY = 5, ULTRA_RAID_P = .01, ULTRA_INF_P = .005;
-const UPD = { ver: 'mist-3', title: 'Update: Mist Village', sub: 'A new Story stage and a new legendary. ↑ new or buffed · ↓ nerfed',
+const UPD = { ver: 'mist-5', title: 'Update: Mist Village', sub: 'A new Story stage and a new legendary. ↑ new or buffed · ↓ nerfed',
   notes: [
     ['New unit: Misty Samurai (legendary)', [
-      ['up', '<b>Misty Samurai</b>: legendary DPS, 7 upgrades. 45% drop from clearing Mist Village in Story'],
+      ['up', '<b>Misty Samurai</b>: legendary hybrid DPS (hits ground and flying enemies), 7 upgrades. 45% drop from clearing Mist Village in Story'],
       ['up', '<b>Attacks:</b> LV 1–2 Tempest Slice (35° cone, 0.95 s reload) · LV 3–5 Shadow Dance (4 shadows slash a 55° cone, Bleed) · LV 6–7 Fog Domain (full AOE, nonstop slashes, Bleed)'],
       ['up', '<b>Mist Burst</b> (new status): −10% speed, +75% damage taken from units that inflict Wet or Mist Burst, 25% of his damage over 15 s'],
       ['up', '<b>Shadow of the Mist:</b> every minute a shadow clone slashes the first enemy for 50% of his damage + 1% of its lost HP'],
@@ -7470,8 +7488,11 @@ const UPD = { ver: 'mist-3', title: 'Update: Mist Village', sub: 'A new Story st
       ['up', '<b>Cloning Master:</b> every Misty Samurai placed gives each copy +15% damage (2 placed: +30% each)'],
       ['up', '<b>Way of the Blade:</b> trait damage bonuses don’t count on him; his damage scales off range buffs instead: every +1% range = +14% damage (Sniper ×8, Almighty ×5.9, Trapper ×4.5)'],
     ]],
+    ['Story', [
+      ['dn', 'Every Story stage is now 15 waves (was 15 / 20 / 25 / 30 / 35 / 40)'],
+    ]],
     ['New place', [
-      ['up', '<b>Mist Village</b>: Story stage 6 (40 waves), a foggy mountain village of torii gates and pagodas, with its own music'],
+      ['up', '<b>Mist Village</b>: Story stage 6 (15 waves), a foggy mountain village of torii gates and pagodas, with its own music'],
     ]],
     ['Rerolls', [
       ['dn', 'Trait Rerolls: 5 per raid clear, and 1 every 5 waves in Infinite (was 20 per wave, 500 in Infinite). Story waves no longer give rerolls'],
