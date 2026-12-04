@@ -6052,7 +6052,7 @@ const rarityCap = (r, L) => r === 'mythic' && euphSlot1(L) ? EUPH_MYTHIC : RARIT
 const capOf = (k, L) => rarityCap(RARITY[k], L) || Infinity;
 const sameRarityIn = (list, kind) => list.filter(k => k !== kind && RARITY[k] === RARITY[kind]);
 // rarity class for cards and slots; the Ruler of the Olympians gets his own gold-and-white purgatory look
-const rcls = k => `r-${RARITY[k]}${k === 'zeuspurg' ? ' r-olympian' : ''}${ZEUS_KINDS.has(k) ? ' r-zeus' : ''}`;
+const rcls = k => `r-${RARITY[k]}${k === 'zeuspurg' ? ' r-olympian r-zeus' : ''}`;
 const RARITY = { zeus: 'mythic', zeusgod: 'godly', zeuspurg: 'purgatory', owen: 'secret', cupid: 'epic', euphrosyne: 'purgatory', gunner: 'common', mortar: 'common', tesla: 'rare', oilrig: 'rare', cryo: 'epic', tide: 'legendary', fission: 'mythic', overlord: 'mythic', necro: 'mythic', poseidon: 'godly', wallst: 'legendary', emperor: 'godly' };
 const UNLOCK = { zeus: { how: 'Clear Olympus in Story', p: .5 }, zeusgod: { how: 'Evolve Zeus (select it in Units)', p: 1 }, zeuspurg: { how: 'Evolve Zeus | God of Thunder (select it in Units)', p: 1 }, cupid: { how: 'Clear Love City in Story', p: .75 }, euphrosyne: { how: 'Evolve Cupid (select it in Units)', p: 1 }, fission: { how: 'Evolve Mortar (select it in Units)', p: 1 }, emperor: { how: 'Evolve Cryo Spire (select it in Units)', p: 1 }, wallst: { how: 'Evolve Oil Rig (select it in Units)', p: 1 }, poseidon: { how: 'Evolve TideCrasher (select it in Units)', p: 1 }, tide: { how: 'Defeat the Leviathan of Atlantis', p: 1 }, cryo: { how: 'Clear Frost Pass in Story', p: .25 }, overlord: { how: 'Defeat the Colossus of Crater Zero', p: .45 }, necro: { how: 'Reach wave 50 in Infinite on Crater Zero', p: 1 } };
 const DROPS = { story: { frost: 'cryo', love: 'cupid', olympus: 'zeus' }, raid: { crater: 'overlord', atlantis: 'tide' } };
@@ -6678,7 +6678,7 @@ requestAnimationFrame(zringFrame);
 function slotInner(kind, idx) {
   const d = TOWERS[kind], a = attackInfo(kind);
   return `${idx !== undefined ? `<span class="k">${idx + 1}</span><span class="cnt"></span>` : ''}<span class="ic">${atkIcon(a.type)}</span>` +
-    (THUMB[kind] ? `<img src="${THUMB[kind]}" alt="">` : `<i class="ph" style="background:${d.color}"></i>`) + (ZEUS_KINDS.has(kind) ? '<canvas class="zring" aria-hidden="true"></canvas>' : '') +
+    (THUMB[kind] ? `<img src="${THUMB[kind]}" alt="">` : `<i class="ph" style="background:${d.color}"></i>`) + (kind === 'zeuspurg' ? '<canvas class="zring" aria-hidden="true"></canvas>' : '') +
     `<span class="pr">$${d.cost.toLocaleString('en-US')}</span><span class="nm">${d.name}</span>` + (traitOf(kind) ? `<span class="tr" style="--tc:${TRAITS[traitOf(kind)].color}" title="${TRAITS[traitOf(kind)].name} trait">${traitIcon(traitOf(kind))}</span>` : '');
 }
 function buildHotbar() {
