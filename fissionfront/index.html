@@ -751,6 +751,7 @@ body:has(#overlay:not([hidden]):not(.nonav)) #stats{opacity:0;pointer-events:non
   <div class="sh"><b>Settings</b><button class="x" id="setClose" aria-label="Close settings">×</button></div>
   <div class="srow"><span>Game speed</span><div class="seg" id="setSpeed"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="4">4×</button><button data-v="10">10×</button></div></div>
   <label class="srow"><span>Sound</span><input type="checkbox" class="sw" id="setSound"></label>
+  <label class="srow"><span>Music</span><input type="checkbox" class="sw" id="setMusic"></label>
   <label class="srow"><span>Volume <em id="setVolTxt"></em></span><input type="range" id="setVol" min="0" max="100" step="5"></label>
   <label class="srow"><span>Camera shake <em id="setShakeTxt"></em></span><input type="range" id="setShake" min="0" max="100" step="10"></label>
   <label class="srow"><span>Fast mode<small>Fewer particles, no shadows, lower resolution for smoother play</small></span><input type="checkbox" class="sw" id="setFast"></label>
@@ -865,12 +866,12 @@ const MAPS = {
   dust: { name: 'Dust Road', blurb: 'Sun-baked mesas and a winding desert highway.', theme: 'desert', way: [[-3,2],[18,2],[18,11],[3,11],[3,6],[13,6]] },
   frost: { name: 'Frost Pass', blurb: 'A frozen mountain road between snowbound pines.', theme: 'frost', way: [[-3,12],[4,12],[4,9],[8,9],[8,6],[12,6],[12,3],[16,3],[16,0],[20,0],[20,12],[15,12],[15,9]] },
   ash: { name: 'Ash Wastes', blurb: 'Black basalt flats split by glowing lava fissures.', theme: 'lava', way: [[10,16],[10,11],[3,11],[3,2],[18,2],[18,11],[14,11],[14,7]] },
-  atlantis: { name: 'Sunken Atlantis', blurb: 'Drowned ruins on the sea floor, where the Leviathan sleeps.', theme: 'abyss', way: [[11,-3],[11,4],[3,4],[3,11],[18,11],[18,4],[14,4],[14,8],[7,8]] },
-  lair: { name: "Frost Dragon's Lair", blurb: 'A frozen sea of icebergs under the aurora, where the Frost Dragon nests.', theme: 'arctic', way: [[-3,1],[19,1],[19,5],[2,5],[2,9],[17,9]] },
-  love: { name: 'Love City', blurb: 'Pink streets, cherry blossoms and heart lanterns, where Eris sows discord.', theme: 'love', way: [[-3,7],[4,7],[4,2],[17,2],[17,11],[8,11],[8,7],[13,7]] },
+  atlantis: { name: 'Sunken Atlantis', blurb: 'Drowned ruins on the sea floor, where the Leviathan sleeps.', theme: 'abyss', way: [[11,-3],[11,4],[3,4],[3,11],[18,11],[18,4],[14,4],[14,8],[7,8]], raidRoads: [[[-3,4],[3,4]]] },
+  lair: { name: "Frost Dragon's Lair", blurb: 'A frozen sea of icebergs under the aurora, where the Frost Dragon nests.', theme: 'arctic', way: [[-3,1],[19,1],[19,5],[2,5],[2,9],[17,9]], raidRoads: [[[10,-3],[10,1]]] },
+  love: { name: 'Love City', blurb: 'Pink streets, cherry blossoms and heart lanterns, where Eris sows discord.', theme: 'love', way: [[-3,7],[4,7],[4,2],[17,2],[17,11],[8,11],[8,7],[13,7]], raidRoads: [[[-3,2],[4,2]]] },
   olympus: { name: 'Olympus', blurb: 'Marble temples above the clouds, where the gods hold court.', theme: 'olympus', way: [[10,16],[10,9],[3,9],[3,3],[18,3],[18,9],[13,9],[13,6],[7,6]] },
-  underworld: { name: "Hades' Lair", blurb: 'A cavern of soul-fire on the banks of the Styx, where Hades rules the dead.', theme: 'underworld', way: [[-3,1],[4,1],[4,4],[8,4],[8,7],[12,7],[12,10],[17,10],[17,13],[20,13],[20,1],[10,1]] },
-  crater: { name: 'Crater Zero', blurb: 'A poisoned blast crater spiralling toward its core.', theme: 'toxic', way: [[-3,1],[20,1],[20,12],[1,12],[1,4],[17,4],[17,9],[5,9],[5,7],[12,7]] },
+  underworld: { name: "Hades' Lair", blurb: 'A cavern of soul-fire on the banks of the Styx, where Hades rules the dead.', theme: 'underworld', way: [[-3,1],[4,1],[4,4],[8,4],[8,7],[12,7],[12,10],[17,10],[17,13],[20,13],[20,1],[10,1]], raidRoads: [[[-3,7],[8,7]]] },
+  crater: { name: 'Crater Zero', blurb: 'A poisoned blast crater spiralling toward its core.', theme: 'toxic', way: [[-3,1],[20,1],[20,12],[1,12],[1,4],[17,4],[17,9],[5,9],[5,7],[12,7]], raidRoads: [[[13,-3],[13,1]]] },
 };
 const THEMES = {
   desert: { ground: 0x9c6f4c, apron: 0x5e4436, tile: [.085, .42, .58], path: [.07, .12, .2], dash: 0xe8c868, sky: ['#251f3d', '#8a4b5a', '#f0a16a'], fog: '#b9775f', sun: 0xffc28a, hemi: [0xffd9b0, 0x3b2a36], scenery: 'mesa' },
@@ -893,29 +894,46 @@ function computeHills(key) {
   cand.sort((a, b) => a[2] - b[2]); const picked = [];
   for (const [c, r] of cand) { if (picked.length >= HILL_N) break; if (picked.some(([pc, pr]) => Math.max(Math.abs(pc - c), Math.abs(pr - r)) < 3)) continue; picked.push([c, r]); isHill[r * COLS + c] = 1; }
 }
-function posAt(d, out = new V3()) {
-  d = clamp(d, 0, PATH_LEN);
-  for (let i = 0; i < SEG.length; i++) {
-    if (d <= SEG[i]) return out.lerpVectors(PATH[i], PATH[i + 1], d / SEG[i]);
-    d -= SEG[i];
+// roads: road 0 is the main road (PATH/SEG/PATH_LEN); raids add extra roads that merge into it and end at the same Keep
+const ROADS = [];
+const roadOf = r => ROADS[r] || ROADS[0];
+const roadLen = r => roadOf(r || 0).len;
+function posAt(d, out = new V3(), r = 0) {
+  const R = roadOf(r), P = R.path, S = R.seg; d = clamp(d, 0, R.len);
+  for (let i = 0; i < S.length; i++) {
+    if (d <= S[i]) return out.lerpVectors(P[i], P[i + 1], d / S[i]);
+    d -= S[i];
   }
-  return out.copy(PATH[PATH.length - 1]);
+  return out.copy(P[P.length - 1]);
 }
-function setPath(way) {
-  WAY.length = 0; way.forEach(w => WAY.push(w));
-  PATH.length = 0; WAY.forEach(([c, r]) => PATH.push(tw(c, r)));
-  SEG.length = 0; PATH_LEN = 0;
-  for (let i = 0; i < PATH.length - 1; i++) { const L = PATH[i].distanceTo(PATH[i + 1]); SEG.push(L); PATH_LEN += L; }
-  isPath.fill(0);
-  for (let i = 0; i < WAY.length - 1; i++) {
-    let [c, r] = WAY[i]; const [c2, r2] = WAY[i + 1];
-    const dc = Math.sign(c2 - c), dr = Math.sign(r2 - r);
-    while (true) {
-      if (c >= 0 && c < COLS && r >= 0 && r < ROWS) isPath[r * COLS + c] = 1;
-      if (c === c2 && r === r2) break;
-      c += dc; r += dr;
+// an extra road: its own entry waypoints, then the main road from where the entry meets it
+function joinRoad(entry, way) {
+  const [jc, jr] = entry[entry.length - 1];
+  for (let i = 0; i < way.length - 1; i++) {
+    const [c, r] = way[i], [c2, r2] = way[i + 1];
+    if (jc >= Math.min(c, c2) && jc <= Math.max(c, c2) && jr >= Math.min(r, r2) && jr <= Math.max(r, r2)) return entry.concat(way.slice(jc === c2 && jr === r2 ? i + 2 : i + 1));
+  }
+  return way;
+}
+function setPath(way, extra = []) {
+  ROADS.length = 0; isPath.fill(0);
+  for (const w of [way, ...extra]) {
+    const path = w.map(([c, r]) => tw(c, r)), seg = []; let len = 0;
+    for (let i = 0; i < path.length - 1; i++) { const L = path[i].distanceTo(path[i + 1]); seg.push(L); len += L; }
+    ROADS.push({ way: w, path, seg, len });
+    for (let i = 0; i < w.length - 1; i++) {
+      let [c, r] = w[i]; const [c2, r2] = w[i + 1];
+      const dc = Math.sign(c2 - c), dr = Math.sign(r2 - r);
+      while (true) {
+        if (c >= 0 && c < COLS && r >= 0 && r < ROWS) isPath[r * COLS + c] = 1;
+        if (c === c2 && r === r2) break;
+        c += dc; r += dr;
+      }
     }
   }
+  WAY.length = 0; way.forEach(w => WAY.push(w));
+  PATH.length = 0; ROADS[0].path.forEach(p => PATH.push(p));
+  SEG.length = 0; ROADS[0].seg.forEach(x => SEG.push(x)); PATH_LEN = ROADS[0].len;
 }
 setPath(MAPS.dust.way);
 
@@ -2783,7 +2801,7 @@ function buildDecor(th) {
   const scatter = (geo, mat, n, place) => { const im = new THREE.InstancedMesh(geo, mat, n); im.castShadow = im.receiveShadow = !mat.emissive || mat.emissive.getHex() === 0; for (let i = 0; i < n; i++) { place(p, q, s); im.setMatrixAt(i, m4.compose(p, q, s)); } g.add(im); return im; };
   // road markings (glowing fissures on the hot maps)
   const dashGeo = new THREE.BoxGeometry(0.12, 0.02, 0.7), dashMat = th.dashGlow ? glow(th.dash, 2.2) : std(th.dash, .6);
-  for (let d = 0.6; d < PATH_LEN; d += 1.6) { const a = posAt(d), b = posAt(d + 0.1); const m = new THREE.Mesh(dashGeo, dashMat); m.position.set(a.x, -0.14, a.z); m.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); g.add(m); }
+  for (let ri = 0; ri < ROADS.length; ri++) for (let d = 0.6; d < ROADS[ri].len; d += 1.6) { const a = posAt(d, new V3(), ri), b = posAt(d + 0.1, new V3(), ri); const m = new THREE.Mesh(dashGeo, dashMat); m.position.set(a.x, -0.14, a.z); m.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); g.add(m); }
   if (th.scenery === 'mesa') {
     const mesaMat = std(0xa4583a, 1, 0, { flatShading: true }), mesaTop = std(0xc27a52, 1, 0, { flatShading: true });
     for (let i = 0; i < 26; i++) {
@@ -2924,20 +2942,22 @@ function buildDecor(th) {
       const halo2 = new THREE.Mesh(new THREE.RingGeometry(T * .44, T * .5, 32).rotateX(-Math.PI / 2), ring); halo2.position.y = HILL_Y - .06; h.add(halo2);
       h.position.set(p.x, 0, p.z); h.traverse(o => { if (o.isMesh && o.material !== ring) { o.castShadow = o.receiveShadow = true; } }); g.add(h); } }
   // spawn gate where the road enters the field
+  for (let ri = 0; ri < ROADS.length; ri++) {
   let dIn = 0; const hx = COLS * T / 2 - .2, hz = ROWS * T / 2 - .2, tp = new V3();
-  while (dIn < PATH_LEN) { posAt(dIn, tp); if (Math.abs(tp.x) < hx && Math.abs(tp.z) < hz) break; dIn += .2; }
-  const gp = posAt(Math.max(0, dIn - .8)), gq = posAt(dIn + .2), gate = new THREE.Group();
+  while (dIn < ROADS[ri].len) { posAt(dIn, tp, ri); if (Math.abs(tp.x) < hx && Math.abs(tp.z) < hz) break; dIn += .2; }
+  const gp = posAt(Math.max(0, dIn - .8), new V3(), ri), gq = posAt(dIn + .2, new V3(), ri), gate = new THREE.Group();
   const postGeo = new THREE.BoxGeometry(0.5, 3.2, 0.5), darkM = std(0x2a2a30, .5, .6);
   const a = new THREE.Mesh(postGeo, darkM), b = new THREE.Mesh(postGeo, darkM); a.position.set(0, 1.1, -1.5); b.position.set(0, 1.1, 1.5);
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 3.6), MAT.hazard.clone()); beam.position.y = 2.8;
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), glow(0xff3b2a, 3)); lamp.position.y = 3.2; lamp.add(halo(0xff4430, 1, .6));
   gate.add(a, b, beam, lamp); gate.position.copy(gp); gate.rotation.y = Math.atan2(-(gq.z - gp.z), gq.x - gp.x);
   gate.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.add(gate);
+  }
   return g;
 }
-function buildWorld(key) {
+function buildWorld(key, mode) {
   const M = MAPS[key], th = THEMES[M.theme]; CUR.map = key;
-  setPath(M.way); computeHills(key); paintTiles(th);
+  setPath(M.way, mode === 'raid' && M.raidRoads ? M.raidRoads.map(en => joinRoad(en, M.way)) : []); computeHills(key); paintTiles(th);
   ground.material.color.setHex(th.ground); apron.material.color.setHex(th.apron);
   skyMat.uniforms.top.value.set(th.sky[0]); skyMat.uniforms.mid.value.set(th.sky[1]); skyMat.uniforms.bot.value.set(th.sky[2]);
   FOG_BASE.set(th.fog); scene.fog.color.copy(FOG_BASE); FOG_NF.near = th.fogNear || 70; FOG_NF.far = th.fogFar || 190; scene.fog.near = FOG_NF.near; scene.fog.far = FOG_NF.far;
@@ -3069,6 +3089,59 @@ const SFX = {
   nuke() { noise({ dur: 7, f0: 2600, f1: 45, gain: 1, attack: .01 }); noise({ dur: 9, f0: 180, f1: 30, gain: .7, attack: .3 }); tone({ f0: 70, f1: 18, dur: 6, gain: .9, attack: .02 }); noise({ dur: 3, type: 'bandpass', f0: 400, f1: 80, q: .6, gain: .5, delay: 1.2, attack: .4 }); },
 };
 
+// ---------------------------------------------------------------- music
+// procedural soundtrack: a look-ahead sequencer (pads, bass, arpeggio, light percussion), one theme per map, more intense in raid boss fights
+const MODES = { aeolian: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], ionian: [0, 2, 4, 5, 7, 9, 11], lydian: [0, 2, 4, 6, 7, 9, 11], harmonic: [0, 2, 3, 5, 7, 8, 11] };
+// root = MIDI note of the key, prog = scale degrees per bar (0-based), arp = 16th-step pattern of chord tones (-1 = rest)
+const TRACKS = {
+  menu: { bpm: 84, root: 57, mode: 'aeolian', prog: [0, 5, 2, 6], pad: 'triangle', bass: 'sine', lead: 'triangle', arp: [0, -1, 1, -1, 2, -1, 1, -1, 3, -1, 2, -1, 1, -1, 2, -1], hat: .25 },
+  desert: { bpm: 96, root: 50, mode: 'dorian', prog: [0, 3, 0, 4], pad: 'sawtooth', bass: 'triangle', lead: 'square', arp: [0, 2, 1, 2, 0, 2, 1, 3, 0, 2, 1, 2, 3, 2, 1, -1], hat: .6 },
+  frost: { bpm: 78, root: 52, mode: 'aeolian', prog: [0, 5, 3, 4], pad: 'sine', bass: 'sine', lead: 'triangle', arp: [3, -1, 2, -1, 1, -1, 0, -1, 1, -1, 2, -1, 3, -1, -1, -1], hat: .15, bell: true },
+  lava: { bpm: 104, root: 48, mode: 'phrygian', prog: [0, 1, 0, 6], pad: 'sawtooth', bass: 'sawtooth', lead: 'square', arp: [0, 0, -1, 1, 0, -1, 2, -1, 0, 0, -1, 1, 3, -1, 2, -1], hat: .7, kick: true },
+  abyss: { bpm: 70, root: 45, mode: 'aeolian', prog: [0, 6, 5, 4], pad: 'sine', bass: 'sine', lead: 'sine', arp: [0, -1, -1, 2, -1, -1, 1, -1, -1, 3, -1, -1, 2, -1, -1, -1], hat: .1, bell: true },
+  arctic: { bpm: 74, root: 47, mode: 'harmonic', prog: [0, 5, 3, 4], pad: 'triangle', bass: 'sine', lead: 'triangle', arp: [0, -1, 1, -1, 2, -1, 3, -1, 2, -1, 1, -1, 0, -1, -1, -1], hat: .2, bell: true },
+  love: { bpm: 98, root: 53, mode: 'ionian', prog: [0, 5, 3, 4], pad: 'triangle', bass: 'triangle', lead: 'square', arp: [0, 1, 2, 3, 2, 1, 0, -1, 0, 1, 2, 3, 2, 1, 3, -1], hat: .5 },
+  olympus: { bpm: 88, root: 48, mode: 'lydian', prog: [0, 1, 4, 0], pad: 'sawtooth', bass: 'triangle', lead: 'triangle', arp: [0, -1, 2, -1, 3, -1, 2, -1, 1, -1, 3, -1, 2, -1, 1, -1], hat: .35, bell: true },
+  underworld: { bpm: 70, root: 44, mode: 'phrygian', prog: [0, 1, 5, 0], pad: 'sawtooth', bass: 'sawtooth', lead: 'sine', arp: [0, -1, -1, 1, -1, -1, 0, -1, 2, -1, -1, 1, -1, -1, 0, -1], hat: .2, kick: true },
+  toxic: { bpm: 108, root: 52, mode: 'phrygian', prog: [0, 6, 5, 1], pad: 'square', bass: 'sawtooth', lead: 'square', arp: [0, 2, 0, 3, 0, 2, 1, 2, 0, 2, 0, 3, 2, 1, 0, -1], hat: .8, kick: true },
+};
+const MUS = { bus: null, flt: null, next: 0, step: 0, key: null, timer: 0 };
+const mFreq = m => 440 * Math.pow(2, (m - 69) / 12);
+const musicOn = () => !!A.ctx && !A.muted && SET.music !== false && !document.hidden;
+function mNote(t, f, dur, gain, type, atk = .01, rel = .12, dest = MUS.flt) {
+  const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(gain, t + atk); g.gain.setValueAtTime(gain, t + Math.max(atk, dur - rel)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .05);
+}
+function mHat(t, gain) { const src = A.ctx.createBufferSource(), f = A.ctx.createBiquadFilter(), g = A.ctx.createGain(); src.buffer = A.noise; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); src.connect(f); f.connect(g); g.connect(MUS.bus); src.start(t, Math.random()); src.stop(t + .07); }
+function mKick(t, gain) { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g); g.connect(MUS.bus); o.start(t); o.stop(t + .25); }
+function musicKey() { if (!G.started) return 'menu'; const th = CUR.map && MAPS[CUR.map] ? MAPS[CUR.map].theme : 'menu'; return TRACKS[th] ? th : 'menu'; }
+function musicTick() {
+  if (!A.ctx) return;
+  if (!MUS.bus) { MUS.bus = A.ctx.createGain(); MUS.flt = A.ctx.createBiquadFilter(); MUS.flt.type = 'lowpass'; MUS.flt.frequency.value = 2600; MUS.flt.connect(MUS.bus); MUS.bus.connect(A.master); MUS.bus.gain.value = 0; }
+  const on = musicOn(), now = A.ctx.currentTime;
+  MUS.bus.gain.setTargetAtTime(on ? .32 : 0, now, .4);
+  if (!on) { MUS.next = 0; return; }
+  const key = musicKey(), boss = G.started && G.enemies.some(e => !e.dead && ENEMY[e.kind].raidBoss);
+  if (key !== MUS.key) { MUS.key = key; MUS.step = 0; MUS.next = 0; }
+  const TR = TRACKS[key], sc = MODES[TR.mode], spb = 60 / (TR.bpm * (boss ? 1.15 : 1)), st = spb / 4;
+  if (MUS.next < now) MUS.next = now + .06;
+  while (MUS.next < now + .35) {
+    const t = MUS.next, step = MUS.step % 16, bar = Math.floor(MUS.step / 16) % TR.prog.length, deg = TR.prog[bar];
+    const tone = (i, oct = 0) => { const k = deg + i, o = Math.floor(k / 7); return TR.root + sc[((k % 7) + 7) % 7] + 12 * (o + oct); };
+    if (step === 0) { // pad chord for the whole bar
+      for (const i of [0, 2, 4]) { mNote(t, mFreq(tone(i)), spb * 4, .035, TR.pad, .4, .6); mNote(t, mFreq(tone(i)) * 1.004, spb * 4, .02, TR.pad, .4, .6); }
+    }
+    if (step % 8 === 0 || (boss && step % 4 === 2)) mNote(t, mFreq(tone(0, -1)), spb * (boss ? .9 : 1.6), .09, TR.bass, .01, .2);
+    const a = TR.arp[step]; if (a >= 0 && (boss || Math.random() > .08)) { const f = mFreq(tone([0, 2, 4, 7][a] || 0, 1)); mNote(t, f, st * (TR.bell ? 3 : 1.6), TR.bell ? .045 : .035, TR.lead, .005, TR.bell ? .25 : .08); if (TR.bell) mNote(t, f * 2, st * 2, .012, 'sine', .005, .2); }
+    if (boss && a < 0 && step % 2 === 1) mNote(t, mFreq(tone(4, 1)), st, .025, TR.lead, .005, .06);
+    if (step % 2 === 1 && Math.random() < TR.hat + (boss ? .3 : 0)) mHat(t, .03);
+    if ((TR.kick || boss) && step % 4 === 0) mKick(t, boss ? .22 : .14);
+    MUS.next += st; MUS.step++;
+  }
+}
+setInterval(musicTick, 90);
+document.addEventListener('pointerdown', () => { if (!A.ctx) audioInit(); }, { once: true });
 // ---------------------------------------------------------------- state
 const G = {
   gold: START_GOLD, lives: 100, wave: 0, waveActive: false, queue: [], waveT: 0, speed: 1, ddCD: DD_CHARGE, dd: null, orbCD: ORB_CHARGE, orb: null, tjCD: TJ_CHARGE, iceCD: ICE_CHARGE, zdCD: ZD_CHARGE,
@@ -3297,6 +3370,8 @@ function spawnEnemy(kind) {
   const hp = d.fixedHp ? d.hp : d.hp * scale * (d.raidBoss ? RAID_BOSS_MUL : ENEMY_HP_MUL);
   const e = { kind, hp, max: hp, speed: d.speed * (1 + 0.008 * w) * rand(.95, 1.05), reward: d.reward, leak: d.leak,
     fly: !!d.fly, d: 0, slowT: 0, slowF: 1, dead: false, pos: posAt(0), phase: Math.random() * 6, lane: rand(-.35, .35), ...m, bar, fg, barH: d.barH || d.size * 2.2 + .4 };
+  // raids: regular enemies alternate between the roads; bosses take the main road
+  e.rt = ROADS.length > 1 && !d.boss ? (G.roadN = ((G.roadN || 0) + 1) % ROADS.length) : 0; posAt(0, e.pos, e.rt);
   scene.add(m.group, bar); G.enemies.push(e);
 }
 function removeEnemy(e) { e.dead = true; if (e.stream) { releaseBreath(e.stream); e.stream = null; } if (e.segs) e.segs.forEach(m => scene.remove(m)); scene.remove(e.group); scene.remove(e.bar); e.bodyMat.dispose(); e.fg.material.dispose(); }
@@ -3516,7 +3591,8 @@ function startWave() {
 const tmp = new V3(), tmp2 = new V3();
 function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
 function muzzleWorld(t, out) { return out.copy(t.muzzle).applyAxisAngle(new V3(0, 1, 0), t.head.rotation.y).add(t.group.position); }
-function predict(e, secs) { return posAt(e.d + e.speed * Math.min(e.slowT > 0 ? e.slowF : 1, e.convSlowUntil > G.tick ? CONV_SLOW : 1) * fxSpeed(e) * secs, new V3()); }
+const prog = e => e.d - roadLen(e.rt); // distance to the Keep (higher = closer)
+function predict(e, secs) { return posAt(e.d + e.speed * Math.min(e.slowT > 0 ? e.slowF : 1, e.convSlowUntil > G.tick ? CONV_SLOW : 1) * fxSpeed(e) * secs, new V3(), e.rt); }
 function flashLight(p, intensity, dist = 16, color = 0xff9a4a, dy = 1.5) {
   const l = blastLights[blastIdx++ % blastLights.length]; l.color.setHex(color); l.position.set(p.x, p.y + dy, p.z); l.intensity = intensity; l.distance = dist; l.userData.decay = intensity;
 }
@@ -3570,7 +3646,7 @@ function towerUpdate(t, dt) {
     const dx = e.pos.x - gp.x, dz = e.pos.z - gp.z, d2 = dx * dx + dz * dz;
     if (d2 > r2) continue;
     any = true;
-    const s = t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2;
+    const s = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2;
     if (s > bs) { bs = s; best = e; }
   }
   t.aimE = best;
@@ -3654,7 +3730,7 @@ function towerUpdate(t, dt) {
     SFX.tesla();
   } else if (t.kind === 'fission') {
     // skip enemies that are dead or already have enough missiles inbound to kill them
-    const score = e => { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2; return t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2; };
+    const score = e => { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2; return t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2; };
     const cands = G.enemies.filter(e => !e.dead && (e.pend || 0) < e.hp && (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2 <= r2).sort((a, b) => score(b) - score(a));
     if (!cands.length) { t.cd = .15; return; }
     const n = fissionVolley(t), dur = FISSION_FLIGHT, from = gp.clone(); from.y = .4;
@@ -3685,7 +3761,7 @@ function necroUpdate(t, dt) {
     if (e.dead) continue;
     const dx = e.pos.x - gp.x, dz = e.pos.z - gp.z, d2 = dx * dx + dz * dz;
     if (d2 > r2) continue; inR.push(e);
-    const s = t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2;
+    const s = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2;
     if (s > bs) { bs = s; best = e; }
   }
   t.aimE = best;
@@ -3893,7 +3969,7 @@ function emperorUpdate(t, dt) {
     else if (T_ >= 1.1) { ex.fig.position.set(0, .52, 0); ex.fig.scale.setScalar(Math.min(1, (T_ - 1.1) / .15)); if (T_ >= 1.25) { ex.fig.scale.setScalar(1); t.tele = null; } }
   }
   let best = null, bs = -Infinity;
-  for (const e of inR) { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2, sc = t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; } }
+  for (const e of inR) { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2, sc = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; } }
   t.aimE = best;
   if (best) { const a = Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z); ex.fig.rotation.y = lerpAngle(ex.fig.rotation.y, a, Math.min(1, dt * 8)); ex.dragon.rotation.y = lerpAngle(ex.dragon.rotation.y, a, Math.min(1, dt * 6)); }
   // dragon form breathes a continuous stream of frost while it has a target
@@ -3991,7 +4067,7 @@ function poseidonUpdate(t, dt) {
     if (Math.random() < dt * 18) { const a = rand(0, 6.28), r = rand(.5, rng); SMOKE.spawn(gp.x + Math.cos(a) * r, .2, gp.z + Math.sin(a) * r, 0, rand(1, 2.5), 0, rand(.5, .9), .25, .6, [.85, .97, 1], [.35, .9, 1], .6, 1, -2); }
   }
   let best = null, bs = -Infinity;
-  for (const e of inR) { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2, sc = t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; } }
+  for (const e of inR) { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2, sc = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; } }
   t.aimE = best;
   if (best) ex.fig.rotation.y = lerpAngle(ex.fig.rotation.y, Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z), Math.min(1, dt * 8));
   seaUpdate(t, dt, best);
@@ -4191,7 +4267,7 @@ function zeusUpdate(t, dt) {
   const gp = t.group.position, rng = stat(t, 'range'), r2 = rng * rng;
   const inR = G.enemies.filter(e => !e.dead && (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2 <= r2);
   let best = null, bs = -Infinity;
-  for (const e of inR) { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2, sc = t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; } }
+  for (const e of inR) { const d2 = (e.pos.x - gp.x) ** 2 + (e.pos.z - gp.z) ** 2, sc = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2; if (sc > bs) { bs = sc; best = e; } }
   t.aimE = best;
   if (best) t.extra.fig.rotation.y = lerpAngle(t.extra.fig.rotation.y, Math.atan2(best.pos.x - gp.x, best.pos.z - gp.z), Math.min(1, dt * 8));
   if (t.sea && t.sea.length) seaUpdate(t, dt, best);
@@ -4390,14 +4466,14 @@ function shadeMesh() {
   return kc('hadesShade', () => new Kit().add(cone(.28, .9, 10), MAT.hadesRobe, [0, .45, 0]).add(sphere(.15, 12, 10), MAT.hadesBone, [0, 1.0, 0]).add(sphere(.03), glow(0x4fd8ff, 3), [-.05, 1.02, .12]).add(sphere(.03), glow(0x4fd8ff, 3), [.05, 1.02, .12]).add(cone(.06, .3, 6), MAT.hadesFlame, [0, 1.2, -.02]));
 }
 function spawnShade(t) {
-  const m = shadeMesh(); m.add(halo(0x4fd8ff, 1.4, .45)); const d = PATH_LEN - .3, p = posAt(d, new V3()); m.position.copy(p); scene.add(m);
-  G.shades = G.shades || []; G.shades.push({ t, mesh: m, d, hit: new Set(), D: stat(t, 'dmg') });
+  const m = shadeMesh(); m.add(halo(0x4fd8ff, 1.4, .45)); const rt = Math.floor(Math.random() * ROADS.length), d = roadLen(rt) - .3, p = posAt(d, new V3(), rt); m.position.copy(p); scene.add(m);
+  G.shades = G.shades || []; G.shades.push({ t, mesh: m, d, rt, hit: new Set(), D: stat(t, 'dmg') });
   addRing(p, 1.6, 0x4fd8ff, .5); toast('Hades’ power · a shade walks the road');
 }
 function updateShades(dt) {
   if (!G.shades || !G.shades.length) return;
   for (const sh of G.shades) {
-    sh.d -= SHADE_SPEED * dt; const p = posAt(Math.max(0, sh.d), sh.mesh.position), ah = posAt(Math.max(0, sh.d - .5), new V3());
+    sh.d -= SHADE_SPEED * dt; const p = posAt(Math.max(0, sh.d), sh.mesh.position, sh.rt), ah = posAt(Math.max(0, sh.d - .5), new V3(), sh.rt);
     sh.mesh.position.y = Math.sin(sh.d * 6) * .05; sh.mesh.rotation.y = Math.atan2(ah.x - p.x, ah.z - p.z);
     if (!FAST.on && Math.random() < dt * 10) FIRE.spawn(p.x, .4, p.z, 0, .5, 0, .5, .25, .05, [.7, 1, 1], [.2, .5, .9], .8);
     for (const e of G.enemies) {
@@ -4436,7 +4512,7 @@ function overlordUpdate(t, dt) {
       if (e.dead || (ENEMY[e.kind].boss && !canBoss)) continue;
       const dx = e.pos.x - gp.x, dz = e.pos.z - gp.z, d2 = dx * dx + dz * dz;
       if (d2 > r2) continue;
-      const s = t.mode === 'first' ? e.d : t.mode === 'last' ? -e.d : t.mode === 'strong' ? e.hp : -d2;
+      const s = t.mode === 'first' ? prog(e) : t.mode === 'last' ? -prog(e) : t.mode === 'strong' ? e.hp : -d2;
       if (s > bs) { bs = s; best = e; }
     }
     if (best) {
@@ -5817,7 +5893,7 @@ function upgrade() {
 }
 // ---- upgrade button particles: coins on every upgrade; the purgatory units get their own look (Ruler: crackling electricity, Euphrosyne: hearts)
 const UPFX = { parts: [], last: 0, still: false };
-const upTheme = () => { const k = G.selected && G.selected.kind; return ZEUS_KINDS.has(k) ? 'zeus' : k === 'euphrosyne' ? 'heart' : null; };
+const upTheme = () => { const k = G.selected && G.selected.kind; return k === 'zeuspurg' ? 'zeus' : k === 'euphrosyne' ? 'heart' : null; };
 function upBurst() {
   const c = $('pUpFx'); if (!c) return; const w = c.clientWidth, h = c.clientHeight, cx = w / 2, cy = h / 2, th = upTheme();
   for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 110; UPFX.parts.push({ k: 'coin', x: cx + (Math.random() - .5) * w * .4, y: cy, vx: Math.cos(a) * v, vy: -Math.abs(Math.sin(a)) * v - 40, life: .7 + Math.random() * .3, age: 0, spin: Math.random() * 6 }); }
@@ -5945,13 +6021,13 @@ $('pNecro').addEventListener('click', e => { const b = e.target.closest('button[
 $('pTarget').addEventListener('click', e => { const m = e.target.dataset && e.target.dataset.m; if (m && G.selected) { G.selected.mode = m; ui(); } });
 $('waveBtn').onclick = () => { audioInit(); startWave(); };
 // ---- settings (saved in this browser)
-const SET = (() => { const d = { fast: false, speed: 1, sound: true, volume: 50, shake: 100, autoStart: false, autoNext: false, autoSkip: false, autoRetry: false }; try { return Object.assign(d, JSON.parse(localStorage.getItem('ff-settings') || '{}')); } catch (e) { return d; } })();
+const SET = (() => { const d = { fast: false, speed: 1, sound: true, music: true, volume: 50, shake: 100, autoStart: false, autoNext: false, autoSkip: false, autoRetry: false }; try { return Object.assign(d, JSON.parse(localStorage.getItem('ff-settings') || '{}')); } catch (e) { return d; } })();
 function saveSet() { try { localStorage.setItem('ff-settings', JSON.stringify(SET)); } catch (e) {} }
 function applySound() { A.muted = !SET.sound; if (A.master) A.master.gain.value = SET.volume / 100; }
 function setSpeed(v) { if (G.mode === 'tutorial' && G.started) { G.speed = 1; toast('Speed is locked to 1× during the tutorial'); ui(); return; } if (!speedList().includes(v)) v = 10; G.speed = v; SET.speed = v; saveSet(); if (v > 10) toast(`${speedLabel(v)} speed · runs as fast as your computer can simulate`); ui(); }
 function syncSettings() {
   [...$('setSpeed').children].forEach(b => b.classList.toggle('on', +b.dataset.v === G.speed));
-  $('setSound').checked = SET.sound; $('setVol').value = SET.volume; $('setVolTxt').textContent = SET.volume + '%';
+  $('setSound').checked = SET.sound; $('setMusic').checked = SET.music !== false; $('setVol').value = SET.volume; $('setVolTxt').textContent = SET.volume + '%';
   $('setShake').value = SET.shake; $('setShakeTxt').textContent = SET.shake + '%';
   $('setFast').checked = SET.fast; $('setAutoSkip').checked = SET.autoSkip; $('setAutoRetry').checked = SET.autoRetry;
 }
@@ -5973,6 +6049,7 @@ $('setBtn').onclick = () => { audioInit(); toggleSettings(); };
 $('setClose').onclick = () => toggleSettings(false);
 $('setSpeed').addEventListener('click', e => { const v = e.target.dataset && +e.target.dataset.v; if (v) { setSpeed(v); syncSettings(); } });
 $('setSound').onchange = e => { SET.sound = e.target.checked; saveSet(); audioInit(); applySound(); };
+$('setMusic').onchange = e => { SET.music = e.target.checked; saveSet(); audioInit(); };
 $('setVol').oninput = e => { SET.volume = +e.target.value; $('setVolTxt').textContent = SET.volume + '%'; saveSet(); applySound(); };
 $('setShake').oninput = e => { SET.shake = +e.target.value; $('setShakeTxt').textContent = SET.shake + '%'; saveSet(); };
 $('setAutoSkip').onchange = e => { SET.autoSkip = e.target.checked; saveSet(); };
@@ -6248,7 +6325,7 @@ function refreshMain() {
   const sv = loadRun(); $('contBtn').hidden = !sv;
   if (sv) $('contInfo').textContent = `${MODE_NAME[sv.mode]} · ${MAPS[sv.map].name} · wave ${sv.wave}${sv.maxWave ? ' of ' + sv.maxWave : ''} · ${sv.towers.length} units placed`;
 }
-function previewMap(key) { if (CUR.map !== key && !G.started) buildWorld(key); }
+function previewMap(key) { if ((CUR.map !== key || CUR.mode !== MAPS_MODE) && !G.started) { buildWorld(key, MAPS_MODE); CUR.mode = MAPS_MODE; } }
 $('tutMini').onclick = () => tutStart();
 function openMode(mode) {
   if (mode === 'tutorial') return tutStart();
@@ -6360,7 +6437,7 @@ if (!PROG.tutDone && !PROG.tutSeen) setTimeout(() => {
 }, 1200);
 function startGame(mode, en) {
   audioInit();
-  buildWorld(en.map); reset();
+  buildWorld(en.map, mode); reset();
   Object.assign(G, { mode, run: en, maxWave: mode === 'infinite' ? 0 : en.waves, hpMul: mode === 'raid' ? RAID_HP_MUL : mode === 'tutorial' ? .5 : 1, started: true, over: false, paused: false });
   if (mode === 'tutorial') { G.gold = 1000; G.speed = 1; }
   clampSpeed();
@@ -6381,7 +6458,7 @@ function loadRun() { try { const d = JSON.parse(localStorage.getItem('ff-run') |
 function clearRun() { try { localStorage.removeItem('ff-run'); } catch (e) {} }
 function resumeRun() {
   const d = loadRun(); if (!d) return;
-  buildWorld(d.map); reset();
+  buildWorld(d.map, d.mode); reset();
   Object.assign(G, { mode: d.mode, run: d.run, maxWave: d.maxWave, hpMul: d.hpMul, wave: d.wave, gold: d.gold, lives: d.lives, nukeCD: d.nukeCD, nukeUsed: d.nukeUsed, ddCD: d.ddCD, ddUsed: d.ddUsed, orbCD: d.orbCD, orbUsed: d.orbUsed, tjCD: d.tjCD !== undefined ? d.tjCD : TJ_CHARGE, tjUsed: !!d.tjUsed, iceCD: d.iceCD !== undefined ? d.iceCD : ICE_CHARGE, iceUsed: !!d.iceUsed, zdCD: d.zdCD !== undefined ? d.zdCD : ZD_CHARGE, zdUsed: !!d.zdUsed, demoUntil: (G.tick || 0) + (d.demoLeft || 0), hadSilo: d.hadSilo, wsOpened: d.wsOpened !== undefined ? d.wsOpened : d.towers.some(x => x.kind === 'wallst'), started: true, over: false, paused: false });
   for (const s of d.towers) {
     if (!TOWERS[s.kind] || !canPlace(s.c, s.r, s.kind)) continue;
@@ -7303,7 +7380,7 @@ function bossTick(e, dt) {
   if (e.sumT <= 0) {
     e.sumT = e.enraged ? 5 : 8;
     const n = e.enraged ? 6 : 4;
-    for (let i = 0; i < n; i++) { spawnEnemy(i % 3 === 2 ? 'hauler' : 'skitter'); const m = G.enemies[G.enemies.length - 1]; m.d = Math.max(0, e.d - rand(.6, 2.5)); posAt(m.d, m.pos); }
+    for (let i = 0; i < n; i++) { spawnEnemy(i % 3 === 2 ? 'hauler' : 'skitter'); const m = G.enemies[G.enemies.length - 1]; m.rt = e.rt; m.d = Math.max(0, e.d - rand(.6, 2.5)); posAt(m.d, m.pos, m.rt); }
     addRing(e.pos, 4, 0xff5a4e, .6); toast(`${ENEMY[e.kind].name} calls in ${n} escorts`);
   }
   if (!e.enraged && e.hp < e.max * .5) {
@@ -7334,7 +7411,7 @@ function step(dt) {
     if (stunned && Math.random() < dt * 14) FIRE.spawn(e.pos.x + rand(-.5, .5), .4 + rand(0, ENEMY[e.kind].size * 1.6), e.pos.z + rand(-.5, .5), rand(-1.5, 1.5), rand(-.5, 1.5), rand(-1.5, 1.5), .15, .3, .05, [.85, .95, 1], [.3, .5, 1], 1);
     const chill = TR_STATE.slot1 === 'emperor' && G.mode !== 'tutorial' && !ENEMY[e.kind].immune ? (ENEMY[e.kind].boss ? .95 : .9) : 1;
     e.d += e.speed * f * chill * fxSpeed(e) * dt; e.phase += dt * e.speed * 3 * f;
-    posAt(e.d, e.pos); posAt(e.d + .3, tmp);
+    posAt(e.d, e.pos, e.rt); posAt(e.d + .3, tmp, e.rt);
     const dx = tmp.x - e.pos.x, dz = tmp.z - e.pos.z, l = Math.hypot(dx, dz) || 1;
     e.pos.x += -dz / l * e.lane; e.pos.z += dx / l * e.lane;
     e.group.position.copy(e.pos); e.group.rotation.y = Math.atan2(dx, dz);
@@ -7347,21 +7424,21 @@ function step(dt) {
       e.inner.position.y = .6 + Math.sin(e.phase * .5) * .4;
       let prev = e.group.position;
       e.segs.forEach((m, i) => {
-        posAt(Math.max(0, e.d - (i + 1) * 2.1), tmp2); posAt(Math.max(0, e.d - (i + 1) * 2.1) + .3, tmp);
+        posAt(Math.max(0, e.d - (i + 1) * 2.1), tmp2, e.rt); posAt(Math.max(0, e.d - (i + 1) * 2.1) + .3, tmp, e.rt);
         const ddx = tmp.x - tmp2.x, ddz = tmp.z - tmp2.z, ll = Math.hypot(ddx, ddz) || 1, sw = Math.sin(e.phase * .5 - i * .55) * .7;
         m.position.set(tmp2.x - ddz / ll * sw, 1.5 + Math.sin(e.phase * .5 - i * .5) * .6, tmp2.z + ddx / ll * sw);
         m.lookAt(prev.x, m.position.y, prev.z); prev = m.position;
       });
     }
     if (e.wings) { e.wings.forEach(w => { w.rotation.z = .1 + Math.sin(e.phase * 1.3) * .45; w.rotation.y = Math.sin(e.phase * 1.3 + 1) * .15; });
-      if (!cine()) { e.inner.updateMatrixWorld(true); const mo = e.inner.localToWorld(DRAGON_MOUTH.clone()), ah = posAt(e.d + 6), dir = new V3(ah.x - e.pos.x, 0, ah.z - e.pos.z).normalize();
+      if (!cine()) { e.inner.updateMatrixWorld(true); const mo = e.inner.localToWorld(DRAGON_MOUTH.clone()), ah = posAt(e.d + 6, new V3(), e.rt), dir = new V3(ah.x - e.pos.x, 0, ah.z - e.pos.z).normalize();
         if (!e.stream || !e.stream.hold) e.stream = frostBreath(mo, dir, 12, .45, 1.4, true); else aimBreath(e.stream, mo, dir); }
       else if (e.stream) { releaseBreath(e.stream); e.stream = null; }
       if (Math.random() < dt * 20) SMOKE.spawn(e.pos.x + rand(-2, 2), rand(.5, 3), e.pos.z + rand(-2, 2), rand(-.5, .5), rand(-.5, .5), rand(-.5, .5), rand(.8, 1.4), .3, .8, [.9, .98, 1], [.6, .85, 1], .5, 1, .2); }
     for (const L of e.legs) { const a = Math.sin(e.phase + L.j * 2.1 + (L.s > 0 ? Math.PI : 0)) * L.amp; if (L.ax === 'x') L.piv.rotation.x = a; else L.piv.rotation.y = a; }
     if (e.hitFlash > 0) { e.hitFlash -= dt; e.bodyMat.emissive.setHex(e.hitCol || 0xffffff); } else
     e.bodyMat.emissive.setHex(stunned ? (Math.sin(e.phase * 3 + performance.now() * .03) > 0 ? 0x5a88ff : 0x203a80) : hasFx(e, 'frozen') ? 0x3a8ad0 : hasFx(e, 'electrified') && Math.sin(performance.now() * .04) > .3 ? 0x8a7a10 : hasFx(e, 'lovestruck') ? 0x6a1a44 : hasFx(e, 'burning') ? 0x5a2000 : e.convSlowUntil > G.tick ? 0x2a7fb0 : e.slowT > 0 ? 0x1d5a70 : hasFx(e, 'wet') ? 0x10305a : 0x000000);
-    if (e.d >= PATH_LEN) {
+    if (e.d >= roadLen(e.rt)) {
       G.lives -= e.leak; removeEnemy(e); SFX.leak();
       keepCore.material.emissive.setHex(0xff3b2a); G.keepHit = .5;
       if (G.lives <= 0) { G.lives = 0; gameOver(); }
