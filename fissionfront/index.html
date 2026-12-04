@@ -1486,7 +1486,7 @@ function rollTrait(ultra) { let r = Math.random(); for (const k of TRAIT_IDS) { 
 function isSingle(kind, level, nm) { const ty = attackInfo(kind, level, nm).type; return ty === 'single' || ty === 'beam' || ty === 'multi'; }
 function traitMul(kind, level, k, nm) {
   const tr = TRAITS[traitOf(kind)]; if (!tr) return 1;
-  if (k === 'dmg') { let m = tr.dmg || 1; if (tr === TRAITS.hulk) m *= HULK_BONUS[kind] || 1; if (tr.sniper) m *= isSingle(kind, level, nm) ? 1.75 : .8; return m; }
+  if (k === 'dmg') { let m = tr.dmg || 1; if (tr === TRAITS.hulk) m *= HULK_BONUS[kind] || 1; if (tr.sniper) m *= isSingle(kind, level, nm) ? 1.75 : .8; return kind === 'samurai' ? 1 + (m - 1) * SAM_TRAIT_DMG : m; }
   if (k === 'range') return tr.range || 1;
   if (k === 'rate') return tr.rate || 1;
   if (k === 'income') return tr === TRAITS.hulk ? 1.5 : tr.income || 1;
@@ -1568,6 +1568,15 @@ const mbUnit = a => { const f = a && statusOf(a); return !!f && (f.includes('wet
 const SM_EVERY = 60, SM_DMG = .5, SM_LOST = .01;
 // Silent Striker: boss immunities (Eris), boss damage reductions and boss debuffs on units (Hades' River Styx, Eris' apples, the Frost Dragon's aura) don't apply to him
 const ssUnit = t => !!t && t.kind === 'samurai';
+// Way of the Blade: trait damage bonuses don't count on him; every +1% range from any buff (traits, Neptunium...) gives +14% damage
+// e.g. Sniper (+50% range) ×8, Almighty (+35% range) ×5.9, Trapper (+25% range) ×4.5
+const SAM_RANGE_DMG = 14, SAM_TRAIT_DMG = 0;
+// Cloning Master: every Misty Samurai on the map gives each of them +15% damage (1 placed: +15%, 2 placed: +30%)
+const SAM_CLONE = .15;
+const samCount = () => G.towers ? G.towers.filter(x => x.kind === 'samurai').length : 0;
+const samCloneMul = () => 1 + SAM_CLONE * samCount();
+const samRangeBuff = t => { const b = baseStat(t, 'range'); return b > 0 ? stat(t, 'range') / b : 1; };
+const samRangeDmg = t => 1 + Math.max(0, samRangeBuff(t) - 1) * SAM_RANGE_DMG;
 const EMP_MARK_SELF = 1.35, EMP_MARK_OTHERS = 1.25, EMP_BURN = .008, EMP_BOSS = 1.2, EMP_FROST_MAP = 1.5, EMP_VULN = 1.35;
 // Critical Absolution: every Frozen Emperor hit adds 5 Frostbite stacks to the enemy; each stack makes Subzero Hypothermia +5% stronger
 // Subzero Hypothermia: 50% of his damage every second × (1 + 5% per stack). Each application raises the enemy's stack cap by 2 (starts at 20, max 10,000)
@@ -3257,7 +3266,7 @@ const CUPID_CD = .15;
 // Godly Emission reload by Cupids placed: 0, 1, 2, 3
 const GODLY_RELOAD = [45, 20, 5, 2.5];
 const cupidCd = () => Math.max(.1, 1 - CUPID_CD * (G.cupidN || 0));
-function stat(t, k) { if (k === 'rate' && t.kind === 'euphrosyne' && !t.__raw) return euphTier(t.level || 1) === 3 ? GODLY_RELOAD[Math.min(3, G.cupidN || 0)] : stat({ ...t, __raw: true }, 'rate') * cupidCd(); return baseStat(t, k) * traitMul(t.kind, t.level, k) * (k === 'dmg' ? tideBuff(t) : 1) * nepAlly(t, k) * nepSelf(t, k) * (k === 'income' ? slot1Income() * (G.euph ? WEALTH_FARM : 1) * (zeusSlot6() ? ZS6_FARM : 1) : 1) * (k === 'dmg' && t.kind === 'fission' && wsLink() ? dbl(WS_FISSION_DMG) : 1) * (k === 'dmg' && t.kind === 'emperor' && CUR.map === 'frost' ? EMP_FROST_MAP : 1) * (k === 'dmg' && t.kind === 'emperor' && t.cryoUntil > G.tick ? dbl(CRYO_EMP_DMG) : 1) * (G.dragonAura && !ssUnit(t) ? (k === 'dmg' ? DRAGON_DMG : k === 'rate' ? DRAGON_RATE : 1) : 1) * (k === 'dmg' ? seaMul(t) : 1) * joyMul(k, t) * monJoyMul(k, t) * cupidMul(k, t); }
+function stat(t, k) { if (k === 'rate' && t.kind === 'euphrosyne' && !t.__raw) return euphTier(t.level || 1) === 3 ? GODLY_RELOAD[Math.min(3, G.cupidN || 0)] : stat({ ...t, __raw: true }, 'rate') * cupidCd(); return baseStat(t, k) * traitMul(t.kind, t.level, k) * (k === 'dmg' ? tideBuff(t) : 1) * nepAlly(t, k) * nepSelf(t, k) * (k === 'income' ? slot1Income() * (G.euph ? WEALTH_FARM : 1) * (zeusSlot6() ? ZS6_FARM : 1) : 1) * (k === 'dmg' && t.kind === 'fission' && wsLink() ? dbl(WS_FISSION_DMG) : 1) * (k === 'dmg' && t.kind === 'emperor' && CUR.map === 'frost' ? EMP_FROST_MAP : 1) * (k === 'dmg' && t.kind === 'emperor' && t.cryoUntil > G.tick ? dbl(CRYO_EMP_DMG) : 1) * (G.dragonAura && !ssUnit(t) ? (k === 'dmg' ? DRAGON_DMG : k === 'rate' ? DRAGON_RATE : 1) : 1) * (k === 'dmg' ? seaMul(t) : 1) * joyMul(k, t) * monJoyMul(k, t) * cupidMul(k, t) * (k === 'dmg' && t.kind === 'samurai' ? samRangeDmg(t) * samCloneMul() : 1); }
 // ---- Euphrosyne & Cupid
 // Excessive Joy: every ally attack = +1 Happiness, and it powers Euphrosyne herself. 25: −15% cooldown, 65: +50% damage, 100: her Joy buffs doubled; Happiness never resets
 const JOY1 = 25, JOY2 = 65, JOY_FULL = 100, JOY_MAX = 520, JOY_GAIN = 5, JOY_STACK = 20, JOY_STACK_BUFF = .0167, JOY_PCT = .01314, JOY_T = 120, JOY_RATE = .75, JOY_DMG = 1.8;
@@ -5897,7 +5906,7 @@ function updateSelectionViz() {
 // ---------------------------------------------------------------- UI
 let toastT = 0;
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); toastT = 2.4; }
-const PASSIVE_KEYS = new Set(['Mist Burst', 'Shadow of the Mist', 'Silent Striker', 'Channeling Shock', 'Supercharged Conduction', 'Elemental Perfection', 'Godly Demolition', 'Absolute Monarchy', 'Happiness (Ruler)', 'Lord of the Seas', 'Wrath of the Waters', 'Complete Olympian', 'Tidal Judgement', 'Critical Absolution', 'Subzero Hypothermia', 'Subzero Cataclysm', 'Cryotic Intersection', 'Ice Age', 'Slot 6 bonus', 'Joy', 'Happiness', 'Excessive Joy', 'Suppression of Dread', 'Joy of Wealth', 'Euphrosyne', 'Cupid', 'Frostbound', 'Frostbite', 'Boss slayer', 'Frost Pass', 'Shatter', 'Dragon aura', 'Kill bonus', 'Opening bell', 'Fission link', 'Wall Street', 'Fury', 'Neptunium Mode', 'Ally aura', 'Slot 1 bonus', 'Ally buff', 'Tide aura', 'Convergence', 'Emperor link', 'Cryo link', 'Neptunium', 'Poseidon', 'Immunity', 'Boss damage', 'Rich']);
+const PASSIVE_KEYS = new Set(['Cloning Master', 'Way of the Blade', 'Mist Burst', 'Shadow of the Mist', 'Silent Striker', 'Channeling Shock', 'Supercharged Conduction', 'Elemental Perfection', 'Godly Demolition', 'Absolute Monarchy', 'Happiness (Ruler)', 'Lord of the Seas', 'Wrath of the Waters', 'Complete Olympian', 'Tidal Judgement', 'Critical Absolution', 'Subzero Hypothermia', 'Subzero Cataclysm', 'Cryotic Intersection', 'Ice Age', 'Slot 6 bonus', 'Joy', 'Happiness', 'Excessive Joy', 'Suppression of Dread', 'Joy of Wealth', 'Euphrosyne', 'Cupid', 'Frostbound', 'Frostbite', 'Boss slayer', 'Frost Pass', 'Shatter', 'Dragon aura', 'Kill bonus', 'Opening bell', 'Fission link', 'Wall Street', 'Fury', 'Neptunium Mode', 'Ally aura', 'Slot 1 bonus', 'Ally buff', 'Tide aura', 'Convergence', 'Emperor link', 'Cryo link', 'Neptunium', 'Poseidon', 'Immunity', 'Boss damage', 'Rich']);
 const NEXT_KEYS = new Set(['Damage', 'Range', 'Reload', 'Blast', 'Ripple', 'Stun', 'Cone', 'Income', 'Beam', 'Max HP burn', 'Targets', 'Slow', 'Missiles', 'Attack', 'Weapon', 'Building', 'Soul blasts', 'Freeze']);
 function panelRows(t) {
     let rows = [['Damage', stat(t, 'dmg').toFixed(1)], ['Range', (stat(t, 'range') / T).toFixed(1) + ' tiles'], ['Reload', stat(t, 'rate').toFixed(2) + ' s']];
@@ -5961,6 +5970,8 @@ function panelRows(t) {
       rows.push(['Inflicts', statusOf(t).map(fxChip).join(' ')]);
       rows.push(['Mist Burst', `−10% speed · takes +75% damage from units that inflict Wet or Mist Burst (him, TideCrasher, Poseidon) · ${MB_PCT * 100}% of his damage in ${MB_TICKS} ticks over 15 s`]);
       rows.push(['Shadow of the Mist', `Every ${SM_EVERY} s a shadow clone slashes the first enemy in range for ${SM_DMG * 100}% of his damage + ${SM_LOST * 100}% of its lost HP · next in ${Math.ceil(SM_EVERY - (t.smT || 0))} s`]);
+      { const rb = samRangeBuff(t); rows.push(['Way of the Blade', `Trait damage bonuses don’t count; every +1% range gives +${SAM_RANGE_DMG}% damage · range now +${Math.round((rb - 1) * 100)}% range → ×${samRangeDmg(t).toFixed(2)} damage`]); }
+      rows.push(['Cloning Master', `+${SAM_CLONE * 100}% damage for every Misty Samurai on the map · ${samCount()} placed: +${Math.round(SAM_CLONE * 100 * samCount())}% on each`]);
       rows.push(['Silent Striker', 'Ignores boss immunities and debuffs: hits and inflicts statuses on immune bosses, and River Styx, Eris’ apples and the Frost Dragon’s aura don’t affect him']);
     }
     if (ZEUS_KINDS.has(t.kind)) {
@@ -7011,7 +7022,7 @@ function unitSheet(kind) {
   if (kind === 'zeuspurg') facts.push(['Attacks', 'LV 1–5 Lightning Strike · LV 6–7 Heaven Bolt · LV 8–9 God Spear · LV 10–16 Thunder Crash: leaps with the God Spear and slams down, then a channeled shock pulses 5 times over everything in range, inflicting Electrified each time.']);
   if (kind === 'zeusgod' || kind === 'zeuspurg') facts.push(['Passive', `Channeling Shock: his Lightning Strike (LV 1–5) jumps to up to ${ZEUS_CHAIN} more nearby enemies. Supercharged Conduction: every ${ZEUS_COND_EVERY}th strike on the same enemy sets off a shock for ${ZEUS_COND * 100}% of his damage. Elemental Perfection: when an ally (Tesla Coil, Necromancer's Odin) Electrifies an enemy that already has his Electrified, it explodes and every nearby enemy takes ${EP_BASE * EP_MUL * 100}% of his damage (a 5× shock, once a second per enemy).`], [`Active (LV ${ZD_LV}, G)`, `Godly Demolition: every enemy takes +50% damage for ${ZD_T} s. ${ZD_CD} s cooldown.`]);
   if (kind === 'zeuspurg') facts.push(['Absolute Monarchy', 'LV 3 Hercules: every attack adds a strike for 125% of his damage and permanently Cripples the target. LV 6 Poseidon: every attack sends 3 water orbs at random enemies in range, Wet + 45% slow. LV 10 Apollo: a sun bow beside him shoots a piercing line that inflicts Burning and Sunburn; each enemy after the first takes 15% less (max 70% less). LV 15 Hades: every 5th attack a shade walks the road from the Keep to the start, hitting each enemy it touches for 10% max HP (less on bosses) with a small splash; his attacks also deal 2.5% max HP (1.5% on bosses).'], ['Sunburn', 'Status from Apollo’s bow: 30% of the damage over 10 s. Burning applied on top is absorbed into it (+25% damage, +15% duration); any other status applied on top deals 25% less but makes Sunburn +15% stronger (max ×8, 30 s).']);
-  if (kind === 'samurai') facts.push(['Attacks', 'LV 1–2 Tempest Slice: slashes a 35° cone, medium range, 0.95 s reload · LV 3–5 Shadow Dance: 4 shadows each slash a wide 55° cone, medium-long range, 3 s reload, inflicts Bleed · LV 6–7 Fog Domain: slashes everything around him nonstop, inflicts Bleed.'], ['Passive', `Shadow of the Mist: every ${SM_EVERY} s a shadow clone appears beside him and slashes the first enemy in range for ${SM_DMG * 100}% of his damage + ${SM_LOST * 100}% of its lost HP. Silent Striker: ignores every boss immunity and debuff (immune bosses, reduced boss damage, River Styx, Eris’ apples, the Frost Dragon’s aura).`]);
+  if (kind === 'samurai') facts.push(['Attacks', 'LV 1–2 Tempest Slice: slashes a 35° cone, medium range, 0.95 s reload · LV 3–5 Shadow Dance: 4 shadows each slash a wide 55° cone, medium-long range, 3 s reload, inflicts Bleed · LV 6–7 Fog Domain: slashes everything around him nonstop, inflicts Bleed.'], ['Passive', `Way of the Blade: trait damage bonuses don’t count on him; instead every +1% range from any buff gives +${SAM_RANGE_DMG}% damage (Sniper ×8, Almighty ×5.9, Trapper ×4.5). Cloning Master: every Misty Samurai placed gives each copy on the map +${SAM_CLONE * 100}% damage (2 placed: +30% each). Shadow of the Mist: every ${SM_EVERY} s a shadow clone appears beside him and slashes the first enemy in range for ${SM_DMG * 100}% of his damage + ${SM_LOST * 100}% of its lost HP. Silent Striker: ignores every boss immunity and debuff (immune bosses, reduced boss damage, River Styx, Eris’ apples, the Frost Dragon’s aura).`]);
   if (kind === 'emperor') facts.push(['Passive', 'Enemies in range take +35% damage from him and +25% from every other unit, and lose 0.8% max HP per second (not bosses). +20% damage to bosses, +50% on Frost Pass. Dragon breath slows 85% and makes enemies take +35% damage from all sources. Slot 1 bonus: every enemy moves 10% slower (bosses 5%).'], ['Passive', 'Critical Absolution: every hit adds 5 Frostbite stacks, each making Subzero Hypothermia 5% stronger. Subzero Hypothermia: 50% of his damage every second, scaled by stacks; each application raises the stack cap by 2 (max 10,000). Subzero Cataclysm: after 5 hits, every 3rd hit Shatters the enemy for 1.5% of its lost HP. Cryotic Intersection: Cryo Spires stun 50% longer and add 5% of his damage.'], [`Active (LV ${ICE_LV}, I)`, `Ice Age: every enemy slowed 75% and Shattered; Frostbite and Hypothermia deal +55% for ${ICE_T} s. ${ICE_CD} s cooldown.`]);
   if (kind === 'wallst') facts.push(['Passive', `+$${WS_OPEN_BONUS.toLocaleString('en-US')} when placed (once per run). Every kill: +${WS_KILL_PCT * 100}% income (max +${WS_KILL_CAP * 100}%). Professor Fission equipped: +150% damage, −50% upgrade cost.`]);
   if (!isFarm(kind) && kind !== 'owen') facts.push(['Targets', targetNote(kind)]);
@@ -7448,7 +7459,7 @@ const CFM = { yes: null };
 // reroll income per cleared wave (Story/Raid, Infinite) and Ultra Rolls in Infinite
 // Trait Rerolls: RR_RAID per raid clear, 1 every RR_INF_EVERY waves in Infinite. Ultra Rolls: a chance per raid clear / per Infinite wave
 const RR_RAID = 5, RR_INF_EVERY = 5, ULTRA_RAID_P = .01, ULTRA_INF_P = .005;
-const UPD = { ver: 'mist-1', title: 'Update: Mist Village', sub: 'A new Story stage and a new legendary. ↑ new or buffed · ↓ nerfed',
+const UPD = { ver: 'mist-3', title: 'Update: Mist Village', sub: 'A new Story stage and a new legendary. ↑ new or buffed · ↓ nerfed',
   notes: [
     ['New unit: Misty Samurai (legendary)', [
       ['up', '<b>Misty Samurai</b>: legendary DPS, 7 upgrades. 45% drop from clearing Mist Village in Story'],
@@ -7456,6 +7467,8 @@ const UPD = { ver: 'mist-1', title: 'Update: Mist Village', sub: 'A new Story st
       ['up', '<b>Mist Burst</b> (new status): −10% speed, +75% damage taken from units that inflict Wet or Mist Burst, 25% of his damage over 15 s'],
       ['up', '<b>Shadow of the Mist:</b> every minute a shadow clone slashes the first enemy for 50% of his damage + 1% of its lost HP'],
       ['up', '<b>Silent Striker:</b> ignores every boss immunity and debuff'],
+      ['up', '<b>Cloning Master:</b> every Misty Samurai placed gives each copy +15% damage (2 placed: +30% each)'],
+      ['up', '<b>Way of the Blade:</b> trait damage bonuses don’t count on him; his damage scales off range buffs instead: every +1% range = +14% damage (Sniper ×8, Almighty ×5.9, Trapper ×4.5)'],
     ]],
     ['New place', [
       ['up', '<b>Mist Village</b>: Story stage 6 (40 waves), a foggy mountain village of torii gates and pagodas, with its own music'],
