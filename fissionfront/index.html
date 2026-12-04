@@ -806,7 +806,7 @@ body:has(#overlay:not([hidden]):not(.nonav)) #stats{opacity:0;pointer-events:non
         <li>Flying enemies: air units (Gunner, Cupid, Galactic Overlord) sit on the raised hills by the road and hit both flying and ground enemies. Hybrids hit both too: Euphrosyne (anywhere), Professor Fission and Tesla Coil, the Necromancer’s Fists, Swords and Odin, and the Frozen Emperor as the Frost Dragon. Poseidon, Mortar, TideCrasher and Cryo Spire hit ground only.</li>
         <li>Status effects: Bleed, Burning, Frostbite and Lovestruck deal damage over time · Crippled and Wet slow enemies · Frozen, Lovestruck and Electrified stun · Crippled enemies take +15% damage · making an Electrified enemy Wet deals a big shock. Select a unit to see what it inflicts.</li>
         <li>Hotbar limits: 1 godly, 1 mythic (2 with Euphrosyne in slot 6; any Zeus in slot 6 boosts every status effect and farm) and up to 3 legendary units. Select an evolvable unit (Mortar, Oil Rig, Cryo Spire, TideCrasher) to see its Evolve tab.</li>
-        <li>Every cleared wave gives 20 rerolls (500 in Infinite). Every 20th Infinite wave gives 5 Ultra Rolls.</li>
+        <li>Every raid clear gives 5 rerolls, and Infinite gives 1 every 5 waves. Ultra Rolls are rare: 1% per raid clear, 0.5% per Infinite wave.</li>
         <li>Evolution materials: Condensed Water (5 per Infinite wave), Leviathan Shell (25% from the Leviathan raid), Oil Barrel (50% from clearing Ash Wastes), Purified Toxic Core (100% from the Colossus raid), Frozen Scale (clearing Frost Pass), Ice Shrapnel (10 per wave in Frost Pass Infinite), Subzero Catalyst (Frost Dragon's Lair raid), Purified Uranium (50% from clearing Dust Road), Purified Plutonium (35% from clearing Ash Wastes), Scrap Metal (2 per wave on Dust Road or Ash Wastes).</li>
         <li>Locked units show where they drop on their card.</li>
       </ul></details>
@@ -6246,11 +6246,14 @@ function dropTiles(mode, map) {
   if (mode === 'infinite' && map === 'frost') mat('shrapnel', '×10', 'Every wave you clear', 1, [['dim', '+10 per wave on Frost Pass']], ' wave');
   if (mode === 'infinite' && map === 'love') mat('letter', '×13', 'Every wave you clear', 1, [['dim', '+13–14 per wave in Love City Infinite']], ' wave');
   if ((map === 'dust' || map === 'ash') && mode !== 'raid') mat('scrap', '×2', 'Every wave you clear', 1, [['dim', '+2 per wave on Dust Road and Ash Wastes']], ' wave');
-  const rr = mode === 'infinite' ? 500 : 20;
-  out.push({ cls: 'cur wave r-epic', rar: 'epic', icon: `<span style="color:#d8b0ff">${navIcon('dice', 28)}</span>`, badge: '+' + rr, name: 'Trait Rerolls', kind: 'Currency', chance: 'Every wave you clear', p: 1,
-    lines: [['', `+${rr} per wave`], ['', `You have ${PROG.rerolls.toLocaleString('en-US')}`], ['dim', 'Spend them in Units → Traits']] });
-  if (mode === 'infinite') out.push({ cls: 'cur hi r-legendary', rar: 'legendary', icon: `<span style="color:#ffd34a">${navIcon('ultra', 28)}</span>`, badge: '×5', name: 'Ultra Rolls', kind: 'Currency', chance: 'Every 20th wave', p: 1,
-    lines: [['', '+5 at waves 20, 40, 60…'], ['', `You have ${PROG.ultra || 0}`], ['dim', 'Almighty chance raised to 20% on an Ultra Roll']] });
+  if (mode === 'infinite' || mode === 'raid') {
+    const inf = mode === 'infinite';
+    out.push({ cls: 'cur wave r-epic', rar: 'epic', icon: `<span style="color:#d8b0ff">${navIcon('dice', 28)}</span>`, badge: inf ? '+1' : '+' + RR_RAID, name: 'Trait Rerolls', kind: 'Currency', chance: inf ? `Every ${RR_INF_EVERY}th wave` : 'Every raid clear', p: 1,
+      lines: [['', inf ? `+1 at waves ${RR_INF_EVERY}, ${RR_INF_EVERY * 2}, ${RR_INF_EVERY * 3}…` : `+${RR_RAID} per clear`], ['', `You have ${PROG.rerolls.toLocaleString('en-US')}`], ['dim', 'Spend them in Units → Traits']] });
+    const up = inf ? ULTRA_INF_P : ULTRA_RAID_P;
+    out.push({ cls: 'cur hi r-legendary', rar: 'legendary', icon: `<span style="color:#ffd34a">${navIcon('ultra', 28)}</span>`, badge: pctS(up), name: 'Ultra Rolls', kind: 'Currency', chance: inf ? 'Chance every wave' : 'Chance per raid clear', p: up,
+      lines: [['', `${pctS(up)} chance ${inf ? 'per wave you clear' : 'per clear'}`], ['', `You have ${PROG.ultra || 0}`], ['dim', 'Almighty chance raised to 20% on an Ultra Roll']] });
+  }
   return out.map(d => { const i = DTIPS.push(d) - 1; return `<span class="dtile ${d.cls}" data-tip="${i}"><span class="di">${d.icon}</span><b class="dp">${d.badge}</b></span>`; }).join('');
 }
 // status badge tooltips (live view corner)
@@ -6369,11 +6372,11 @@ const TUT_STEPS = [
   { t: 'Speed and skipping', el: '#waveBtn', x: 'Once every enemy in a wave has spawned, this button turns blue and lets you skip to the next wave and collect its rewards early. The 1× button next to it speeds the game up to 2×, 4× or 10× (locked to 1× here).' },
   { t: 'Hold 3 waves', x: 'Survive 3 waves to win the tutorial match. Place a Mortar (area damage) or Tesla Coil (stuns) if things get busy.', wait: () => TUT.won, pos: 'top', waitText: 'Waiting for you to win the match…' },
   { t: 'Match won!', el: '#resPrimary', x: 'Click Continue tutorial for a quick tour of the menus.', wait: () => !$('menuMain').hidden && $('overlay').hidden === false },
-  { t: 'Game modes', el: '.modes', x: 'Story: three stages, each unlocks the next and can drop new units. Infinite: endless waves on any map, with big reroll and material rewards. Raids: 12 hard waves ending in a raid boss that drops rare units and materials.', enter: () => { refreshMain(); showBox('menuMain'); } },
+  { t: 'Game modes', el: '.modes', x: 'Story: three stages, each unlocks the next and can drop new units. Infinite: endless waves on any map, with material rewards and a reroll every 5 waves. Raids: 12 hard waves ending in a raid boss that drops rare units and materials.', enter: () => { refreshMain(); showBox('menuMain'); } },
   { t: 'Your units', el: '#loadout', x: 'This is your hotbar. Drag units from your collection onto a slot to equip them, drag between slots to swap, or drag one off to unequip. You can equip 1 godly, 1 mythic and up to 3 legendary units.', enter: () => { openUnits(); UNITSEL = 'oilrig'; UTAB = 'stats'; renderUnits(); } },
   { t: 'Collection', el: '.ucoll', x: 'Every unit in the game. Locked ones show where they drop. Filter by Owned or Locked at the top.' },
   { t: 'Unit details', el: '#traitBox', x: 'Click any unit to see its full stats from level 1 to max, its cost, placement limit and how to get it.' },
-  { t: 'Traits', el: '#traitBox', x: 'Reroll a unit’s trait for big bonuses, like Hulk (huge damage), Rich (more income), Sniper, Trapper or the ultra-rare Almighty. Waves give rerolls (500 per wave in Infinite). Ultra Rolls set Almighty to 20%. Auto-roll keeps rolling until it hits the trait you pick.', enter: () => { UTAB = 'traits'; renderTraitBox(); } },
+  { t: 'Traits', el: '#traitBox', x: 'Reroll a unit’s trait for big bonuses, like Hulk (huge damage), Rich (more income), Sniper, Trapper or the ultra-rare Almighty. Raids give 5 rerolls per clear, Infinite 1 every 5 waves. Ultra Rolls set Almighty to 20%. Auto-roll keeps rolling until it hits the trait you pick.', enter: () => { UTAB = 'traits'; renderTraitBox(); } },
   { t: 'Evolution', el: '#traitBox', x: 'Some units evolve into stronger forms with new attacks and passives: Mortar → Professor Fission, Oil Rig → Wall Street, TideCrasher → Poseidon, Cryo Spire → Frozen Emperor. Collect the materials shown here from stages, raids and Infinite, then press Evolve. The unit keeps its trait.', enter: () => { UTAB = 'evolve'; renderTraitBox(); } },
   { t: 'Rerolls and materials', el: '.uhdr .ubar', x: 'Your rerolls, Ultra Rolls and evolution materials are always shown up here.', enter: () => { UTAB = 'stats'; renderTraitBox(); } },
   { t: 'Codes', el: '#codeForm', x: 'Type a code here for free units, rerolls and materials. Each code works once.', enter: () => openCodes() },
@@ -6580,9 +6583,9 @@ function victory() {
     if (next) showResult('Stage cleared', `${MAPS[run.map].name} held for all ${G.maxWave} waves. ${MAPS[next.map].name} is unlocked.`, `Stage ${run.i + 2}: ${MAPS[next.map].name}`, () => startGame('story', { ...next, i: run.i + 1, label: `Stage ${run.i + 2}` }), drop, () => startGame('story', run));
     else showResult('Story complete', `All ${STORY.length} stages held to the last wave.`, `Play stage ${run.i + 1} again`, () => startGame('story', run), drop);
   } else {
-    PROG.raids[run.map] = true; saveProg();
+    PROG.raids[run.map] = true; PROG.rerolls += RR_RAID; const ur = Math.random() < ULTRA_RAID_P; if (ur) PROG.ultra = (PROG.ultra || 0) + 1; saveProg();
     const drop = [rollDrop(DROPS.raid[run.map]), matDrop('raid', run.map)].filter(Boolean).join('');
-    showResult('Raid cleared', `The ${run.name || 'raid boss'} has fallen.`, 'Raid again', () => startGame('raid', run), drop);
+    showResult('Raid cleared', `The ${run.name || 'raid boss'} has fallen. +${RR_RAID} Trait Rerolls` + (ur ? ' and a lucky Ultra Roll!' : '.'), 'Raid again', () => startGame('raid', run), drop);
   }
   // auto retry also replays the same map after a win
   if (SET.autoRetry) {
@@ -6827,7 +6830,7 @@ function renderTraitBox(msg) {
   if (!tabs.some(x => x[0] === UTAB)) UTAB = 'stats';
   const rows = TRAIT_IDS.map(k => `<tr class="${cur === k ? 'cur' : ''}"><td>${traitChip(k)}</td><td class="pc">${pctText(TRAITS[k].p)}</td><td>${TRAITS[k].desc}</td></tr>`).join('') +
     `<tr class="${!cur ? 'cur' : ''}"><td>${traitChip(null)}</td><td class="pc">${pctText(none)}</td><td>No bonus</td></tr>` +
-    `<tr class="ultra-row"><td><span class="tchip ultra">Ultra Roll</span></td><td class="pc">${pctText(traitP('almighty', true))}</td><td>Almighty chance set to 20%; other traits shrink evenly. Earn 5 every 20 waves in Infinite.</td></tr>`;
+    `<tr class="ultra-row"><td><span class="tchip ultra">Ultra Roll</span></td><td class="pc">${pctText(traitP('almighty', true))}</td><td>Almighty chance set to 20%; other traits shrink evenly. Rare drop: ${ULTRA_RAID_P * 100}% per raid clear, ${ULTRA_INF_P * 100}% per Infinite wave.</td></tr>`;
   const traitsHtml = `<div class="tcur" id="tcur">${traitChip(cur)}<small>${cur ? TRAITS[cur].desc : 'Roll for a trait to buff this unit.'}</small></div>
       ${cur === 'rich' && !isFarm(kind) ? '<small class="warn">Rich only boosts units that earn cash, like the Oil Rig.</small>' : ''}
       <div class="trow">
@@ -7238,8 +7241,15 @@ function dragEnd(e) {
 function setTrait(kind, id) { PROG.traits[kind] = id; if (!id) delete PROG.traits[kind]; saveProg(); buildHotbar(); }
 const CFM = { yes: null };
 // ---- update popup: shown once per update, reopened from "What’s new" on the main menu
-const UPD = { ver: 'olympus-3', title: 'Update: Olympus', sub: 'Zeus arrives, with a new map and a new raid. ↑ new or buffed · ↓ nerfed',
+// reroll income per cleared wave (Story/Raid, Infinite) and Ultra Rolls in Infinite
+// Trait Rerolls: RR_RAID per raid clear, 1 every RR_INF_EVERY waves in Infinite. Ultra Rolls: a chance per raid clear / per Infinite wave
+const RR_RAID = 5, RR_INF_EVERY = 5, ULTRA_RAID_P = .01, ULTRA_INF_P = .005;
+const UPD = { ver: 'olympus-5', title: 'Update: Olympus', sub: 'Zeus arrives, with a new map and a new raid. ↑ new or buffed · ↓ nerfed',
   notes: [
+    ['Rerolls', [
+      ['dn', 'Trait Rerolls: 5 per raid clear, and 1 every 5 waves in Infinite (was 20 per wave, 500 in Infinite). Story waves no longer give rerolls'],
+      ['dn', 'Ultra Rolls are now a rare drop: 1% per raid clear, 0.5% per Infinite wave (was 5 every 20th Infinite wave)'],
+    ]],
     ['New unit line: Zeus', [
       ['up', '<b>Zeus</b> (mythic): lightning chains to 4 more enemies, and every 4th strike on an enemy sets off a 150% shock. 50% drop from clearing Olympus in Story'],
       ['up', '<b>Zeus | God of Thunder</b> (godly): adds Elemental Perfection (an ally’s Electrified on top of his sets off a shock explosion for 125% of his damage) and the active Godly Demolition (LV 6, press G): every enemy takes +50% damage for 777 s'],
@@ -7305,8 +7315,8 @@ function rollOnce(ultra, sure) {
   if (ROLLING) return;
   if (!sure && confirmOffAlmighty(UNITSEL, ultra ? 'An Ultra Roll' : 'Rerolling', () => rollOnce(ultra, true))) return;
   AUTO.undo = null;
-  if (ultra && PROG.ultra < 1) return renderUnits('No Ultra Rolls left. Every 20 waves in Infinite gives 5.');
-  if (!ultra && PROG.rerolls < 1) return renderUnits('Out of rerolls. Clear waves to earn more (500 each in Infinite).');
+  if (ultra && PROG.ultra < 1) return renderUnits(`No Ultra Rolls left. They’re a rare drop: ${ULTRA_RAID_P * 100}% per raid clear, ${ULTRA_INF_P * 100}% per Infinite wave.`);
+  if (!ultra && PROG.rerolls < 1) return renderUnits(`Out of rerolls. Clear raids (+${RR_RAID} each) or Infinite waves (+1 every ${RR_INF_EVERY}) to earn more.`);
   ROLLING = true; if (ultra) PROG.ultra--; else PROG.rerolls--; audioInit();
   PROG.stats = PROG.stats || {}; PROG.stats.rolls = (PROG.stats.rolls || 0) + 1; if (ultra) PROG.stats.ultraUsed = (PROG.stats.ultraUsed || 0) + 1;
   const kind = UNITSEL, result = rollTrait(ultra), el = $('tcur'), ids = [...TRAIT_IDS, null];
@@ -7325,7 +7335,7 @@ function rollAuto(sure) {
   if (ROLLING) return;
   const target = $('rollTarget').value, kind = UNITSEL;
   if (sure !== true && (target === 'any' || traitOf(kind) !== target) && confirmOffAlmighty(kind, 'Auto-rolling', () => rollAuto(true))) return;
-  if (PROG.rerolls < 1) return renderUnits('Out of rerolls. Clear waves to earn more (500 each in Infinite).');
+  if (PROG.rerolls < 1) return renderUnits(`Out of rerolls. Clear raids (+${RR_RAID} each) or Infinite waves (+1 every ${RR_INF_EVERY}) to earn more.`);
   if (target !== 'any' && traitOf(kind) === target) return renderUnits(`${TOWERS[kind].name} already has ${TRAITS[target].name}.`);
   // ask first: auto-roll can burn through every reroll
   const key = kind + ':' + target;
@@ -7476,7 +7486,7 @@ function waveRewards(skipped) {
         for (let j = 0; j < 30; j++) FIRE.spawn(ow.pos.x + rand(-1.5, 1.5), rand(2, 4), ow.pos.z + rand(-1.5, 1.5), rand(-.5, .5), rand(-2, -.5), rand(-.5, .5), rand(.6, 1), .3, .08, [1, .95, .5], [1, .7, .2], 1, 1, -4);
         setTimeout(() => toast(`Owen Chen spent $${take.toLocaleString('en-US')} on Claude Opus credits` + (G.gold < 0 ? ` · you’re $${(-G.gold).toLocaleString('en-US')} in debt` : '')), 1400);
       } }
-    const rr = G.mode === 'infinite' ? 500 : 20; PROG.rerolls += rr;
+    const rr = G.mode === 'infinite' && G.wave % RR_INF_EVERY === 0 ? 1 : 0; PROG.rerolls += rr;
     const cw = G.mode === 'infinite' ? 5 : 0; PROG.mats.water += cw;
     const ish = G.mode === 'infinite' && CUR.map === 'frost' ? 10 : 0; PROG.mats.shrapnel += ish;
     const gsh = G.mode === 'infinite' && CUR.map === 'olympus' ? 2 : 0; PROG.mats.godshrap = (PROG.mats.godshrap || 0) + gsh;
@@ -7484,9 +7494,9 @@ function waveRewards(skipped) {
     const llt = G.mode === 'infinite' && CUR.map === 'love' ? 13 + (Math.random() < .5 ? 1 : 0) : 0;
     // record the best Infinite wave as you go, not only when the run ends
     if (G.mode === 'infinite' && CUR.map && G.wave > (PROG.best[CUR.map] || 0)) PROG.best[CUR.map] = G.wave; PROG.mats.letter = (PROG.mats.letter || 0) + llt;
-    const ultra = G.mode === 'infinite' && G.wave % 20 === 0 ? 5 : 0; PROG.ultra = (PROG.ultra || 0) + ultra; saveProg();
-    if (ultra) setTimeout(() => toast(`Wave ${G.wave} milestone · +5 Ultra Rolls (20% Almighty chance)`), 2600);
-    toast(`Wave ${G.wave} ${skipped ? 'skipped' : 'cleared'} · +${bonus} gold` + (oil ? ` · +${Math.round(oil).toLocaleString('en-US')} income` : '') + ` · +${rr} rerolls` + (cw ? ` · +${cw} Condensed Water` : '') + (llt ? ` · +${llt} Love Letters` : '') + (ish ? ` · +${ish} Ice Shrapnel` : '') + (gsh ? ` · +${gsh} Shrapnel of God` : '') + (scr ? ` · +${scr} Scrap Metal` : ''));
+    const ultra = G.mode === 'infinite' && Math.random() < ULTRA_INF_P ? 1 : 0; PROG.ultra = (PROG.ultra || 0) + ultra; saveProg();
+    if (ultra) setTimeout(() => toast(`Lucky! Wave ${G.wave} dropped an Ultra Roll (20% Almighty chance)`), 2600);
+    toast(`Wave ${G.wave} ${skipped ? 'skipped' : 'cleared'} · +${bonus} gold` + (oil ? ` · +${Math.round(oil).toLocaleString('en-US')} income` : '') + (rr ? ` · +${rr} reroll` : '') + (cw ? ` · +${cw} Condensed Water` : '') + (llt ? ` · +${llt} Love Letters` : '') + (ish ? ` · +${ish} Ice Shrapnel` : '') + (gsh ? ` · +${gsh} Shrapnel of God` : '') + (scr ? ` · +${scr} Scrap Metal` : ''));
     if (G.mode === 'infinite' && CUR.map === 'crater' && G.wave >= 50 && grant('necro')) setTimeout(() => toast('Necromancer unlocked! He’s been added to your units.'), 2500);
 }
 function updateBars() {
