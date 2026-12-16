@@ -42,7 +42,7 @@ kbd{font:700 14px/1 var(--disp);border:1px solid var(--line);border-radius:3px;p
 <div id="load" class="screen"><h1>Alpine<br>Intercept</h1><div id="bar"><i></i></div><div id="msg">Starting the engine…</div></div>
 <div id="menu" class="screen hidden"><div class="col">
 <h1>Alpine Intercept</h1><p class="lead">Air combat over 67 × 67 km of the real Bernese Alps, built from survey elevation and satellite imagery.</p>
-<div class="lab">Aircraft</div><div class="opts four" data-opt="plane"><button data-v="f16" aria-pressed="true"><b>F-16C</b><small>Light, slow to turn, most cannon rounds. 511 rounds of 20 mm, 4 heat-seekers, 2 radar missiles</small></button><button data-v="j10" aria-pressed="false"><b>J-10</b><small>Canard delta, turns tighter than the F-16. 220 rounds of 23 mm, 4 PL-8 heat-seekers, 2 PL-12 radar missiles</small></button><button data-v="su27" aria-pressed="false"><b>Su-27</b><small>Big, powerful, by far the quickest to turn. 150 rounds of 30 mm, 4 heat-seekers, 4 radar missiles</small></button><button data-v="j15" aria-pressed="false"><b>J-15</b><small>Carrier fighter with canards. 150 rounds of 30 mm, 4 PL-10 heat-seekers, 4 PL-12 radar missiles</small></button><button data-v="j20" aria-pressed="false"><b>J-20A</b><small>Stealth: tracked within 3 km, locked within 1 km. 2 PL-10, 4 PL-20 that lock where you look, no cannon</small></button></div>
+<div class="lab">Aircraft</div><div class="opts four" data-opt="plane"><button data-v="f16" aria-pressed="true"><b>F-16C</b><small>Light, slowest to turn, most cannon rounds. 511 rounds of 20 mm, 4 heat-seekers, 2 radar missiles</small></button><button data-v="j10" aria-pressed="false"><b>J-10</b><small>Canard delta, turns tighter than the F-16. 220 rounds of 23 mm, 4 PL-8 heat-seekers, 2 PL-12 radar missiles</small></button><button data-v="su27" aria-pressed="false"><b>Su-27</b><small>Big, powerful, quickest to turn. 150 rounds of 30 mm, 4 heat-seekers, 4 radar missiles</small></button><button data-v="j15" aria-pressed="false"><b>J-15</b><small>Carrier fighter with canards. 150 rounds of 30 mm, 4 PL-10 heat-seekers, 4 PL-12 radar missiles</small></button><button data-v="j20" aria-pressed="false"><b>J-20A</b><small>Stealth: tracked within 3 km, locked within 1 km. 2 PL-10, 4 PL-20 that lock where you look, no cannon</small></button></div>
 <div class="lab">Mission</div><div class="opts four" data-opt="mode"><button data-v="air" aria-pressed="true"><b>Dogfight</b><small>Start airborne, enemies inbound</small></button><button data-v="scramble" aria-pressed="false"><b>Scramble</b><small>Take off from Meiringen</small></button><button data-v="free" aria-pressed="false"><b>Free flight</b><small>No enemies, just the Alps</small></button><button data-v="duel" aria-pressed="false"><b>1v1</b><small>Fight another player with a room code</small></button><button data-v="tut" aria-pressed="false"><b>Tutorial</b><small>Learn to fly, shoot and dodge missiles, one step at a time</small></button></div>
 <div id="foes"><div class="lab">Enemy pilots</div><div class="opts" data-opt="diff"><button data-v="0" aria-pressed="false"><b>Rookie</b></button><button data-v="1" aria-pressed="true"><b>Regular</b></button><button data-v="2" aria-pressed="false"><b>Ace</b></button></div></div>
 <div id="duel" class="hidden"><div class="lab">Room</div>
@@ -626,14 +626,15 @@ function buildJet(type){const M=jetParts(type),g=new THREE.Group(),tex=M.tex?nul
 const lampGeo=new THREE.SphereGeometry(.055,8,6);
 const glowTex=(()=>{const c=mk(128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.42)');r.addColorStop(.5,'rgba(255,255,255,.09)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t})();
 /* ---------- flight model ---------- */
-/* turn multiplies lift, pitch is the nose rate in rad/s: set for a half turn at 900 km/h in about 8 s (F-16C), 6 s (J-10), 3.5 s (J-20A), 3 s (J-15) and 1.4 s (Su-27, held back by its roll) */
+/* wv scales drag past the speed of sound and hi the afterburner up high: fitted to published top speeds near the ground and at 11 km */
+/* turn multiplies lift, pitch is the nose rate in rad/s: set for a half turn at 900 km/h in about 7 s (F-16C), 6 s (J-10), 4.5 s (J-15), 3 s (J-20A) and 2.5 s (Su-27) */
 const TYPES={
- f16:{name:'F-16C',mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:2.87,turn:1.25,pitch:1.33,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,irN:'AIM-9M',radN:'AIM-120'},
- j10:{name:'J-10',mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:3,turn:1.6,pitch:1.58,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:4,rad:2,irN:'PL-8',radN:'PL-12',radW:[35],irX:.85},
- su27:{name:'Su-27',mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:5.47,turn:14,pitch:10.5,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77',radW:[35]},
- j15:{name:'J-15',mass:23500,S:67.8,mil:150e3,ab:250e3,cd0:.0208,k:.126,roll:3.33,turn:3.72,pitch:3.11,fuel:6400,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'PL-10',radN:'PL-12',radW:[35],irX:1.2},
+ f16:{name:'F-16C',wv:2.02,hi:1.34,mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:2.87,turn:1.43,pitch:1.46,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,irN:'AIM-9M',radN:'AIM-120'},
+ j10:{name:'J-10',wv:1.61,hi:1.18,mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:3,turn:1.6,pitch:1.58,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:4,rad:2,irN:'PL-8',radN:'PL-12',radW:[35],irX:.85},
+ su27:{name:'Su-27',wv:1.69,hi:2.26,mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:5.47,turn:4.68,pitch:3.8,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77',radW:[35]},
+ j15:{name:'J-15',wv:2.03,hi:2.32,mass:23500,S:67.8,mil:150e3,ab:250e3,cd0:.0208,k:.126,roll:3.33,turn:2.23,pitch:2.04,fuel:6400,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'PL-10',radN:'PL-12',radW:[35],irX:1.2},
  /* stealth: others track it inside 3 km and lock it inside 1 km. ms: its own missiles, which never lose a lock except to terrain */
- j20:{name:'J-20A',mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:3.6,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:80000,irR:5000,radR:65000,ms:'t',turn:3.04,pitch:2.62,cam:true}};
+ j20:{name:'J-20A',wv:1.92,hi:1.5,mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:3.6,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:80000,irR:5000,radR:65000,ms:'t',turn:3.72,pitch:3.11,cam:true}};
 /* which seeker a weapon slot carries: the J-10C has heat-seekers in both */const sk=(T,k)=>T.allIR?'ir':k;
 const sees=(j,t)=>j.team===t.team||j.pos.distanceTo(t.pos)<=Math.min(j.T.det||45000,t.T.stealth?3000:1e9);
 const G0=9.81,PITCH=1.15,_a=V(),_b=V(),_c=V(),_d=V(),_q=new THREE.Quaternion();
@@ -652,12 +653,12 @@ class Jet{
   const q=.5*rho*V0*V0,qS=q*T.S,auth=clamp(q/9000,.02,1);
   /* engine: 0..1 dry, 1..1.1 afterburner */
   const tgt=this.fuel>0?this.thr:0;this.eng+=clamp(tgt-this.eng,-dt*.45,dt*.38);
-  const dry=T.mil*Math.min(1,this.eng)*Math.pow(rr,.78)*(1-.12*this.mach),wet=this.eng>1?(T.ab*(1+.24*Math.min(this.mach,1.8))-T.mil*(1-.12*this.mach))*Math.pow(rr,.72)*clamp((this.eng-1)*10):0;
+  const dry=T.mil*Math.min(1,this.eng)*Math.pow(rr,.78)*(1-.12*this.mach),wet=this.eng>1?(T.ab*(1+.24*Math.min(this.mach,1.8))-T.mil*(1-.12*this.mach))*Math.pow(rr,.72)*clamp((this.eng-1)*10)*lerp(1,T.hi,sstep(4000,11000,y)*sstep(.9,1.5,this.mach)):0;
   const hurt=this.hp<35?.72:1,thrust=this.fuel>0?(dry+wet)*hurt:0;this.fuel=Math.max(0,this.fuel-dt*(lerp(.18,T.burn[0],Math.min(1,this.eng))+clamp((this.eng-1)*10)*T.burn[1]));
   /* aero */
   const TL=T.turn||1,qL=qS*TL,PR=T.pitch||PITCH,CLM=1.78,CLa=4.5,aa=this.alpha,st=Math.abs(aa)>.47?Math.max(.35,1-(Math.abs(aa)-.47)*1.9):1;let CL=CLM*Math.tanh(aa*CLa/CLM)*st;if(Math.abs(aa)>1.57)CL=0;
   const m=this.mach,wave=m>.88?.021*sstep(.88,1.12,m)-.004*clamp((m-1.2)/.6):0;
-  const CD=T.cd0+wave+T.k*CL*CL+(Math.abs(aa)>.3?(Math.abs(aa)-.3)*1.6:0)+.055*this.brakeK+.03*this.gearK+.35*this.beta*this.beta;
+  const CD=T.cd0+wave*T.wv+T.k*CL*CL+(Math.abs(aa)>.3?(Math.abs(aa)-.3)*1.6:0)+.055*this.brakeK+.03*this.gearK+.35*this.beta*this.beta;
   const vh=_b.copy(this.vel).divideScalar(V0),lift=_c.crossVectors(this.right,vh);if(lift.lengthSq()>1e-6)lift.normalize();
   const F=_d.set(0,-mass*G0,0).addScaledVector(this.fwd,thrust).addScaledVector(vh,-qS*CD).addScaledVector(lift,qL*CL).addScaledVector(this.right,-qS*clamp(this.beta,-.5,.5)*1.1);
   /* felt load: the extra turning power of an agile type is not passed on to the pilot */this.gz+=((qL*CL*Math.cos(aa))/(mass*G0*TL)-this.gz)*Math.min(1,dt*12);
@@ -984,7 +985,7 @@ const TUT={i:0,d:null,m:null,w:0,hold:0,ok:0,goal:null,
  PeerJS's public broker only introduces the two browsers; the match itself runs between them.
  Each side owns its own jet. The shooter decides gun hits, the target decides missile hits, so both see what they expect. */
 const NET=(()=>{
- const VER=7,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
+ const VER=8,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
  let peer=null,conn=null,tok=0,seq=0,sendT=0,pingT=0,rtt=.08,lastRx=0,helloT=0,away=false;
  const N={live:false,linked:false,host:false,me:0,them:0,meR:false,themR:false,plane:'f16',rem:null,life:0,rl:-1,lkd:false,over:0,WIN,
   say(t,bad){const e=$('#dmsg');e.textContent=t;e.style.color=bad?'#ff8a78':'';if(t&&state==='menu')$('#fly').scrollIntoView({block:'nearest'})},
@@ -1111,7 +1112,7 @@ function drawHud(){const g=hc,p=player;g.setTransform(dpr,0,0,dpr,0,0);g.clearRe
  const hd=(p.heading/DEG+360)%360,tw=Math.min(300,W*.3);g.save();g.beginPath();g.rect(cx-tw/2,14,tw,44);g.clip();for(let k=Math.floor((hd-40)/5)*5;k<hd+40;k+=5){const x=cx+(k-hd)*tw/70,q=(k+360)%360,m=q%15===0;ln(GR,1.4,x,42,x,m?50:46);if(m)tx({0:'N',90:'E',180:'S',270:'W'}[q]||String(q).padStart(3,'0'),x,36,17,GR,'center')}g.restore();ln(GR,2,cx-5,60,cx,53,cx,53,cx+5,60);
  /* flight data */
  const L=24;let y=Math.max(40,Hh*.06);const row=(k,v,c=GR)=>{tx(k,L,y,16,'rgba(215,232,224,.85)','left',500);tx(v,L+58,y,23,c);y+=25};
- row('THR',p.thr>1.005?'AFTERBURNER':Math.round(p.thr*100)+' %',p.thr>1.005?AM:GR);row('SPD',Math.round(p.ias*3.6)+' km/h',p.ias<62&&!p.onGround?RD:GR);row('MACH',p.mach.toFixed(2));row('ALT',Math.round(p.pos.y)+' m',p.agl<150&&!p.onGround?AM:GR);row('AGL',Math.round(Math.max(0,p.agl-p.m.M.gl*p.gearK))+' m');row('LOAD',p.gz.toFixed(1)+' g',p.gz>7.5?RD:GR);row('AOA',(p.alpha/DEG).toFixed(0)+'°',p.alpha>.36?RD:GR);row('FUEL',Math.round(p.fuel/p.T.fuel*100)+' %',p.fuel<p.T.fuel*.15?RD:GR);
+ row('THR',p.thr>1.005?'AFTERBURNER':Math.round(p.thr*100)+' %',p.thr>1.005?AM:GR);row('SPD',Math.round(p.ias*3.6)+' km/h',p.ias<62&&!p.onGround?RD:GR);row('TRUE',Math.round(p.tas*3.6)+' km/h');row('MACH',p.mach.toFixed(2));row('ALT',Math.round(p.pos.y)+' m',p.agl<150&&!p.onGround?AM:GR);row('AGL',Math.round(Math.max(0,p.agl-p.m.M.gl*p.gearK))+' m');row('LOAD',p.gz.toFixed(1)+' g',p.gz>7.5?RD:GR);row('AOA',(p.alpha/DEG).toFixed(0)+'°',p.alpha>.36?RD:GR);row('FUEL',Math.round(p.fuel/p.T.fuel*100)+' %',p.fuel<p.T.fuel*.15?RD:GR);
  if(p.gearK>.02)row('GEAR',p.gearK>.98?'down':'moving',AM);if(p.brake)row('BRAKE','out',AM);y+=8;
  const gun=!p.T.gun?'':p.gunN>0?p.gunN:`reload ${Math.ceil(p.gunR)} s`;const wr=(k,v,on,c=GR)=>{if(on){g.fillStyle='rgba(157,255,184,.16)';g.fillRect(L-8,y-19,186,25)}tx(k,L,y,18,on?'#fff':'rgba(215,232,224,.85)','left',on?700:500);tx(v,L+98,y,21,c);y+=26};
  if(p.T.gun)wr(p.T.gun.cal,gun,false,p.gunN?GR:RD);wr(p.T.irN,p.ir||'reloading',G.wpn==='ir',p.ir?GR:RD);wr(p.T.radN,p.rad||'reloading',G.wpn==='rad',p.rad?GR:RD);wr('Flares',p.flares,false,p.flares>6?GR:RD);
