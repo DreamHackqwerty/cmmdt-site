@@ -41,7 +41,7 @@ kbd{font:700 14px/1 var(--disp);border:1px solid var(--line);border-radius:3px;p
 <div id="load" class="screen"><h1>Alpine<br>Intercept</h1><div id="bar"><i></i></div><div id="msg">Starting the engine…</div></div>
 <div id="menu" class="screen hidden"><div class="col">
 <h1>Alpine Intercept</h1><p class="lead">Air combat over 67 × 67 km of the real Bernese Alps, built from survey elevation and satellite imagery.</p>
-<div class="lab">Aircraft</div><div class="opts four" data-opt="plane"><button data-v="f16" aria-pressed="true"><b>F-16C</b><small>Light and agile. 511 rounds of 20 mm, 4 heat-seekers, 2 radar missiles</small></button><button data-v="j10" aria-pressed="false"><b>J-10C</b><small>Canard delta, quick to turn. 220 rounds of 23 mm, 2 heat-seekers, 4 radar missiles</small></button><button data-v="su27" aria-pressed="false"><b>Su-27</b><small>Big, powerful, long-legged. 150 rounds of 30 mm, 4 heat-seekers, 4 radar missiles</small></button><button data-v="j20" aria-pressed="false"><b>J-20A</b><small>Stealth: tracked within 3 km, locked within 1 km. 2 PL-10, 4 PL-20 that lock where you look, no cannon</small></button></div>
+<div class="lab">Aircraft</div><div class="opts four" data-opt="plane"><button data-v="f16" aria-pressed="true"><b>F-16C</b><small>Light, slow to turn, most cannon rounds. 511 rounds of 20 mm, 4 heat-seekers, 2 radar missiles</small></button><button data-v="j10" aria-pressed="false"><b>J-10C</b><small>Canard delta, turns tighter than the F-16. 220 rounds of 23 mm, 2 heat-seekers, 4 radar missiles</small></button><button data-v="su27" aria-pressed="false"><b>Su-27</b><small>Big, powerful, the quickest to turn. 150 rounds of 30 mm, 4 heat-seekers, 4 radar missiles</small></button><button data-v="j20" aria-pressed="false"><b>J-20A</b><small>Stealth: tracked within 3 km, locked within 1 km. 2 PL-10, 4 PL-20 that lock where you look, no cannon</small></button></div>
 <div class="lab">Mission</div><div class="opts four" data-opt="mode"><button data-v="air" aria-pressed="true"><b>Dogfight</b><small>Start airborne, enemies inbound</small></button><button data-v="scramble" aria-pressed="false"><b>Scramble</b><small>Take off from Meiringen</small></button><button data-v="free" aria-pressed="false"><b>Free flight</b><small>No enemies, just the Alps</small></button><button data-v="duel" aria-pressed="false"><b>1v1</b><small>Fight another player with a room code</small></button></div>
 <div id="foes"><div class="lab">Enemy pilots</div><div class="opts" data-opt="diff"><button data-v="0" aria-pressed="false"><b>Rookie</b></button><button data-v="1" aria-pressed="true"><b>Regular</b></button><button data-v="2" aria-pressed="false"><b>Ace</b></button></div></div>
 <div id="duel" class="hidden"><div class="lab">Room</div>
@@ -612,13 +612,13 @@ function buildJet(type){const M=jetParts(type),g=new THREE.Group(),tex=skinMaps(
 const lampGeo=new THREE.SphereGeometry(.055,8,6);
 const glowTex=(()=>{const c=mk(128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.42)');r.addColorStop(.5,'rgba(255,255,255,.09)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t})();
 /* ---------- flight model ---------- */
-/* turn multiplies lift, pitch is the nose rate in rad/s: tuned so every jet comes round in about the same time */
+/* turn multiplies lift, pitch is the nose rate in rad/s: set for a half turn at 900 km/h in about 10 s (F-16C), 8 s (J-10C), 5.5 s (J-20A) and 3 s (Su-27) */
 const TYPES={
- f16:{name:'F-16C',mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:9.5,turn:5,pitch:4,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,irN:'AIM-9M',radN:'AIM-120'},
- j10:{name:'J-10C',mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:9.5,turn:4.9,pitch:3.9,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:2,rad:4,irN:'PL-10',radN:'PL-15'},
- su27:{name:'Su-27',mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:8.5,turn:4.6,pitch:3.7,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77'},
+ f16:{name:'F-16C',mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:4.3,turn:.98,pitch:1.15,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,irN:'AIM-9M',radN:'AIM-120'},
+ j10:{name:'J-10C',mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:4.5,turn:1.15,pitch:1.25,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:2,rad:4,irN:'PL-10',radN:'PL-15'},
+ su27:{name:'Su-27',mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:8.2,turn:3.6,pitch:3.02,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77'},
  /* stealth: others track it inside 3 km and lock it inside 1 km. ms: its own missiles, which never lose a lock except to terrain */
- j20:{name:'J-20A',mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:9,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:80000,irR:5000,radR:65000,ms:'t',turn:4.8,pitch:3.8,cam:true}};
+ j20:{name:'J-20A',mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:5.4,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:80000,irR:5000,radR:65000,ms:'t',turn:1.76,pitch:1.69,cam:true}};
 const sees=(j,t)=>j.team===t.team||j.pos.distanceTo(t.pos)<=Math.min(j.T.det||45000,t.T.stealth?3000:1e9);
 const G0=9.81,PITCH=1.15,_a=V(),_b=V(),_c=V(),_d=V(),_q=new THREE.Quaternion();
 const jets=[],missiles=[],flares=[];
@@ -786,9 +786,10 @@ class AI{constructor(j){this.j=j;this.t=rnd(.3);this.dir=V(0,0,-1);this.tgt=null
   let th=null,bt=9;for(const m of j.incoming){const r=_b.copy(m.pos).sub(j.pos),R=r.length(),tt=R/Math.max(200,-_c.copy(m.vel).sub(j.vel).dot(r)/R);if(m.t>s.react&&tt<bt){bt=tt;th=m}}
   if(th){const r=_b.copy(th.pos).sub(j.pos).setY(0).normalize();d.set(-r.z,0,r.x);if(d.dot(j.fwd)<0)d.negate();d.y=j.agl>700?-.22:.1;d.normalize();thr=th.kind==='ir'?.7:1.1;if(bt<4.5&&this.fl<=0){this.fl=rnd(.25,.7);if(Math.random()<s.flare)j.flare()}}
   /* terrain and arena limits beat everything */
-  let need=0;const hv=Math.max(120,Math.hypot(j.vel.x,j.vel.z));for(const t of[1.2,2.5,4,6,8.5]){const x=j.pos.x+j.vel.x*t,z=j.pos.z+j.vel.z*t,h=groundH(x,z)+190+t*25,y=j.pos.y+j.vel.y*t*.8;if(y<h)need=Math.max(need,(h-j.pos.y)/(hv*t)+.12)}
+  /* height this type loses rolling upright and pulling out of its present dive */const vd=Math.max(0,-j.vel.y),sv=Math.max(j.tas,1),ng=clamp((j.gmax||9)*(j.T.turn||1)*.75-1,2,20),drop=vd>15?vd*(.6+1.6*clamp((1-j.up.y)/2)*4.5/Math.min(9,j.T.roll))+sv*sv/(ng*G0)*(1-Math.sqrt(Math.max(0,1-(vd/sv)**2)))*1.25:0;
+  let need=0;const hv=Math.max(120,Math.hypot(j.vel.x,j.vel.z));for(const t of[1.2,2.5,4,6,8.5]){const x=j.pos.x+j.vel.x*t,z=j.pos.z+j.vel.z*t,h=groundH(x,z)+190+t*25,y=j.pos.y+j.vel.y*t*.8;if(y<h)need=Math.max(need,(h-j.pos.y)/(hv*t)+.12);if(drop&&t<7&&j.pos.y-drop<h-t*25)need=Math.max(need,.35)}
   if(need>0){const f=_b.set(j.vel.x,0,j.vel.z).normalize();let best=0,bs=1e9;if(need>.5)for(const a of[-.8,-.4,0,.4,.8]){const x=j.pos.x+(f.x*Math.cos(a)-f.z*Math.sin(a))*hv*8,z=j.pos.z+(f.z*Math.cos(a)+f.x*Math.sin(a))*hv*8,h=groundH(x,z)+Math.abs(a)*150;if(h<bs){bs=h;best=a}}
-   const hx=f.x*Math.cos(best)-f.z*Math.sin(best),hz=f.z*Math.cos(best)+f.x*Math.sin(best);d.set(hx,clamp(need*1.15,.12,1.3),hz).normalize();thr=1.1;c.fire=false}
+   const hx=f.x*Math.cos(best)-f.z*Math.sin(best),hz=f.z*Math.cos(best)+f.x*Math.sin(best);d.set(hx,clamp(need*1.15,.12,1.3),hz).normalize();thr=vd>90&&sv>200?.5:1.1;c.fire=false}
   else if(j.pos.y>9000)d.y=Math.min(d.y,-.1);
   if(Math.max(Math.abs(j.pos.x),Math.abs(j.pos.z))>HALF-4000&&!th){d.lerp(_b.set(-j.pos.x,0,-j.pos.z).normalize(),.8).normalize()}
   if(j.tas<130&&need<=0){d.y=Math.min(d.y,-.25);thr=1.1}
@@ -897,7 +898,7 @@ function playerControl(dt){const p=player,c=p.ctl;if(p.lt>0)p.lt-=dt;if(p.fireQ&
  G.man=(G.man||0)-dt;if(!G.tgt||G.tgt.dead||G.tgt.gone||!sees(p,G.tgt)||(G.man<0&&G.lock<.2)){const b=cands()[0];const o=G.tgt;G.tgt=b&&b.d<(p.T.det||26000)?b.j:null;if(o!==G.tgt)G.lock=0}
  const ok=G.tgt&&p[G.wpn]>0&&canLock(p,G.tgt,G.wpn,G.lock>=1);G.lock=ok?Math.min(1,G.lock+dt/(G.wpn==='ir'?.8:1.4)):Math.max(0,G.lock-dt*3);
  /* pilot physiology */
- const g=p.gz;p.str=clamp((p.str||0)+(g>7.2?(g-6.9)*.085:-.28)*dt,0,1.15);p.black=clamp(p.str);p.rd=clamp((p.rd||0)+(g<-1.8?(-g-1.5)*.4:-.5)*dt)}
+ const g=p.gz;p.str=clamp((p.str||0)+(g>7.2?(g-6.9)*.04:-.28)*dt,0,1.15);p.black=clamp(p.str);p.rd=clamp((p.rd||0)+(g<-1.8?(-g-1.5)*.4:-.5)*dt)}
 const _aim=V(),_q2=new THREE.Quaternion(),_q3=new THREE.Quaternion();
 
 /* ---------- camera ---------- */
@@ -928,7 +929,7 @@ function simulate(dt){G.time+=dt;uTime.value+=dt;const p=player;if(!p.dead)playe
  PeerJS's public broker only introduces the two browsers; the match itself runs between them.
  Each side owns its own jet. The shooter decides gun hits, the target decides missile hits, so both see what they expect. */
 const NET=(()=>{
- const VER=3,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
+ const VER=4,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
  let peer=null,conn=null,tok=0,seq=0,sendT=0,pingT=0,rtt=.08,lastRx=0,helloT=0,away=false;
  const N={live:false,linked:false,host:false,me:0,them:0,meR:false,themR:false,plane:'f16',rem:null,life:0,rl:-1,lkd:false,over:0,WIN,
   say(t,bad){const e=$('#dmsg');e.textContent=t;e.style.color=bad?'#ff8a78':'';if(t&&state==='menu')$('#fly').scrollIntoView({block:'nearest'})},
