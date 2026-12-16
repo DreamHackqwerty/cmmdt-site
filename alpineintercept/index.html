@@ -612,10 +612,11 @@ function buildJet(type){const M=jetParts(type),g=new THREE.Group(),tex=skinMaps(
 const lampGeo=new THREE.SphereGeometry(.055,8,6);
 const glowTex=(()=>{const c=mk(128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.42)');r.addColorStop(.5,'rgba(255,255,255,.09)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t})();
 /* ---------- flight model ---------- */
+/* turn multiplies lift, pitch is the nose rate in rad/s: tuned so every jet comes round in about the same time */
 const TYPES={
- f16:{name:'F-16C',mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:4.3,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,irN:'AIM-9M',radN:'AIM-120'},
- j10:{name:'J-10C',mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:4.5,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:2,rad:4,irN:'PL-10',radN:'PL-15'},
- su27:{name:'Su-27',mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:3.7,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77'},
+ f16:{name:'F-16C',mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:9.5,turn:5,pitch:4,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,irN:'AIM-9M',radN:'AIM-120'},
+ j10:{name:'J-10C',mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:9.5,turn:4.9,pitch:3.9,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:2,rad:4,irN:'PL-10',radN:'PL-15'},
+ su27:{name:'Su-27',mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:8.5,turn:4.6,pitch:3.7,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77'},
  /* stealth: others track it inside 3 km and lock it inside 1 km. ms: its own missiles, which never lose a lock except to terrain */
  j20:{name:'J-20A',mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:9,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:80000,irR:5000,radR:65000,ms:'t',turn:4.8,pitch:3.8,cam:true}};
 const sees=(j,t)=>j.team===t.team||j.pos.distanceTo(t.pos)<=Math.min(j.T.det||45000,t.T.stealth?3000:1e9);
@@ -725,7 +726,7 @@ const _o=new THREE.Object3D(),_col=new THREE.Color();
 function drawBullets(){let n=0;for(const b of bullets){if(!b.tr||n>=900)continue;const d=b.p.distanceTo(camera.position),w=Math.max(.07,d*.0011);_o.position.copy(b.p);_o.lookAt(_a.copy(b.p).add(_b.copy(b.v).sub(camVel)));_o.scale.set(w,w,Math.min(16,3+b.t*200));_o.updateMatrix();bMesh.setMatrixAt(n,_o.matrix);const k=3.4*(1-b.t/2.8);bMesh.setColorAt(n,b.j.T.gun.rpm>3000?_col.setRGB(k*1.3,k*.62,k*.2):_col.setRGB(k*.5,k*1.2,k*.4));n++}bMesh.count=n;bMesh.instanceMatrix.needsUpdate=true;bMesh.instanceColor.needsUpdate=true}
 
 /* ---------- seekers and missiles ---------- */
-const MS={ir:{acc:255,burn:3,c:6.2e-5,g:34,life:20,fov:.5,fuse:9,dmg:130},rad:{acc:150,burn:8,c:3.6e-5,g:28,life:46,fov:.9,fuse:11,dmg:150},
+const MS={ir:{acc:255,burn:3,c:6.2e-5,g:100,life:20,fov:.5,fuse:9,dmg:130},rad:{acc:150,burn:8,c:3.6e-5,g:84,life:46,fov:.9,fuse:11,dmg:150},
  tir:{acc:260,burn:4,c:3.5e-5,g:75,life:45,fuse:12,dmg:999,vmin:620},trad:{acc:150,burn:11,c:1.1e-5,g:65,life:150,fuse:14,dmg:999,vmin:900}};
 function irRange(j,t){const asp=_a.copy(t.pos).sub(j.pos).normalize().dot(t.fwd);return lerp(3000,6200,asp*.5+.5)*(t.hasAB?1.4:1)}
 const _cf=V(),camFwd=()=>_cf.set(0,0,-1).applyQuaternion(camera.quaternion);
@@ -741,13 +742,13 @@ class Missile{
     if((this.losT-=dt)<=0){this.losT=.25;if(!this.ghost&&!losClear(this.pos,t.pos)){if(++this.blk>3)this.lose('terrain')}else this.blk=0;
      if(this.kind==='rad'){const u=_b.copy(r).divideScalar(d);t.notch=Math.abs(t.vel.dot(u))<55&&t.pos.y<this.pos.y+300}}
     if(!this.sure&&!this.ghost)for(const f of flares){if(f.owner!==t||this.seen.has(f)||f.t<.12)continue;const fr=_b.copy(f.pos).sub(this.pos),fd=fr.length();if(fd>4500||fr.dot(this.dir)/fd<.9)continue;this.seen.add(f);
-     const asp=r.dot(t.fwd)/d;/* 1 = from behind, staring into the nozzle */let p=this.kind==='ir'?.21*(t.hasAB?.5:1.15)*(asp>.5?.8:1.25):(t.notch?.20:.045);if(Math.random()<p){this.decoy=f;this.lose('decoyed',f);break}}}}
+     const asp=r.dot(t.fwd)/d;/* 1 = from behind, staring into the nozzle */let p=this.kind==='ir'?.21*(t.hasAB?.5:1.15)*(asp>.5?.8:1.25):(t.notch?.15:.045);if(Math.random()<p){this.decoy=f;this.lose('decoyed',f);break}}}}
   if(tp&&this.sure&&this.t>.3){/* true lock: swing straight onto the intercept point and keep coming round until it connects */
    const r=_a.copy(tp).sub(this.pos),d=r.length(),cv=Math.max(250,sp-tv.dot(r)/d),tgo=Math.min(d/cv,25);const w=_b.copy(tp).addScaledVector(tv,tgo).sub(this.pos);if(this.kind==='rad'&&d>12000)w.y+=(d-12000)*.05;w.normalize();
    const vh=_c.copy(v).divideScalar(sp),ang=Math.acos(clamp(vh.dot(w),-1,1)),mx=S.g*G0/sp*dt*(d<3000?4:1);if(ang>1e-4){const ax=_d.crossVectors(vh,w);if(ax.lengthSq()<1e-9)ax.set(0,1,0);ax.normalize();v.applyQuaternion(_q.setFromAxisAngle(ax,Math.min(ang,mx)))}v.y+=G0*dt;if(this.t>S.burn&&sp<S.vmin)v.addScaledVector(vh,90*dt)}
   else if(tp&&this.t>.35){const r=_a.copy(tp).sub(this.pos),d=r.length(),vr=_b.copy(tv).sub(v),vc=Math.max(120,-r.dot(vr)/d),om=_c.crossVectors(r,vr).divideScalar(d*d);r.divideScalar(d);
    const a=_d.crossVectors(om,r).multiplyScalar(4.1*vc);/* keep nose on target at launch */if(this.t<2)a.addScaledVector(_c.copy(r).multiplyScalar(sp).sub(v),1.6);a.y+=G0+(this.kind==='rad'&&d>6000&&this.t<9?14:0);
-   const vh=_c.copy(v).divideScalar(sp);a.addScaledVector(vh,-a.dot(vh));const lim=S.g*G0*clamp(rho*sp*sp/240000,.08,1);const L=a.length();if(L>lim)a.multiplyScalar(lim/L);v.addScaledVector(a,dt);v.addScaledVector(vh,-Math.min(L,lim)*.10*dt)}
+   const vh=_c.copy(v).divideScalar(sp);a.addScaledVector(vh,-a.dot(vh));const lim=S.g*G0*clamp(rho*sp*sp/240000,.08,1);const L=a.length();if(L>lim)a.multiplyScalar(lim/L);v.addScaledVector(a,dt);v.addScaledVector(vh,-Math.min(L,lim)*.033*dt)}
   v.y-=G0*dt;const s2=v.length();_c.copy(v).divideScalar(s2);v.addScaledVector(_c,((burning?S.acc:0)-S.c*rho*s2*s2*(burning?.8:1.15))*dt);this.dir.copy(_c);
   this.prev.copy(this.pos);this.pos.addScaledVector(v,dt);
   /* smoke ribbon */
@@ -927,7 +928,7 @@ function simulate(dt){G.time+=dt;uTime.value+=dt;const p=player;if(!p.dead)playe
  PeerJS's public broker only introduces the two browsers; the match itself runs between them.
  Each side owns its own jet. The shooter decides gun hits, the target decides missile hits, so both see what they expect. */
 const NET=(()=>{
- const VER=2,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
+ const VER=3,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
  let peer=null,conn=null,tok=0,seq=0,sendT=0,pingT=0,rtt=.08,lastRx=0,helloT=0,away=false;
  const N={live:false,linked:false,host:false,me:0,them:0,meR:false,themR:false,plane:'f16',rem:null,life:0,rl:-1,lkd:false,over:0,WIN,
   say(t,bad){const e=$('#dmsg');e.textContent=t;e.style.color=bad?'#ff8a78':'';if(t&&state==='menu')$('#fly').scrollIntoView({block:'nearest'})},
