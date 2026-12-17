@@ -633,7 +633,7 @@ const TYPES={
  su27:{name:'Su-27',wv:1.69,hi:2.26,mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:5.47,turn:2.53,pitch:2.25,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77',radW:[35]},
  j15:{name:'J-15',wv:2.03,hi:2.32,mass:23500,S:67.8,mil:150e3,ab:250e3,cd0:.0208,k:.126,roll:3.33,turn:1.97,pitch:1.85,fuel:6400,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'PL-10',radN:'PL-12',radW:[35],irX:1.2},
  /* stealth: others track it inside 3 km and lock it inside 1 km. ms: its own missiles, which never lose a lock except to terrain */
- j20:{name:'J-20A',wv:1.92,hi:1.5,mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:3.6,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:80000,irR:10000,radR:30000,ms:'t',turn:3.04,pitch:2.62,cam:true}};
+ j20:{name:'J-20A',wv:1.92,hi:1.5,mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:3.6,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,det:150000,irR:10000,radR:30000,ms:'t',turn:3.04,pitch:2.62,cam:true}};
 /* which seeker a weapon slot carries: the J-10C has heat-seekers in both */const sk=(T,k)=>T.allIR?'ir':k;
 const sees=(j,t)=>j.team===t.team||j.pos.distanceTo(t.pos)<=Math.min(j.T.det||45000,t.T.stealth?3000:1e9);
 const G0=9.81,PITCH=1.15,_a=V(),_b=V(),_c=V(),_d=V(),_q=new THREE.Quaternion();
@@ -958,7 +958,7 @@ function simulate(dt){G.time+=dt;uTime.value+=dt;const p=player;if(!p.dead)playe
  SEARCH: wide and slow. TWS: narrower and quicker, keeps tracks good enough to fire on without warning the target. DOGFIGHT: short range, locks the first enemy it meets.
  A lock (Tab) holds the beam on one jet. It breaks when the target leaves the radar's view, hides behind terrain, or notches. */
 const RMODE={src:{n:'SEARCH',hw:60*DEG,el:35*DEG,T:2.6,keep:6.5,max:1e9},tws:{n:'TWS',hw:30*DEG,el:25*DEG,T:1.3,keep:3.6,max:1e9},acm:{n:'DOGFIGHT',hw:14*DEG,el:16*DEG,T:.45,keep:1.4,max:10000}},
- RRNG={f16:55e3,j10:55e3,su27:70e3,j15:70e3,j20:80e3},RCODE={f16:'16',j10:'10',su27:'27',j15:'15',j20:'20'};
+ RRNG={f16:55e3,j10:55e3,su27:70e3,j15:70e3,j20:150e3},RCODE={f16:'16',j10:'10',su27:'27',j15:'15',j20:'20'};
 /* a target flying square across the beam, with ground behind it, has no speed of its own to pick out */
 const notched=(a,t)=>{/* true lock: the J-20A's radar is only beaten by terrain */if(a.T.ms)return false;const r=_rr.copy(t.pos).sub(a.pos),d=r.length()||1;return Math.abs(t.vel.dot(r))/d<Math.max(45,.2*t.vel.length())&&t.pos.y<a.pos.y+150};const _rr=V(),_rf=V();
 const RADAR={mode:'src',scale:20,con:new Map(),vis:new Set(),lock:null,q:0,mem:0,why:'',x:-1,dir:1,c:0,ce:0,rwr:[],vt:0,rt:0,lt:0,gci:12,
@@ -969,12 +969,12 @@ const RADAR={mode:'src',scale:20,con:new Map(),vis:new Set(),lock:null,q:0,mem:0
  fresh(j){const c=this.con.get(j);return!!c&&G.time-c.t<RMODE[this.mode].keep},
  track(j){const c=this.con.get(j);return this.fresh(j)&&c.n>=2},
  knows(j){return j===player||j.team===player.team||this.vis.has(j)||this.lock===j||this.fresh(j)},
- hold(j){this.lock=j;this.q=this.mem=0;G.tgt=j;G.lock=0;const d=j.pos.distanceTo(player.pos)/1000;while(d>this.scale&&this.scale<80)this.scale*=2;snd.beep(1500,.05,.09)},
+ hold(j){this.lock=j;this.q=this.mem=0;G.tgt=j;G.lock=0;const d=j.pos.distanceTo(player.pos)/1000;while(d>this.scale&&this.scale<RRNG[player.type]/1000)this.scale*=2;snd.beep(1500,.05,.09)},
  drop(why){if(!this.lock)return;this.lock=null;this.q=this.mem=0;G.lock=0;G.man=0;if(why){G.note('Radar lock lost: '+why);snd.beep(500,.12,.09)}},
  enemies(){return[...this.con.keys()].filter(j=>j.team!==player.team&&!j.dead&&!j.gone&&this.fresh(j))},
  toggle(){if(this.lock){this.drop();G.note('Radar lock off',1);return}const a=_rf.set(0,0,-1).applyQuaternion(camQ);let b=null,bs=-2;for(const j of this.enemies()){const c=_rr.copy(j.pos).sub(player.pos).normalize().dot(a);if(c>bs){bs=c;b=j}}if(b)this.hold(b);else G.note('No radar contact: point your nose at the enemy')},
  next(){const o=['src','tws','acm'];this.lock=null;this.q=this.mem=0;G.lock=0;this.mode=o[(o.indexOf(this.mode)+1)%3];this.con.clear();this.x=-1;G.note({src:'Radar: search, wide and long range',tws:'Radar: track while scan, fires without warning the target',acm:'Radar: dogfight, locks the nearest enemy ahead by itself'}[this.mode],1);snd.beep(1100,.03,.07)},
- zoom(){this.scale=this.scale>=80?10:this.scale*2;snd.beep(900,.02,.06)},
+ zoom(){this.scale=this.scale>=RRNG[player.type]/1000?10:this.scale*2;snd.beep(900,.02,.06)},
  mark(j,a){const o=this.con.get(j),vc=-_rr.copy(j.vel).sub(player.vel).dot(_rf.copy(j.pos).sub(player.pos))/Math.max(1,a.d);if(!o&&j.team!==player.team)snd.beep(2100,.03,.05);this.con.set(j,{t:G.time,n:(o&&G.time-o.t<RMODE[this.mode].keep?o.n:0)+1,az:a.az,d:a.d,h:player.heading,vc})},
  step(dt){const p=player,M=RMODE[this.mode],cam=p.T.cam;for(const j of this.con.keys())if(j.dead||j.gone||!jets.includes(j))this.con.delete(j);
   /* antenna looks along the nose; the J-20A's follows the pilot's view all round */
