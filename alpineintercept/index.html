@@ -466,7 +466,7 @@ function texParts(type,both,add,B){const D=TEX[type],geo=unpack(D),has=k=>D.h[k]
  else if(type==='f22'){
   /* flat nozzles: the upper and lower flap swing together, so the jet can only be pointed up or down */
   M.noz=[[.63,.59,5.6,.36,.8],[-.63,.59,5.6,.36,.8]];M.tv={d:2,y:.59,z:5.47};M.vanes=[['vTop',D.vt],['vBot',D.vb]].map(([k,o])=>[geo(k,o),o]);M.hotZ=4.75;M.eye=[0,1.56,-5.95];M.r=5.2;M.tips=[[6.7],[-6.7]];M.pl=7.2;M.bay=true;
-  M.st=[[1.22,.02,-1.6,0],[-1.22,.02,-1.6,0],...[[.20,-1.2],[.55,-1.45],[.90,-1.2]].flatMap(([x,z])=>[[x,-.15,z,1],[-x,-.15,z,1]])];M.strut=geo('gear');M.tyre=geo('tyre');M.shut=geo('shut');M.lampP=[0,-.45,-4.75];M.gl=1.59;M.gunP=[1.65,1.02,-2.1];M.lights=[[-6.8,.60,2.9],[6.8,.60,2.9],[0,.85,6.6]];
+  M.st=[[1.22,.02,-1.6,0],[-1.22,.02,-1.6,0],...[[.20,-1.2],[.55,-1.45],[.90,-1.2]].flatMap(([x,z])=>[[x,-.15,z,1],[-x,-.15,z,1]])];M.strut=geo('gear');M.tyre=geo('tyre');M.shut=geo('shut');M.lampP=[0,-.45,-4.75];M.dy=.70;M.gl=2.29;M.gunP=[1.65,.32,-2.1];M.lights=[[-6.8,.60,2.9],[6.8,.60,2.9],[0,.85,6.6]];
   M.doors=[];for(const s of[1,-1]){const n=s>0?'L':'R';for(const[k,m,o,r]of[['rad','bay',[s*1.18,-.39,0],s],['ir','up',[s*1.83,.34,0],s*1.1],['ir','lo',[s*1.33,-.31,0],-s*.9]])M.doors.push([k,s,r,()=>[geo(m+n,o),o]])}}
  else if(type==='su57'){
   /* round nozzles on a ball joint: each one points anywhere, on its own */
@@ -625,7 +625,9 @@ function plumeMat(R,L,blue){return new THREE.ShaderMaterial({transparent:true,de
  vec3 c=sum*st/R*.72*p*(.95+.05*sin(uTime*117.+sd));gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b))*.62,0.,.8));}`})}
 
 const LAMP=[0xff1a10,0x18ff50,0xffffff];
-function buildJet(type){const M=jetParts(type),g=new THREE.Group(),tex=M.tex?null:skinMaps(type),E=M.eye,pitOn={value:0},bay={value:V()};
+/* dy: how far a model's own origin sits below the middle of the body. The jet rolls about the middle */
+function buildJet(type){const J=assembleJet(type),d=J.M.dy;if(d)for(const o of J.g.children)o.position.y-=d;return J}
+function assembleJet(type){const M=jetParts(type),g=new THREE.Group(),tex=M.tex?null:skinMaps(type),E=M.eye,pitOn={value:0},bay={value:V()};
  const skin=M.tex?texMat(type,pitOn):new THREE.MeshStandardMaterial({vertexColors:true,roughness:type==='su27'?.56:.54,metalness:.12,side:THREE.DoubleSide,envMapIntensity:.95});
  const Z0=M.mesh?0:M.canS[0][0]+.45,Z1=M.mesh?0:M.canS[M.canS.length-1][0]-.75,tub=M.mesh?'float tk=0.;':`vec2 tb=vec2(vOb.x/.40,(vOb.z-(${((Z0+Z1)/2).toFixed(3)}))/${((Z1-Z0)/2).toFixed(3)});float tk=smoothstep(1.,.93,dot(tb*tb,tb*tb))*step(${(M.canS[3][4]-.12).toFixed(3)},vOb.y);`;
  if(!M.tex){skin.onBeforeCompile=s=>{Object.assign(s.uniforms,{pitOn,bay,mTop:tex.top,mBot:tex.bot,mSide:tex.side});s.vertexShader='attribute vec3 opos;varying vec3 vOb,vOn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOb=opos;vOn=normal;');
@@ -952,7 +954,7 @@ function buildCockpit(){pit=new THREE.Group();const dk=new THREE.MeshStandardMat
  ad(new THREE.PlaneGeometry(.245,.25),0,-.06,-.80,-.42,new THREE.MeshBasicMaterial({color:0x7dffb0,transparent:true,opacity:.035,side:THREE.DoubleSide,depthWrite:false,fog:false}));
  const c=mk(256);mfd=c.getContext('2d');mfdT=new THREE.CanvasTexture(c);mfdT.colorSpace=THREE.SRGBColorSpace;const c2=mk(256);mfd2=c2.getContext('2d');mfdT2=new THREE.CanvasTexture(c2);mfdT2.colorSpace=THREE.SRGBColorSpace;const mm=[mfdT,mfdT2].map(map=>new THREE.MeshBasicMaterial({map,fog:false}));for(const s of[-1,1]){ad(new THREE.BoxGeometry(.21,.21,.02),s*.235,-.47,-.705,-.1,fr);ad(new THREE.PlaneGeometry(.175,.175),s*.235,-.47,-.69,-.1,mm[s<0?0:1])}
  pit.visible=false}
-function attachCockpit(){if(!pit)buildCockpit();pit.position.set(...player.m.M.eye);player.m.g.add(pit);pit.traverse(o=>{o.castShadow=false})}
+function attachCockpit(){if(!pit)buildCockpit();pit.position.set(...player.m.M.eye);pit.position.y-=player.m.M.dy||0;player.m.g.add(pit);pit.traverse(o=>{o.castShadow=false})}
 function drawMFD(){for(const g of[mfd,mfd2]){g.fillStyle='#020c08';g.fillRect(0,0,256,256)}drawScope(mfd,8,8,240);drawRwr(mfd2,128,128,116);mfdT.needsUpdate=mfdT2.needsUpdate=true}
 
 /* ---------- input ---------- */
@@ -1015,7 +1017,7 @@ function updateCamera(dt){const p=player;zoom+=((mouse.r?1:0)-zoom)*Math.min(1,d
   const q=camera.quaternion.copy(c.q).multiply(_q3.setFromEuler(new THREE.Euler(look.y-.10,look.x,0,'YXZ')));c.d=(c.d||8)+((on?8:34)-(c.d||8))*Math.min(1,dt*4);camera.position.copy(c.pos).addScaledVector(_a.set(0,0,-1).applyQuaternion(q),-c.d).addScaledVector(_b.set(0,1,0).applyQuaternion(q),c.d*.26);
   const h=groundH(camera.position.x,camera.position.z)+2;if(camera.position.y<h)camera.position.y=h;camera.fov=lerp(58,24,zoom);camera.updateProjectionMatrix();camera.updateMatrixWorld();if(on)camVel.copy(m.vel);else camVel.set(0,0,0);return}
  if(pit1){const t=_a.set(0,0,-1).applyQuaternion(camQ).applyQuaternion(_q.copy(p.q).conjugate());const y=clamp(Math.atan2(-t.x,-t.z)*.55,-1,1)+look.x,x=clamp(Math.asin(clamp(t.y,-1,1))*.55,-.5,.9)+look.y;
-  camera.quaternion.copy(p.q).multiply(_q2.setFromEuler(new THREE.Euler(x+shakeV.x,y+shakeV.y,shakeV.z,'YXZ')));camera.position.set(0,0,0).fromArray(p.m.M.eye).applyQuaternion(p.q).add(p.pos)}
+  camera.quaternion.copy(p.q).multiply(_q2.setFromEuler(new THREE.Euler(x+shakeV.x,y+shakeV.y,shakeV.z,'YXZ')));camera.position.copy(pit.position).applyQuaternion(p.q).add(p.pos)}
  else{const q=_q2.copy(camQ);if(look.x||look.y)q.multiply(_q3.setFromEuler(new THREE.Euler(look.y,look.x,0,'YXZ')));camera.quaternion.copy(q);const D=(p.m.M.r<5?18:26)+clamp((p.eng-1)*10)*1.6;const f=_a.set(0,0,-1).applyQuaternion(q),u=_b.set(0,1,0).applyQuaternion(q);
   camera.position.copy(p.pos).addScaledVector(f,-D).addScaledVector(u,D*.235).add(shakeV);const h=groundH(camera.position.x,camera.position.z)+2;if(camera.position.y<h)camera.position.y=h}
  camera.fov=lerp(G.view?74:62+clamp((p.eng-1)*10)*4,24,zoom);camera.updateProjectionMatrix();camera.updateMatrixWorld();camVel.copy(p.vel)}
