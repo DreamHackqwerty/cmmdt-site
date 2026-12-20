@@ -108,6 +108,8 @@ THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogRel;\n#endif
 THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogRel=transpose(mat3(viewMatrix))*mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nvarying vec3 vFogRel;\n'+ATMO+'\n#endif';
 THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=aerial(gl_FragColor.rgb,cameraPosition,vFogRel);\n#endif';
+/* Writing depth per pixel stops the graphics chip from skipping hidden ground, so mountains behind mountains were shaded for nothing. LZ gives the same logarithmic depth per corner instead: exact for flat sprites, and within centimetres for small triangles that are not right in front of the camera */
+const LZ=`float lw=gl_Position.w;gl_Position.z=(log2(max(1e-6,1.+lw*LZB))*${(2/Math.log2(500001)).toFixed(8)}-1.)*lw;`,LZV='#define LZB 1.\n#include <common>\n',LZF='#include <common>\n';
 const LDV='#include <common>\n#include <logdepthbuf_pars_vertex>\n',LDF='#include <common>\n#include <logdepthbuf_pars_fragment>\n';
 
 /* ---------- sky ---------- */
@@ -234,7 +236,7 @@ function buildTerrain(){
  flattenRunway();const surfData=buildSurfaceMaps();
  const hT=new THREE.DataTexture(H,HN,HN,THREE.RedFormat,THREE.FloatType);hT.needsUpdate=true;
  const sT=new THREE.DataTexture(surfData,HN,HN);sT.magFilter=THREE.LinearFilter;sT.minFilter=THREE.LinearMipmapLinearFilter;sT.generateMipmaps=true;sT.anisotropy=8;sT.needsUpdate=true;
- const iT=new THREE.CanvasTexture(imgCanvas);iT.flipY=false;iT.colorSpace=THREE.SRGBColorSpace;iT.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());iT.generateMipmaps=true;iT.minFilter=THREE.LinearMipmapLinearFilter;
+ const iT=new THREE.CanvasTexture(imgCanvas);iT.flipY=false;iT.colorSpace=THREE.SRGBColorSpace;iT.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());iT.generateMipmaps=true;iT.minFilter=THREE.LinearMipmapLinearFilter;
  const g=new THREE.InstancedBufferGeometry(),P=[],I=[];for(let j=0;j<=GRID;j++)for(let i=0;i<=GRID;i++)P.push(i,0,j);
  for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++){const a=j*(GRID+1)+i,b=a+1,c=a+GRID+1,d=c+1;I.push(a,c,b,b,c,d)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);nodeAttr=new THREE.InstancedBufferAttribute(new Float32Array(MAXN*4),4);nodeAttr.setUsage(THREE.DynamicDrawUsage);g.setAttribute('node',nodeAttr);
@@ -251,14 +253,16 @@ function buildTerrain(){
   fragmentShader:LDF+ATMO+SURF+`varying vec3 W;varying vec2 uv2;void main(){
    #include <logdepthbuf_fragment>
    gl_FragColor=vec4(shade(W,uv2,cameraPosition,1.),1.);}`}));
+ /* the same ground with depth per corner, pushed back a touch so the runway stays on top: used while the camera is well above the ground */
+ {const m=terrain.material,f=m.clone();f.uniforms=m.uniforms;f.vertexShader=m.vertexShader.replace(LDV,LZV.replace('LZB 1.','LZB 1.0015')).replace('#include <logdepthbuf_vertex>',LZ);f.fragmentShader=m.fragmentShader.replace(LDF,LZF).replace('#include <logdepthbuf_fragment>','');terrain.userData={near:m,far:f}}
  terrain.frustumCulled=false;scene.add(terrain);
  /* distant ring so the horizon is real mountains too */
  const fn=512,FW=FN*256,fp=new Float32Array((fn+1)**2*3),fu=new Float32Array((fn+1)**2*2),fi=[],fm=MPP*16;
  for(let j=0;j<=fn;j++)for(let i=0;i<=fn;i++){const k=j*(fn+1)+i,px=i*FW/fn,pz=j*FW/fn;const x=((px+FX*4096-TX*256/1)*1);
   const wx=(px*16+(FX*16-TX)*256-HN/2)*MPP,wz=(pz*16+(FY*16-TY)*256-HN/2)*MPP;const ins=Math.max(Math.abs(wx),Math.abs(wz))<HALF-200;
   fp[k*3]=wx;fp[k*3+1]=bil(farH,FW,clamp(px-.5,0,FW-2),clamp(pz-.5,0,FW-2))-(ins?260:0);fp[k*3+2]=wz;fu[k*2]=px/FW;fu[k*2+1]=pz/FW;
-  if(i<fn&&j<fn)fi.push(k,k+fn+1,k+1,k+1,k+fn+1,k+fn+2)}
- const fgm=new THREE.BufferGeometry();fgm.setAttribute('position',new THREE.BufferAttribute(fp,3));fgm.setAttribute('uv',new THREE.BufferAttribute(fu,2));fgm.setIndex(fi);fgm.computeVertexNormals();
+  }
+ const fgm=new THREE.BufferGeometry();fgm.setAttribute('position',new THREE.BufferAttribute(fp,3));fgm.setAttribute('uv',new THREE.BufferAttribute(fu,2));for(let j=0;j<fn;j++)for(let i=0;i<fn;i++){const k=j*(fn+1)+i;fi.push(k,k+fn+1,k+1,k+1,k+fn+1,k+fn+2)}fgm.setIndex(fi);fgm.computeVertexNormals();
  const fT=new THREE.CanvasTexture(farCanvas);fT.flipY=false;fT.colorSpace=THREE.SRGBColorSpace;
  const far=new THREE.Mesh(fgm,new THREE.ShaderMaterial({uniforms:{map:{value:fT}},vertexShader:LDV+`varying vec3 W,N;varying vec2 u;void main(){W=position;N=normal;u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
   #include <logdepthbuf_vertex>
@@ -266,11 +270,16 @@ function buildTerrain(){
   #include <logdepthbuf_fragment>
   if(max(abs(W.x),abs(W.z))<${(HALF-60).toFixed(1)})discard;
   vec3 a=texture2D(map,u).rgb*1.75;vec3 c=a*(vec3(2.35,2.08,1.72)*max(dot(normalize(N),SUN),0.)+vec3(.31,.39,.52));gl_FragColor=vec4(aerial(c,cameraPosition,W-cameraPosition),1.);}`}));
- far.frustumCulled=false;scene.add(far);
+ /* cut into tiles so only those in view are drawn, without the part the detailed map covers. Only tiles along the map's edge need the per-pixel cut-out */
+ {const edge=far.material,open=edge.clone();open.uniforms=edge.uniforms;open.vertexShader=edge.vertexShader.replace(LDV,LZV).replace('#include <logdepthbuf_vertex>',LZ);open.fragmentShader=edge.fragmentShader.replace(LDF,LZF).replace('#include <logdepthbuf_fragment>','').replace(/if\(max[^;]*discard;/,'');
+  const TS=32,lim=HALF-60,IN=k=>Math.max(Math.abs(fp[k*3]),Math.abs(fp[k*3+2]))<lim;for(let tj=0;tj<fn;tj+=TS)for(let ti=0;ti<fn;ti+=TS){const A=[],B=[],bx=new THREE.Box3(),v=V();
+   for(let j=tj;j<tj+TS;j++)for(let i=ti;i<ti+TS;i++){const a=j*(fn+1)+i,q=[a,a+fn+1,a+1,a+1,a+fn+1,a+fn+2],n=[a,a+1,a+fn+1,a+fn+2].filter(IN).length;if(n===4)continue;(n?B:A).push(...q);for(const k of q)bx.expandByPoint(v.fromArray(fp,k*3))}
+   for(const[L,m]of[[A,open],[B,edge]])if(L.length){const g=new THREE.BufferGeometry();for(const n of['position','normal','uv'])g.setAttribute(n,fgm.attributes[n]);g.setIndex(L);g.boundingBox=bx.clone();g.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());const o=new THREE.Mesh(g,m);o.matrixAutoUpdate=false;scene.add(o)}}}
  buildAirbase();buildTowns();buildTrees();buildClouds();
 }
 const frustum=new THREE.Frustum(),_m4=new THREE.Matrix4(),_box=new THREE.Box3();
-function selectNodes(){_m4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(_m4);
+function selectNodes(){const agl=camera.position.y-groundH(camera.position.x,camera.position.z),U=terrain.userData;if(agl>280)terrain.material=U.far;else if(agl<230)terrain.material=U.near;
+ _m4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(_m4);
  const cx=camera.position.x,cz=camera.position.z,hi=Math.max(0,camera.position.y-4500),A=nodeAttr.array;let n=0;
  const rec=(i,j,size,L)=>{const s=size*MPP,x=(i+.5-HN/2)*MPP,z=(j+.5-HN/2)*MPP;_box.min.set(x,100,z);_box.max.set(x+s,4500,z+s);if(!frustum.intersectsBox(_box))return;
   const dx=Math.max(x-cx,0,cx-x-s),dz=Math.max(z-cz,0,cz-z-s),d=Math.max(Math.hypot(dx,dz),hi);
@@ -309,12 +318,9 @@ function buildTrees(){const g=new THREE.InstancedBufferGeometry(),P=[],C=[];
  const cone=(y0,y1,r,n,c0,c1)=>{for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;P.push(0,y1,0,Math.cos(b)*r,y0,Math.sin(b)*r,Math.cos(a)*r,y0,Math.sin(a)*r);C.push(c1,c0,c0)}};
  cone(.06,.62,.21,6,.42,.95);cone(.4,1,.14,6,.6,1.25);
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('sh',new THREE.Float32BufferAttribute(C,1));treeAttr=new THREE.InstancedBufferAttribute(new Float32Array(TMAX*4),4);treeAttr.setUsage(THREE.DynamicDrawUsage);g.setAttribute('inst',treeAttr);g.instanceCount=0;
- treeMesh=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:LDV+`attribute vec4 inst;attribute float sh;varying vec3 W,C;void main(){float d=distance(inst.xz,cameraPosition.xz);float s=inst.w*smoothstep(${TR}.,${TR-700}.,d);
+ treeMesh=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:LZV+`attribute vec4 inst;attribute float sh;varying vec3 W,C;void main(){float d=distance(inst.xz,cameraPosition.xz);float s=inst.w*smoothstep(${TR}.,${TR-700}.,d);
   W=inst.xyz+position*s;vec3 n=normalize(vec3(position.x,.12,position.z)+.0001);float h=fract(inst.x*.137+inst.z*.071);float nl=max(dot(n,normalize(SUN*vec3(1.,.5,1.))),0.);
-  C=mix(vec3(.030,.058,.026),vec3(.062,.092,.036),h)*sh*(vec3(.50,.56,.60)+vec3(2.2,2.,1.6)*nl);gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);
-  #include <logdepthbuf_vertex>
-  }`.replace('attribute vec4',ATMO+'attribute vec4'),fragmentShader:LDF+ATMO+`varying vec3 W,C;void main(){
-  #include <logdepthbuf_fragment>
+  C=mix(vec3(.030,.058,.026),vec3(.062,.092,.036),h)*sh*(vec3(.50,.56,.60)+vec3(2.2,2.,1.6)*nl);gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);${LZ}}`.replace('attribute vec4',ATMO+'attribute vec4'),fragmentShader:LZF+ATMO+`varying vec3 W,C;void main(){
   gl_FragColor=vec4(aerial(C,cameraPosition,W-cameraPosition),1.);}`}));
  treeMesh.frustumCulled=false;scene.add(treeMesh)}
 function treesIn(ci,cj){const key=ci+','+cj;let r=treeCache.get(key);if(r)return r;let s=(ci*73856093^cj*19349663)>>>0;const R=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;const o=[];
@@ -336,12 +342,10 @@ function buildClouds(){const L=[];for(let i=0;i<85;i++){const x=rnd(-HALF*1.5,HA
   for(let j=0;j<n;j++){const t=rnd(6.28),r=Math.sqrt(rnd())*w,k=1-r/w,h=rnd(0,1)*k;L.push([x+Math.cos(t)*r,y+h*w*.42,z+Math.sin(t)*r*.7,lerp(260,620,k)*rnd(.8,1.2),rnd(6.28),.35+.65*h])}}
  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
  const A=new THREE.InstancedBufferAttribute(new Float32Array(L.length*4),4),B=new THREE.InstancedBufferAttribute(new Float32Array(L.length*2),2);g.setAttribute('a',A);g.setAttribute('b',B);g.instanceCount=L.length;
- const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:puffTex}},vertexShader:LDV+`attribute vec4 a;attribute vec2 b;varying vec2 u;varying vec3 W;varying float h,f;void main(){
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:puffTex}},vertexShader:LZV+`attribute vec4 a;attribute vec2 b;varying vec2 u;varying vec3 W;varying float h,f;void main(){
   vec4 c=viewMatrix*vec4(a.xyz,1.);float s=sin(b.x),k=cos(b.x);vec2 p=mat2(k,s,-s,k)*position.xy;vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;c.xyz+=vec3(p*a.w,0.);u=position.xy*.5+.5;W=a.xyz;h=b.y+dot(normalize(vec3(p,.4)),up)*.35;
-  f=smoothstep(150.,900.,length(c.xyz));gl_Position=projectionMatrix*c;
-  #include <logdepthbuf_vertex>
-  }`,fragmentShader:LDF+ATMO+`uniform sampler2D t;varying vec2 u;varying vec3 W;varying float h,f;void main(){
-  #include <logdepthbuf_fragment>
+  f=smoothstep(150.,900.,length(c.xyz));gl_Position=projectionMatrix*c;${LZ}
+  }`,fragmentShader:LZF+ATMO+`uniform sampler2D t;varying vec2 u;varying vec3 W;varying float h,f;void main(){
   vec4 x=texture2D(t,u);vec3 r=W-cameraPosition;float s=pow(max(dot(normalize(r),SUN),0.),8.);
   vec3 c=mix(vec3(.50,.57,.68),vec3(1.28,1.23,1.16),clamp(h,0.,1.))*x.r+vec3(.5,.42,.3)*s*(1.-x.a);gl_FragColor=vec4(aerial(c,cameraPosition,r),x.a*.62*f);}`}));
  m.frustumCulled=false;m.renderOrder=1;scene.add(m);clouds={L,A,B,t:0,m};sortClouds()}
@@ -354,13 +358,11 @@ const PN=16000,PA={};let pHead=0,pDirty=0;
  for(let i=0;i<PN;i++){PA.aP.array[i*4+3]=-1e6;PA.aV.array[i*4+3]=1}g.instanceCount=PN;
  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,uniforms:{t:{value:puffTex},uTime},
  /* aS: size0,size1,drag,additive  aC: rgb,alpha */
- vertexShader:LDV+`attribute vec4 aP,aV,aS,aC;uniform float uTime;varying vec2 u;varying vec4 C;varying vec3 W;varying float add;void main(){float t=uTime-aP.w,k=t/aV.w;
+ vertexShader:LZV+`attribute vec4 aP,aV,aS,aC;uniform float uTime;varying vec2 u;varying vec4 C;varying vec3 W;varying float add;void main(){float t=uTime-aP.w,k=t/aV.w;
   if(t<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
   float dr=max(aS.z,.001);vec3 p=aP.xyz+aV.xyz*(1.-exp(-dr*t))/dr;p.y+=mix(.6,0.,step(.5,aS.w))*t;float s=mix(aS.x,aS.y,pow(k,.55));float r=aP.w*37.+k*.5;
-  vec4 c=viewMatrix*vec4(p,1.);vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy;c.xy+=q*s;add=aS.w;u=position.xy*.5+.5;W=p;float fd=smoothstep(0.,.04,k)*pow(1.-k,1.3)*smoothstep(1.5,9.,-c.z+s);C=vec4(aC.rgb,aC.a*fd);gl_Position=projectionMatrix*c;
-  #include <logdepthbuf_vertex>
-  }`,fragmentShader:LDF+ATMO+`uniform sampler2D t;varying vec2 u;varying vec4 C;varying vec3 W;varying float add;void main(){
-  #include <logdepthbuf_fragment>
+  vec4 c=viewMatrix*vec4(p,1.);vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy;c.xy+=q*s;add=aS.w;u=position.xy*.5+.5;W=p;float fd=smoothstep(0.,.04,k)*pow(1.-k,1.3)*smoothstep(1.5,9.,-c.z+s);C=vec4(aC.rgb,aC.a*fd);gl_Position=projectionMatrix*c;${LZ}
+  }`,fragmentShader:LZF+ATMO+`uniform sampler2D t;varying vec2 u;varying vec4 C;varying vec3 W;varying float add;void main(){
   vec4 x=texture2D(t,u);float a=x.a*C.a;vec3 c=C.rgb*x.r;if(add<.5)c=aerial(c,cameraPosition,W-cameraPosition);gl_FragColor=vec4(c*a,a*(1.-add));}`}));
  m.frustumCulled=false;m.renderOrder=3;scene.add(m)}
 function puff(x,y,z,vx,vy,vz,life,s0,s1,drag,add,r,g,b,a){const i=pHead*4;PA.aP.array.set([x,y,z,uTime.value],i);PA.aV.array.set([vx,vy,vz,life],i);PA.aS.array.set([s0,s1,drag,add],i);PA.aC.array.set([r,g,b,a],i);pHead=(pHead+1)%PN;pDirty++}
@@ -626,7 +628,13 @@ function plumeMat(R,L,blue){return new THREE.ShaderMaterial({transparent:true,de
 
 const LAMP=[0xff1a10,0x18ff50,0xffffff];
 /* dy: how far a model's own origin sits below the middle of the body. The jet rolls about the middle */
-function buildJet(type){const J=assembleJet(type),d=J.M.dy;if(d)for(const o of J.g.children)o.position.y-=d;return J}
+/* far-away jets: corners closer together than about a hand's width count as one, which drops most triangles of something a few pixels wide */
+const LODD=1100,lodOf=g=>{if(g.userData.lod!==undefined)return g.userData.lod;const P=g.attributes.position,I=g.index,n=I?I.count:P.count;if(n<1500||g.morphAttributes.position)return g.userData.lod=null;
+ const m=new Map(),r=new Uint32Array(P.count);for(let i=0;i<P.count;i++){const k=(Math.round(P.getX(i)/.24)+500)*4e6+(Math.round(P.getY(i)/.16)+500)*2000+Math.round(P.getZ(i)/.34)+500;let v=m.get(k);if(v===undefined)m.set(k,v=i);r[i]=v}
+ const o=[],S=new Set();for(let i=0;i<n;i+=3){const a=r[I?I.getX(i):i],b=r[I?I.getX(i+1):i+1],c=r[I?I.getX(i+2):i+2];if(a===b||b===c||a===c)continue;const lo=Math.min(a,b,c),hi=Math.max(a,b,c),k=(lo*131072+a+b+c-lo-hi)*131072+hi;if(S.has(k))continue;S.add(k);o.push(a,b,c)}
+ const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(o);if(!g.boundingSphere)g.computeBoundingSphere();q.boundingSphere=g.boundingSphere;return g.userData.lod=q};
+/* small parts nobody can see from a kilometre away */const setLod=(J,d)=>{const on=d>(J.lod?LODD*.9:LODD);if(on===!!J.lod)return;J.lod=on;J.g.traverse(m=>{if(!m.isMesh)return;const u=m.userData;if(on){u.full=m.geometry;const q=lodOf(m.geometry);if(q)m.geometry=q}else if(u.full)m.geometry=u.full});for(const m of J.small)m.layers.set(on?31:0)};
+function buildJet(type){const J=assembleJet(type),d=J.M.dy;if(d)for(const o of J.g.children)o.position.y-=d;J.small=[...J.pilot,...J.stores,...Object.values(J.bays)];J.gear.traverse(o=>{if(o.isMesh)J.small.push(o)});return J}
 function assembleJet(type){const M=jetParts(type),g=new THREE.Group(),tex=M.tex?null:skinMaps(type),E=M.eye,pitOn={value:0},bay={value:V()};
  const skin=M.tex?texMat(type,pitOn):new THREE.MeshStandardMaterial({vertexColors:true,roughness:type==='su27'?.56:.54,metalness:.12,side:THREE.DoubleSide,envMapIntensity:.95});
  const Z0=M.mesh?0:M.canS[0][0]+.45,Z1=M.mesh?0:M.canS[M.canS.length-1][0]-.75,tub=M.mesh?'float tk=0.;':`vec2 tb=vec2(vOb.x/.40,(vOb.z-(${((Z0+Z1)/2).toFixed(3)}))/${((Z1-Z0)/2).toFixed(3)});float tk=smoothstep(1.,.93,dot(tb*tb,tb*tb))*step(${(M.canS[3][4]-.12).toFixed(3)},vOb.y);`;
@@ -669,20 +677,20 @@ function assembleJet(type){const M=jetParts(type),g=new THREE.Group(),tex=M.tex?
 const lampGeo=new THREE.SphereGeometry(.055,8,6);
 const glowTex=(()=>{const c=mk(128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.42)');r.addColorStop(.5,'rgba(255,255,255,.09)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t})();
 /* ---------- flight model ---------- */
-/* wv scales drag past the speed of sound and hi the afterburner up high: fitted to published top speeds near the ground and at 11 km */
+/* wv scales drag past the speed of sound and hi the afterburner up high: fitted to published top speeds near the ground and at 11 km. sc scales dry thrust up high near and past the speed of sound: the F-22A (Mach 1.76), Rafale C (1.4) and Su-57 (1.3) stay supersonic without afterburner, the others drop just below it */
 /* turn multiplies lift, pitch is the nose rate in rad/s: set for a half turn at 900 km/h in about 7 s (F-16C), 6 s (J-10), 5 s (J-15), 4 s (Su-27) and 3.5 s (J-20A) */
 const TYPES={
- f16:{name:'F-16C',wv:2.02,hi:1.34,mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:2.87,turn:1.43,pitch:1.46,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,bmb:2,irN:'AIM-9M',radN:'AIM-120',bmbN:'GBU-12'},
- j10:{name:'J-10',wv:1.61,hi:1.18,mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:3,turn:1.6,pitch:1.58,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:4,rad:2,irN:'PL-8',radN:'PL-12',radW:[35],irX:.85},
- su27:{name:'Su-27',wv:1.69,hi:2.26,mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:5.47,turn:2.53,pitch:2.25,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77',radW:[35]},
- j15:{name:'J-15T',wv:2.03,hi:2.32,mass:23500,S:67.8,mil:150e3,ab:250e3,cd0:.0208,k:.126,roll:3.33,turn:1.97,pitch:1.85,fuel:6400,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'PL-10',radN:'PL-12',radW:[35],irX:1.2},
+ f16:{name:'F-16C',wv:1.94,hi:1.28,sc:0.45,mass:11600,S:27.9,mil:79e3,ab:131e3,cd0:.0185,k:.112,roll:2.87,turn:1.43,pitch:1.46,fuel:3200,burn:[.9,5.6],gun:{n:511,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:4,rad:2,bmb:2,irN:'AIM-9M',radN:'AIM-120',bmbN:'GBU-12'},
+ j10:{name:'J-10',wv:1.33,hi:1.01,sc:0.50,mass:12600,S:37,mil:88e3,ab:142e3,cd0:.0205,k:.122,roll:3,turn:1.6,pitch:1.58,fuel:3700,burn:[1,6],gun:{n:220,rpm:3000,v:730,dmg:17,cal:'23 mm'},ir:4,rad:2,irN:'PL-8',radN:'PL-12',radW:[35],irX:.85},
+ su27:{name:'Su-27',wv:1.62,hi:2.19,sc:0.49,mass:22500,S:62,mil:152e3,ab:246e3,cd0:.0205,k:.128,roll:5.47,turn:2.53,pitch:2.25,fuel:6200,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'R-73',radN:'R-77',radW:[35]},
+ j15:{name:'J-15T',wv:2.07,hi:2.34,sc:0.60,mass:23500,S:67.8,mil:150e3,ab:250e3,cd0:.0208,k:.126,roll:3.33,turn:1.97,pitch:1.85,fuel:6400,burn:[1.7,10],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:4,rad:4,irN:'PL-10',radN:'PL-12',radW:[35],irX:1.2},
  /* stealth: others track it inside trk metres and lock it inside lkm. tv: thrust vectoring, 2 = up and down only, 3 = every direction. irS 't': heat-seekers with a true lock */
- f22:{name:'F-22A',wv:1.72,hi:1.95,mass:27000,S:78,mil:232e3,ab:312e3,cd0:.0172,k:.120,roll:3.8,turn:2.95,pitch:2.5,fuel:8200,burn:[2.1,11],gun:{n:480,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:2,rad:6,irN:'AIM-9X',radN:'AIM-120',stealth:true,trk:4500,lkm:1500,det:120000,irR:8000,irS:'t',tv:2},
- su57:{name:'Su-57',wv:1.75,hi:1.6,mass:26500,S:78.8,mil:176e3,ab:294e3,cd0:.0176,k:.122,roll:4.4,turn:2.95,pitch:2.5,fuel:10300,burn:[2,11],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:2,rad:4,irN:'R-74M2',radN:'R-77M',stealth:true,trk:8000,lkm:3000,det:100000,irX:1.2,tv:3},
- f35:{name:'F-35A',wv:2.5,hi:1.15,mass:21500,S:42.7,mil:125e3,ab:191e3,cd0:.0185,k:.118,roll:3.4,turn:2.25,pitch:1.98,fuel:8200,burn:[1.3,7.5],gun:{n:181,rpm:3300,v:1040,dmg:16,cal:'25 mm'},ir:2,rad:2,bmb:2,irN:'AIM-9X',radN:'AIM-120',bmbN:'GBU-12',stealth:true,trk:6000,lkm:2000,det:120000,irR:8000,irS:'t',xir:true},
- raf:{name:'Rafale C',wv:1.9,hi:1.62,mass:14800,S:45.7,mil:100e3,ab:151e3,cd0:.0190,k:.118,roll:4.2,turn:1.9,pitch:1.9,fuel:4700,burn:[1.2,7],gun:{n:125,rpm:2500,v:1025,dmg:30,cal:'30 mm'},ir:0,rad:2,bmb:6,irN:'',radN:'Meteor',bmbN:'AASM',radS:'m',radR:30000},
+ f22:{name:'F-22A',wv:1.55,hi:0.99,sc:2.44,mass:27000,S:78,mil:232e3,ab:312e3,cd0:.0172,k:.120,roll:3.8,turn:2.95,pitch:2.5,fuel:8200,burn:[2.1,11],gun:{n:480,rpm:6000,v:1050,dmg:9,cal:'20 mm'},ir:2,rad:6,irN:'AIM-9X',radN:'AIM-120',stealth:true,trk:4500,lkm:1500,det:120000,irR:8000,irS:'t',tv:2},
+ su57:{name:'Su-57',wv:1.80,hi:1.16,sc:2.04,mass:26500,S:78.8,mil:176e3,ab:294e3,cd0:.0176,k:.122,roll:4.4,turn:2.95,pitch:2.5,fuel:10300,burn:[2,11],gun:{n:150,rpm:1500,v:870,dmg:30,cal:'30 mm'},ir:2,rad:4,irN:'R-74M2',radN:'R-77M',stealth:true,trk:8000,lkm:3000,det:100000,irX:1.2,tv:3},
+ f35:{name:'F-35A',wv:2.96,hi:1.31,sc:0.48,mass:21500,S:42.7,mil:125e3,ab:191e3,cd0:.0185,k:.118,roll:3.4,turn:2.25,pitch:1.98,fuel:8200,burn:[1.3,7.5],gun:{n:181,rpm:3300,v:1040,dmg:16,cal:'25 mm'},ir:2,rad:2,bmb:2,irN:'AIM-9X',radN:'AIM-120',bmbN:'GBU-12',stealth:true,trk:6000,lkm:2000,det:120000,irR:8000,irS:'t',xir:true},
+ raf:{name:'Rafale C',wv:1.29,hi:0.63,sc:2.01,mass:14800,S:45.7,mil:100e3,ab:151e3,cd0:.0190,k:.118,roll:4.2,turn:1.9,pitch:1.9,fuel:4700,burn:[1.2,7],gun:{n:125,rpm:2500,v:1025,dmg:30,cal:'30 mm'},ir:0,rad:2,bmb:6,irN:'',radN:'Meteor',bmbN:'AASM',radS:'m',radR:30000},
  /* J-20A: others track it inside 3 km and lock it inside 1 km. ms: its own missiles, which never lose a lock except to terrain */
- j20:{name:'J-20A',wv:1.92,hi:1.5,mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:3.6,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,trk:3000,lkm:1000,det:150000,irR:10000,radR:30000,ms:'t',turn:3.04,pitch:2.62,cam:true}};
+ j20:{name:'J-20A',wv:1.92,hi:1.49,sc:1.00,mass:26000,S:73,mil:182e3,ab:296e3,cd0:.0170,k:.122,roll:3.6,fuel:9500,burn:[1.9,11],gun:null,ir:2,rad:4,irN:'PL-10',radN:'PL-20',stealth:true,trk:3000,lkm:1000,det:150000,irR:10000,radR:30000,ms:'t',turn:3.04,pitch:2.62,cam:true}};
 /* which seeker a weapon slot carries: the J-10C has heat-seekers in both */const sk=(T,k)=>T.allIR?'ir':k;
 const sees=(j,t)=>j.team===t.team||j.pos.distanceTo(t.pos)<=Math.min(j.T.det||45000,t.T.trk||1e9);
 /* bombs share the belly bay with the radar missiles */const bk=k=>k==='ir'?'ir':'rad';
@@ -702,7 +710,7 @@ class Jet{
   const q=.5*rho*V0*V0,qS=q*T.S,auth=clamp(q/9000,.02,1);
   /* engine: 0..1 dry, 1..1.1 afterburner */
   const tgt=this.fuel>0?this.thr:0;this.eng+=clamp(tgt-this.eng,-dt*.45,dt*.38);
-  const dry=T.mil*Math.min(1,this.eng)*Math.pow(rr,.78)*(1-.12*this.mach),wet=this.eng>1?(T.ab*(1+.24*Math.min(this.mach,1.8))-T.mil*(1-.12*this.mach))*Math.pow(rr,.72)*clamp((this.eng-1)*10)*lerp(1,T.hi,sstep(4000,11000,y)*sstep(.9,1.5,this.mach)):0;
+  const up=sstep(4000,11000,y),sc=lerp(1,lerp(T.sc,Math.max(1,T.sc),clamp((this.eng-1)*10)),up*sstep(.75,.92,this.mach)),dry=T.mil*Math.min(1,this.eng)*Math.pow(rr,.78)*(1-.12*this.mach)*sc,wet=this.eng>1?(T.ab*(1+.24*Math.min(this.mach,1.8))-T.mil*(1-.12*this.mach))*Math.pow(rr,.72)*clamp((this.eng-1)*10)*lerp(1,T.hi,up*sstep(.9,1.5,this.mach)):0;
   const hurt=this.hp<35?.72:1,thrust=this.fuel>0?(dry+wet)*hurt:0;this.fuel=Math.max(0,this.fuel-dt*(lerp(.18,T.burn[0],Math.min(1,this.eng))+clamp((this.eng-1)*10)*T.burn[1]));
   /* aero */
   const TL=T.turn||1,qL=qS*TL,PR=T.pitch||PITCH,CLM=1.78,CLa=4.5,aa=this.alpha,st=Math.abs(aa)>.47?Math.max(.35,1-(Math.abs(aa)-.47)*1.9):1;let CL=CLM*Math.tanh(aa*CLa/CLM)*st;if(Math.abs(aa)>1.57)CL=0;
@@ -760,7 +768,7 @@ class Jet{
     if(a>.05)for(const[x]of this.m.M.tips){const o=_c.copy(this.right).multiplyScalar(x).addScaledVector(this.vel,-dt*u).addScaledVector(this.fwd,-2).add(p);puff(o.x,o.y,o.z,0,0,0,.35+a*1.0,.16,.55,1,0,.95,.97,1,a*.42)}
     if(con)puff(p.x-this.vel.x*dt*u-this.fwd.x*22,p.y-this.vel.y*dt*u-this.fwd.y*22,p.z-this.vel.z*dt*u-this.fwd.z*22,0,0,0,9,1.2,5,1,0,.95,.97,1,con)}
    if(g>6.5&&this.ias>150&&d<1500&&Math.random()<dt*130){const o=_c.copy(p).addScaledVector(this.right,rnd(-2.6,2.6)).addScaledVector(this.up,.5);puff(o.x,o.y,o.z,this.vel.x*.93,this.vel.y*.93,this.vel.z*.93,.16,.7,1.9,.5,0,.95,.97,1,clamp((g-6.5)/3)*.35)}}}
- sync(){const J=this.m,g=J.g;g.position.copy(this.pos);g.quaternion.copy(this.q);if(this.dead)return;const c=this.ctl;
+ sync(){const J=this.m,g=J.g;g.position.copy(this.pos);g.quaternion.copy(this.q);setLod(J,this===player?0:this.pos.distanceTo(camera.position)*camera.fov/65);if(this.dead)return;const c=this.ctl;
   const e=Math.min(.35,dtG*9);for(const f of J.flaps){const t=clamp(-c.r*f.userData.s*.35*-1+c.p*-.08+(this.gearK*.3),-.5,.5);f.userData.a+=(t-f.userData.a)*e;f.quaternion.setFromAxisAngle(f.userData.ax,f.userData.a)}
   for(const s of J.stabs){const t=clamp(c.p*.36-this.alpha*.25-c.r*s.userData.s*-.1,-.4,.4);s.rotation.x+=(t-s.rotation.x)*e}for(const r of J.ruds){const t=-c.y*.3+this.brakeK*.35*r.userData.s*(J.ruds.length>1?1:0),u=r.userData;if(u.ax){u.a=(u.a||0)+(t-(u.a||0))*e;r.quaternion.setFromAxisAngle(u.ax,u.a)}else r.rotation.y+=(t-r.rotation.y)*e}
   J.gear.visible=this.gearK>.02;if(J.shut)J.shut.visible=!J.gear.visible;J.gear.scale.y=Math.max(.05,this.gearK);const ab=this.fuel>0?clamp((this.eng-1)*10):0,h=Math.min(1,this.eng);
@@ -801,12 +809,15 @@ const NFL=24;/* flares per jet, dropped in pairs */
 const MS={ir:{acc:255,burn:3,c:6.2e-5,g:100,life:20,fov:.5,fuse:9,dmg:130},rad:{acc:150,burn:8,c:3.6e-5,g:84,life:46,fov:.9,fuse:11,dmg:150},
  tir:{acc:260,burn:4,c:3.5e-5,g:75,life:45,fuse:12,dmg:999,vmin:620},trad:{acc:150,burn:11,c:1.1e-5,g:65,life:150,fuse:14,dmg:999,vmin:900},
  /* Meteor: a ramjet keeps pushing long after a rocket has burnt out */mrad:{acc:120,burn:26,c:3.6e-5,g:84,life:60,fov:.9,fuse:11,dmg:150}};
+/* motor thrust in m/s2, set so that each missile fired at Mach 0.9 and 11 km peaks at its published speed; thicker air lower down makes it slower.
+ Mach 2.5: AIM-9M, AIM-9X, R-73, R-74M2. 3.5: PL-8. 4: PL-10, AIM-120, R-77, PL-12, Meteor. 5: R-77M, and PL-20, which has no published figure and takes the PL-15's */
+const MACC={'AIM-9M':162,'R-73':162,'R-74M2':162,'PL-8':264,'PL-10':316,'AIM-9X':121,'AIM-120':121,'R-77':121,'R-77M':161,'PL-12':121,'PL-20':114};MS.mrad.mach=4.2;
 function irRange(j,t){const asp=_a.copy(t.pos).sub(j.pos).normalize().dot(t.fwd);return lerp(3000,6200,asp*.5+.5)*(t.hasAB?1.4:1)}
 const _cf=V(),camFwd=()=>_cf.set(0,0,-1).applyQuaternion(G.mc?camQ:camera.quaternion);
 function canLock(j,t,k,wide){if(!t||t.dead||t.gone)return false;const r=_b.copy(t.pos).sub(j.pos),d=r.length(),c=r.dot(j.fwd)/d;/* camera cueing: the PL-20 looks where the player looks, whatever the nose is doing */if(j.T.cam&&j.isPlayer&&k==='rad'){if(r.dot(camFwd())/d<Math.cos(wide?.85:.7))return false}else if(c<Math.cos(sk(j.T,k)==='ir'?(wide?.72:.36):(wide?1.05:.8)))return false;if(!j.isPlayer&&k==='rad'&&notched(j,t))return false;if(t.unit&&t.onGround){/* ground targets: fixed reach, sighted a few metres above the ground they stand on */if(d>(k==='ir'?Math.max(6000,j.T.irR||0):Math.min(10000,j.T.radR||22000)))return false;return losClear(j.pos,aimAt(t))}if(d>Math.min(sk(j.T,k)==='ir'?j.T[k+'R']||irRange(j,t)*(j.T[k+'X']||1):j.T.radR||22000,t.T.lkm||1e9))return false;return losClear(j.pos,t.pos)}
 const _at=V(),aimAt=t=>t.unit&&t.onGround?_at.copy(t.pos).setY(t.pos.y+9):t.pos;
 class Missile{
- constructor(j,t,kind){const S0=MS[(j.T[kind+'S']||j.T.ms||'')+sk(j.T,kind)],wk=j.T[kind+'W'],/* wk: a weaker missile, [turn limit in g] */S=wk?{...S0,g:wk[0]}:S0;this.sk=sk(j.T,kind);j[kind]--;const st=j.m.stores.filter(s=>s.userData.k===kind)[j[kind]]||j.m.stores[0];const p=V().copy(st.position).applyQuaternion(j.q).add(j.pos).addScaledVector(j.up,-.6);if(j.bay)j.bay.t[kind]=Math.max(j.bay.t[kind],.9);
+ constructor(j,t,kind){const S0=MS[(j.T[kind+'S']||j.T.ms||'')+sk(j.T,kind)],wk=j.T[kind+'W'],/* wk: a weaker missile, [turn limit in g] */nm=j.T[kind+'N'],S={...S0,...(wk?{g:wk[0]}:{}),...(MACC[nm]?{acc:S0===MS.tir&&nm==='PL-10'?235:MACC[nm]}:{})};this.sk=sk(j.T,kind);j[kind]--;const st=j.m.stores.filter(s=>s.userData.k===kind)[j[kind]]||j.m.stores[0];const p=V().copy(st.position).applyQuaternion(j.q).add(j.pos).addScaledVector(j.up,-.6);if(j.bay)j.bay.t[kind]=Math.max(j.bay.t[kind],.9);
   Object.assign(this,{S,kind,j,sure:!!S.vmin,team:j.team,tgt:t,decoy:null,pos:p,vel:V().copy(j.vel).addScaledVector(j.up,-5),dir:V().copy(j.fwd),t:0,seen:new Set(),losT:0,lost:0,prev:V().copy(p),tr:0,min:1e9,rnd:rnd(6)});
   this.mesh=new THREE.Mesh(misGeo[j.type][kind],matMissile);scene.add(this.mesh);this.glow=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:new THREE.Color(9,5,2),fog:false}));this.glow.position.z=kind==='ir'?1.55:1.9;this.mesh.add(this.glow);missiles.push(this);t.incoming.push(this);snd.missile(p,j.isPlayer);if(j.isPlayer)G.fired++}
  step(dt){this.t+=dt;const S=this.S,v=this.vel,sp=v.length();const burning=this.t>.18&&this.t<S.burn+.18;this.burning=burning;
@@ -824,7 +835,7 @@ class Missile{
   else if(tp&&this.t>.35){const r=_a.copy(tp).sub(this.pos),d=r.length(),vr=_b.copy(tv).sub(v),vc=Math.max(120,-r.dot(vr)/d),om=_c.crossVectors(r,vr).divideScalar(d*d);r.divideScalar(d);
    const a=_d.crossVectors(om,r).multiplyScalar(4.1*vc);/* keep nose on target at launch */if(this.t<2)a.addScaledVector(_c.copy(r).multiplyScalar(sp).sub(v),1.6);a.y+=G0+(this.sk==='rad'&&d>6000&&this.t<9?14:0);
    const vh=_c.copy(v).divideScalar(sp);a.addScaledVector(vh,-a.dot(vh));const lim=S.g*G0*clamp(rho*sp*sp/240000,.08,1);const L=a.length();if(L>lim)a.multiplyScalar(lim/L);v.addScaledVector(a,dt);v.addScaledVector(vh,-Math.min(L,lim)*.033*dt)}
-  v.y-=G0*dt;const s2=v.length();_c.copy(v).divideScalar(s2);v.addScaledVector(_c,((burning?S.acc:0)-S.c*rho*s2*s2*(burning?.8:1.15))*dt);this.dir.copy(_c);
+  v.y-=G0*dt;const s2=v.length();_c.copy(v).divideScalar(s2);v.addScaledVector(_c,((burning&&!(S.mach&&s2>S.mach*(340-.0038*this.pos.y)*(1-.15*rho))?S.acc:0)-S.c*rho*s2*s2*(burning?.8:1.15))*dt);this.dir.copy(_c);
   this.prev.copy(this.pos);this.pos.addScaledVector(v,dt);
   /* smoke ribbon */
   const step=burning?4.5:16;this.tr+=s2*dt/step;const n=Math.min(40,this.tr|0);this.tr-=n;for(let i=0;i<n;i++){const u=i/n,x=lerp(this.pos.x,this.prev.x,u)-this.dir.x*2,y=lerp(this.pos.y,this.prev.y,u)-this.dir.y*2,z=lerp(this.pos.z,this.prev.z,u)-this.dir.z*2;if(burning){puff(x,y,z,rnd(-1.4,1.4),rnd(-1.4,1.4),rnd(-1.4,1.4),rnd(4.5,7.5),.5,3.8,1,0,.86,.87,.89,.55);if(i%2===0)puff(x,y,z,v.x*.5,v.y*.5,v.z*.5,.08,.5,.9,0,1,5,2.6,.9,.8)}else if(this.t<S.burn+5)puff(x,y,z,0,0,0,1.5,.25,1.2,1,0,.85,.87,.9,.10)}
@@ -1278,7 +1289,7 @@ function missionHud(cx){const M=MIS,g=hc;if(!M.m)return;const x=W-24;let y=38;tx
  PeerJS's public broker only introduces the two browsers; the match itself runs between them.
  Each side owns its own jet. The shooter decides gun hits, the target decides missile hits, so both see what they expect. */
 const NET=(()=>{
- const VER=11,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
+ const VER=12,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
  let peer=null,conn=null,tok=0,seq=0,sendT=0,pingT=0,rtt=.08,lastRx=0,helloT=0,away=false;
  const N={live:false,linked:false,host:false,me:0,them:0,meR:false,themR:false,plane:'f16',rem:null,life:0,rl:-1,lkd:false,over:0,WIN,
   say(t,bad){const e=$('#dmsg');e.textContent=t;e.style.color=bad?'#ff8a78':'';if(t&&state==='menu')$('#fly').scrollIntoView({block:'nearest'})},
@@ -1345,8 +1356,8 @@ const NET=(()=>{
 const live=()=>state==='play'||(state==='pause'&&NET.live);
 
 /* ---------- hangar: a building on the Meiringen apron. The jet you pick taxis in from outside and stops on the mark ---------- */
-const HINFO={/* role, top speed up high in km/h, seconds for a half turn at 900 km/h */
- f16:['Light multirole fighter',2120,7],j10:['Canard delta fighter',1910,6],raf:['Canard delta, heavy bomb load',1920,5.2],j15:['Carrier fighter',2300,5],su27:['Big, powerful dogfighter',2500,4],f35:['Stealth strike fighter',1720,5.4],su57:['Stealth, nozzles turn every way',2150,3.6],f22:['Stealth, nozzles tilt up and down',2380,3.6],j20:['Stealth, the hardest to see',2120,3.5]};
+const HINFO={/* role, top speed up high in km/h, seconds for a half turn at 900 km/h, top speed at sea level */
+ f16:['Light multirole fighter',2120,7,1470],j10:['Canard delta fighter',1910,6,1470],raf:['Canard delta, heavy bomb load',1910,5.2,1390],j15:['Carrier fighter',2300,5,1300],su27:['Big, powerful dogfighter',2500,4,1400],f35:['Stealth strike fighter',1700,5.4,1300],su57:['Stealth, nozzles turn every way',2135,3.6,1350],f22:['Stealth, nozzles tilt up and down',2390,3.6,1480],j20:['Stealth, the hardest to see',2120,3.5,1380]};
 const HANGAR={on:false,g:null,d:0,t:0,FROM:50,dir:V(.38,1,-.42).normalize(),
  build(){const g=this.g=new THREE.Group(),a=RW.hdg;/* on the end of the apron, open toward it; local -z is the way the jet drives in */const bx=130,bz=-212;g.position.set(RW.x-RW.dz*bx-RW.dx*bz,RW.y+.36,RW.z+RW.dx*bx-RW.dz*bz);g.rotation.y=-a;scene.add(g);
   const W2=19,B=-25,F=17,H=7.5,A=5.5,N=20,arch=(x,k=1)=>H+A*k*(1-(x/W2)**2),S=(c,r,m=0,e=.3)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMapIntensity:e,side:THREE.DoubleSide}),ad=(q,m,sh)=>{const o=new THREE.Mesh(q,m);o.receiveShadow=!!sh;g.add(o);return o};
@@ -1386,7 +1397,7 @@ const HANGAR={on:false,g:null,d:0,t:0,FROM:50,dir:V(.38,1,-.42).normalize(),
  tab(on){if(this.on!==on){this.on=on;if(state==='menu')toMenu()}$('#menu').classList.toggle('hang',on);$('#tPlay').setAttribute('aria-selected',!on);$('#tHang').setAttribute('aria-selected',on);$('#pPlay').hidden=on;$('#pHang').hidden=!on;$('#spec').hidden=!on;$('#menu').scrollTop=0;this.ui()},
  ui(){const k=opt.plane,T=TYPES[k],I=HINFO[k],lk=QUEST.locked(k),km=v=>v/1000+' km';$('#now').textContent=T.name;$('#nowr').textContent=I[0];const pk=$('#pick');pk.textContent=lk?'Finish the quests first':'Fly the '+T.name;pk.disabled=lk;
   const arm=[];if(T.gun)arm.push([T.gun.n+' rounds',T.gun.cal+' cannon']);if(T.ir)arm.push([T.ir+' × '+T.irN,'heat-seeking'+((T.irS||T.ms)==='t'?', true lock':'')]);if(T.rad)arm.push([T.rad+' × '+T.radN,'radar-guided'+(T.ms==='t'?', true lock':'')]);if(T.bmb)arm.push([T.bmb+' × '+T.bmbN,'laser-guided bomb']);
-  const dat=[['Top speed',I[1].toLocaleString('en')+' km/h'],['Half turn at 900 km/h',I[2]+' s'],['Radar reach',km(RRNG[k])],['Others track it within',T.trk?km(T.trk):'full range'],...(T.lkm?[['Others lock it within',km(T.lkm)]]:[])];
+  const dat=[['Top speed up high',I[1].toLocaleString('en')+' km/h'],['Top speed at sea level',I[3].toLocaleString('en')+' km/h'],['Half turn at 900 km/h',I[2]+' s'],['Radar reach',km(RRNG[k])],['Others track it within',T.trk?km(T.trk):'full range'],...(T.lkm?[['Others lock it within',km(T.lkm)]]:[])];
   $('#spec').innerHTML=`<h2>${T.name}</h2><dl>${dat.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><ul>${arm.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ul>`}};
 $('#plist').innerHTML=Object.entries(HINFO).map(([k,[r]])=>`<button data-v="${k}" aria-pressed="${k===opt.plane}"><b>${TYPES[k].name}</b><small>${r}</small></button>`).join('');
 $('#tPlay').onclick=()=>HANGAR.tab(false);$('#tHang').onclick=$('#chg').onclick=()=>HANGAR.tab(true);$('#pick').onclick=()=>HANGAR.tab(false);
@@ -1455,7 +1466,7 @@ function drawHud(){const g=hc,p=player;g.setTransform(dpr,0,0,dpr,0,0);g.clearRe
  const hd=(p.heading/DEG+360)%360,tw=Math.min(300,W*.3);g.save();g.beginPath();g.rect(cx-tw/2,14,tw,44);g.clip();for(let k=Math.floor((hd-40)/5)*5;k<hd+40;k+=5){const x=cx+(k-hd)*tw/70,q=(k+360)%360,m=q%15===0;ln(GR,1.4,x,42,x,m?50:46);if(m)tx({0:'N',90:'E',180:'S',270:'W'}[q]||String(q).padStart(3,'0'),x,36,17,GR,'center')}g.restore();ln(GR,2,cx-5,60,cx,53,cx,53,cx+5,60);
  /* flight data */
  const L=24;let y=Math.max(40,Hh*.06);const row=(k,v,c=GR)=>{tx(k,L,y,16,'rgba(215,232,224,.85)','left',500);tx(v,L+58,y,23,c);y+=25};
- row('THR',p.thr>1.005?'AFTERBURNER':Math.round(p.thr*100)+' %',p.thr>1.005?AM:GR);row('SPD',Math.round(p.ias*3.6)+' km/h',p.ias<62&&!p.onGround?RD:GR);row('TRUE',Math.round(p.tas*3.6)+' km/h');row('MACH',p.mach.toFixed(2));row('ALT',Math.round(p.pos.y)+' m',p.agl<150&&!p.onGround?AM:GR);row('AGL',Math.round(Math.max(0,p.agl-p.m.M.gl*p.gearK))+' m');row('LOAD',p.gz.toFixed(1)+' g',p.gz>7.5?RD:GR);row('AOA',(p.alpha/DEG).toFixed(0)+'°',p.alpha>.36?RD:GR);row('FUEL',Math.round(p.fuel/p.T.fuel*100)+' %',p.fuel<p.T.fuel*.15?RD:GR);
+ row('THR',p.thr>1.005?'AFTERBURNER':Math.round(p.thr*100)+' %',p.thr>1.005?AM:GR);row('SPD',Math.round(p.tas*3.6)+' km/h',p.ias<62&&!p.onGround?RD:GR);row('IAS',Math.round(p.ias*3.6)+' km/h');row('MACH',p.mach.toFixed(2));row('ALT',Math.round(p.pos.y)+' m',p.agl<150&&!p.onGround?AM:GR);row('AGL',Math.round(Math.max(0,p.agl-p.m.M.gl*p.gearK))+' m');row('LOAD',p.gz.toFixed(1)+' g',p.gz>7.5?RD:GR);row('AOA',(p.alpha/DEG).toFixed(0)+'°',p.alpha>.36?RD:GR);row('FUEL',Math.round(p.fuel/p.T.fuel*100)+' %',p.fuel<p.T.fuel*.15?RD:GR);
  if(p.gearK>.02)row('GEAR',p.gearK>.98?'down':'moving',AM);if(p.brake)row('BRAKE','out',AM);y+=8;
  const gun=!p.T.gun?'':p.gunN>0?p.gunN:`reload ${Math.ceil(p.gunR)} s`;const wr=(k,v,on,c=GR)=>{if(on){g.fillStyle='rgba(157,255,184,.16)';g.fillRect(L-8,y-19,186,25)}tx(k,L,y,18,on?'#fff':'rgba(215,232,224,.85)','left',on?700:500);tx(v,L+98,y,21,c);y+=26};
  if(p.T.gun)wr(p.T.gun.cal,gun,false,p.gunN?GR:RD);for(const k of WPN(p))wr(p.T[k+'N'],p[k]||'reloading',G.wpn===k,p[k]?GR:RD);if(G.wpn==='bmb')laserHud(cx,cy);wr('Flares',p.flares,false,p.flares>6?GR:RD);
@@ -1477,19 +1488,19 @@ function ladder(n){const p=player,e=new THREE.Euler().setFromQuaternion(p.q,'YXZ
 /* ---------- main loop ---------- */
 let composer,last=0,menuT=0;
 /* ---------- picture: only the 3D scene is drawn with 4x edge smoothing; glow and the final image work on the finished result ---------- */
-const prMax=()=>Math.min(devicePixelRatio||1,2),PRMIN=.65;let pr=Math.min(prMax(),1.5);
+const prMax=()=>Math.min(devicePixelRatio||1,2),PRMIN=.65;let pr=Math.min(prMax(),1.25);
 function makeComposer(){const ms=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,resolveDepthBuffer:false,resolveStencilBuffer:false,stencilBuffer:false}),B=new UnrealBloomPass(new THREE.Vector2(4,4),.40,.5,1.5),fs=B.fsQuad,
- out=new THREE.ShaderMaterial({uniforms:{s:{value:ms.texture},b:{value:B.renderTargetsHorizontal[0].texture}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D s,b;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(s,u).rgb+texture2D(b,u).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+ out=new THREE.ShaderMaterial({uniforms:{k:{value:1},s:{value:ms.texture},b:{value:B.renderTargetsHorizontal[0].texture}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float k;uniform sampler2D s,b;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(s,u).rgb+(k>0.?texture2D(b,u).rgb*k:vec3(0.)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
  const quad=(m,t)=>{fs.material=m;renderer.setRenderTarget(t);fs.render(renderer)};
- return{ms,setSize(w,h){ms.setSize(w,h);B.setSize(w*.75|0,h*.75|0)},render(){renderer.setRenderTarget(ms);renderer.render(scene,camera);const ac=renderer.autoClear;renderer.autoClear=false;
+ return{ms,/* light mode: no edge smoothing and no glow, for a graphics chip that is slow or busy with other programs */light(v){this.low=v;ms.samples=v?0:4;ms.dispose();sun.shadow.mapSize.setScalar(v?1024:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}},low:false,setSize(w,h){ms.setSize(w,h);B.setSize(w*.5|0,h*.5|0)},render(){renderer.setRenderTarget(ms);renderer.render(scene,camera);const ac=renderer.autoClear;renderer.autoClear=false;out.uniforms.k.value=this.low?0:1;if(this.low){quad(out,null);renderer.autoClear=ac;return}
   B.highPassUniforms.tDiffuse.value=ms.texture;B.highPassUniforms.luminosityThreshold.value=B.threshold;quad(B.materialHighPassFilter,B.renderTargetBright);let src=B.renderTargetBright;
   for(let i=0;i<B.nMips;i++){const m=B.separableBlurMaterials[i];m.uniforms.colorTexture.value=src.texture;m.uniforms.direction.value=UnrealBloomPass.BlurDirectionX;quad(m,B.renderTargetsHorizontal[i]);m.uniforms.colorTexture.value=B.renderTargetsHorizontal[i].texture;m.uniforms.direction.value=UnrealBloomPass.BlurDirectionY;quad(m,B.renderTargetsVertical[i]);src=B.renderTargetsVertical[i]}
   const c=B.compositeMaterial;c.uniforms.bloomStrength.value=B.strength;c.uniforms.bloomRadius.value=B.radius;c.uniforms.bloomTintColors.value=B.bloomTintColors;quad(c,B.renderTargetsHorizontal[0]);quad(out,null);renderer.autoClear=ac}}}
 /* picture size follows the frame rate: sharper when there is time to spare, smaller when there is not. If shrinking does not help, the limit is elsewhere (a 30 fps battery saver, say), so the sharpness comes back */
 const Q={bad:0,n:0,t:0,good:0,cap:9,capT:0,was:0,from:0,hold:0};
-function autoSize(dt){if(dt>.1||document.hidden){Q.n=Q.t=0;return}Q.hold-=dt;Q.capT-=dt;if(Q.capT<=0)Q.cap=9;Q.t+=dt;if(++Q.n<40||Q.t<.6)return;const f=Q.n/Q.t;Q.n=Q.t=0;
- if(Q.was){const gain=f/Q.was;if(gain<1.05&&++Q.fail>=2){pr=Q.from;Q.hold=40;Q.was=Q.fail=0;resize();return}if(gain>=1.05)Q.fail=0,Q.from=pr}if(Q.hold>0){Q.was=0;return}
- if(f<54){Q.good=0;if(!Q.was&&++Q.bad<2)return;Q.bad=0;if(pr>PRMIN+.01){if(!Q.was)Q.from=pr,Q.fail=0;Q.was=f;Q.cap=pr;Q.capT=25;pr=Math.max(PRMIN,pr*clamp(Math.sqrt(f/60),.72,.93));resize()}else Q.was=0}
+function autoSize(dt){Q.lt=(Q.lt||0)+dt;if(dt>.1||document.hidden){Q.n=Q.t=0;return}Q.hold-=dt;Q.capT-=dt;if(Q.capT<=0)Q.cap=9;Q.t+=dt;if(++Q.n<40||Q.t<.6)return;const f=Q.n/Q.t;Q.n=Q.t=0;
+ if(Q.was){const gain=f/Q.was;if(gain<1.05&&++Q.fail>=2){if(f<50&&!composer.low&&Q.lt>5){composer.light(true);Q.was=Q.fail=0;return}pr=Q.from;Q.hold=40;Q.was=Q.fail=0;resize();return}if(gain>=1.05)Q.fail=0,Q.from=pr}if(Q.hold>0){Q.was=0;return}
+ if(f<54){Q.good=0;if(!Q.was&&++Q.bad<2)return;Q.bad=0;if(pr>PRMIN+.01){if(!Q.was)Q.from=pr,Q.fail=0;Q.was=f;Q.cap=pr;Q.capT=25;pr=Math.max(PRMIN,pr*clamp(Math.sqrt(f/60),.72,.93));resize()}else{Q.was=0;if(!composer.low&&Q.lt>5)composer.light(true)}}
  else{Q.was=Q.bad=0;const top=Math.min(prMax(),Q.cap*.95);if(f>58&&++Q.good>=4&&pr<top-.03){Q.good=0;pr=Math.min(top,pr*1.12);resize()}}}
 function resize(){W=innerWidth;Hh=innerHeight;dpr=Math.min(devicePixelRatio||1,pr<1?1.5:2);hud.width=W*dpr;hud.height=Hh*dpr;camera.aspect=W/Hh;camera.updateProjectionMatrix();renderer.setPixelRatio(pr);renderer.setSize(W,Hh,false);if(composer)composer.setSize(Math.max(4,W*pr|0),Math.max(4,Hh*pr|0))}
 addEventListener('resize',resize);
@@ -1497,7 +1508,7 @@ function render(){const p=player;selectNodes();updateTrees();if(p){sun.target.po
   /* mountains shade aircraft too */if(hg){sun.userData.v=.8}else if(G.frame%6===0)sun.userData.v=losClear(p.pos,_vv.copy(p.pos).addScaledVector(SUN,7000))?1:.12;sun.intensity+=((sun.userData.v??1)*3.4-sun.intensity)*.12}
  if((clouds.t-=dtG)<0){clouds.t=1.2;sortClouds()}flushParticles();drawBullets();composer.render()}
 /* build, paint and draw every jet and missile once while loading, so nothing stalls when one first shows up in a fight */
-async function prewarm(){const T=Object.keys(TYPES),p=V(0,9000,0);camera.position.copy(p).add(V(0,6,40));camera.lookAt(p);camera.updateMatrixWorld();for(let i=0;i<T.length;i++){say(`Preparing aircraft ${i+1} of ${T.length}`);await new Promise(r=>setTimeout(r,20));const m=buildJet(T[i]);m.g.position.copy(p);m.g.traverse(o=>{o.frustumCulled=false});scene.add(m.g);const x=['ir','rad','bmb'].filter(k=>misGeo[T[i]][k]).map((k,j)=>{const o=new THREE.Mesh(misGeo[T[i]][k],k==='bmb'?matBomb:matMissile);o.position.copy(p).add(V(j?12:-12,0,0));scene.add(o);return o});sun.position.copy(p).addScaledVector(SUN,60);sun.target.position.copy(p);sun.target.updateMatrixWorld();composer.render();x.forEach(o=>scene.remove(o));scene.remove(m.g)}}
+async function prewarm(){const T=Object.keys(TYPES),p=V(0,9000,0);camera.position.copy(p).add(V(0,6,40));camera.lookAt(p);camera.updateMatrixWorld();for(let i=0;i<T.length;i++){say(`Preparing aircraft ${i+1} of ${T.length}`);await new Promise(r=>setTimeout(r,20));const m=buildJet(T[i]);m.g.traverse(o=>{if(o.isMesh)lodOf(o.geometry)});m.g.position.copy(p);m.g.traverse(o=>{o.frustumCulled=false});scene.add(m.g);const x=['ir','rad','bmb'].filter(k=>misGeo[T[i]][k]).map((k,j)=>{const o=new THREE.Mesh(misGeo[T[i]][k],k==='bmb'?matBomb:matMissile);o.position.copy(p).add(V(j?12:-12,0,0));scene.add(o);return o});sun.position.copy(p).addScaledVector(SUN,60);sun.target.position.copy(p);sun.target.updateMatrixWorld();/* both ground versions get compiled here */if(terrain)terrain.material=i%2?terrain.userData.near:terrain.userData.far;composer.render();x.forEach(o=>scene.remove(o));scene.remove(m.g)}}
 function frame(now){requestAnimationFrame(frame);if(window.__test)return;let dt=(now-last)/1000;last=now;if(!(dt>0))return;
  if(state!=='load')autoSize(dt);tick(Math.min(dt,.06))}
 function tick(dt){dtG=dt;G.frame++;if(live()){const n=Math.ceil(dt/.0168);for(let i=0;i<n&&live();i++)simulate(dt/n);for(const j of jets)j.sync();updateCamera(dt);if(G.view&&G.frame%5===0)drawMFD();const p=player;let th=0;for(const m of p.incoming)th=Math.max(th,m.pos.distanceTo(p.pos)<2500?1:.4);if(live())snd.frame(p,!p.dead,G.tgt&&!p.dead?G.lock:0,th||(G.pull?.4:RADAR.locked?.25:0),G.view===1)}
