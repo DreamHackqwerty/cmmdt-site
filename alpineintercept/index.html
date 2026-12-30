@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alpine Intercept</title>
-<meta name="description" content="A free fighter jet combat sim you play in the browser, flown over the real Bernese Alps.">
+<meta name="description" content="A free fighter jet combat sim you play in the browser, flown over the real Alps, Grand Canyon, Mount Everest and Norwegian fjords.">
 <link rel="canonical" href="https://cmmdt.org/alpineintercept/">
 <meta name="theme-color" content="#0b1114">
 <style>
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 .set{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px;color:var(--dim);font-size:13px}.set label{display:flex;align-items:center;gap:8px}.set input[type=range]{width:100px;accent-color:var(--amber)}.set input[type=checkbox]{accent-color:var(--amber)}
 .keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 12px;font-size:13px;color:#c3cfcc;align-items:center}
 kbd{font:700 14px/1 var(--disp);border:1px solid var(--line);border-radius:3px;padding:4px 7px;background:rgba(20,30,34,.8);white-space:nowrap;justify-self:start}
-#credit{position:fixed;right:12px;bottom:8px;font-size:11px;color:rgba(235,242,240,.75);text-align:right;z-index:6;max-width:46vw;text-shadow:0 1px 2px #000}
+#credit{position:fixed;right:12px;bottom:8px;font-size:11px;color:rgba(235,242,240,.75);text-align:right;z-index:6;max-width:46vw;text-shadow:0 1px 2px #000}#menu.hidden~#credit{background:rgba(8,13,15,.82);padding:4px 8px}
 #pause,#over{align-items:center;justify-content:center;background:rgba(6,10,12,.62)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:28px 32px;width:min(600px,92vw);max-height:92vh;overflow:auto}
 .card h2{font:700 46px/1 var(--disp);margin:0 0 14px}.row{display:flex;gap:10px;align-items:flex-end}.card .go{margin-top:20px}
@@ -53,9 +53,10 @@ kbd{font:700 14px/1 var(--disp);border:1px solid var(--line);border-radius:3px;p
 <div id="pHang" role="tabpanel" aria-labelledby="tHang" hidden><div class="opts list" data-opt="plane" id="plist" aria-label="Aircraft"></div>
 <div id="quest" class="hidden"><div class="lab">Finish all five quests in any other jet to unlock the J-20A</div><ul id="qlist"></ul></div>
 <button class="go" id="pick"></button></div>
-<div id="pPlay" role="tabpanel" aria-labelledby="tPlay"><p class="lead">Air combat over 67 × 67 km of the real Bernese Alps, built from survey elevation and satellite imagery.</p>
+<div id="pPlay" role="tabpanel" aria-labelledby="tPlay"><p class="lead">Air combat over real places, built from survey elevation and satellite imagery.</p>
 <div class="lab">Aircraft</div><div class="now"><div><b id="now"></b><small id="nowr"></small></div><button class="ghost" id="chg">Change in hangar</button></div>
-<div class="lab">Mode</div><div class="opts four" data-opt="mode"><button data-v="mis" aria-pressed="true"><b>Missions</b><small>Four missions, each with a goal and a twist</small></button><button data-v="air" aria-pressed="false"><b>Dogfight</b><small>Endless waves of enemies</small></button><button data-v="scramble" aria-pressed="false"><b>Scramble</b><small>Take off from Meiringen</small></button><button data-v="free" aria-pressed="false"><b>Free flight</b><small>No enemies, just the Alps</small></button><button data-v="duel" aria-pressed="false"><b>1v1</b><small>Fight another player with a room code</small></button><button data-v="tut" aria-pressed="false"><b>Tutorial</b><small>Learn to fly, shoot and dodge missiles, one step at a time</small></button></div>
+<div class="lab" id="lmap">Map</div><div class="opts four" id="maps" role="group" aria-labelledby="lmap"></div>
+<div class="lab">Mode</div><div class="opts four" data-opt="mode"><button data-v="mis" aria-pressed="true"><b>Missions</b><small>Four missions, each with a goal and a twist</small></button><button data-v="air" aria-pressed="false"><b>Dogfight</b><small>Endless waves of enemies</small></button><button data-v="scramble" aria-pressed="false"><b>Scramble</b><small id="scr">Take off from the runway</small></button><button data-v="free" aria-pressed="false"><b>Free flight</b><small>No enemies, just the view</small></button><button data-v="duel" aria-pressed="false"><b>1v1</b><small>Fight another player with a room code</small></button><button data-v="tut" aria-pressed="false"><b>Tutorial</b><small>Learn to fly, shoot and dodge missiles, one step at a time</small></button></div>
 <div id="mis"><div class="lab">Mission</div><div class="opts four" data-opt="mis" id="mlist"><button data-v="0" aria-pressed="true"><b>Mercy Flight</b><small>Escort a transport down the lakes to Meiringen. Keep it alive.</small><em></em></button><button data-v="1" aria-pressed="false"><b>Hold Meiringen</b><small>Bombers and cruise missiles are coming for the air base. Stop them.</small><em></em></button><button data-v="2" aria-pressed="false"><b>Iron Valley</b><small>Knock out the radar and SAM launchers guarding the Jungfrau valleys.</small><em></em></button><button data-v="3" aria-pressed="false"><b>Below the Radar</b><small>Fly the lakes and the Haslital under enemy radar, then hit the radar site.</small><em></em></button></div></div><div id="foes"><div class="lab">Enemy pilots</div><div class="opts" data-opt="diff"><button data-v="0" aria-pressed="false"><b>Rookie</b></button><button data-v="1" aria-pressed="true"><b>Regular</b></button><button data-v="2" aria-pressed="false"><b>Ace</b></button></div></div>
 <div id="duel" class="hidden"><div class="lab">Room</div>
 <div id="dstart" class="room"><button class="ghost" id="mkroom">Create room</button><form id="jform"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" aria-label="Room code"><button class="ghost">Join</button></form></div>
@@ -68,7 +69,68 @@ kbd{font:700 14px/1 var(--disp);border:1px solid var(--line);border-radius:3px;p
 <div id="pause" class="screen hidden"><div class="card"><h2 id="ptitle">Paused</h2><div class="keys" id="keys2"></div><div class="row"><button class="go" id="resume">Resume</button><button class="ghost" id="quit">Leave battle</button></div></div></div>
 <div id="over" class="screen hidden"><div class="card"><h2 id="otitle">Sortie over</h2><div class="stats" id="ostats"></div><p id="onote" role="status"></p><div class="row"><button class="go" id="again">Fly again</button><button class="ghost" id="tomenu">Change aircraft</button></div></div></div>
 <div id="credit">Elevation: Mapzen/Tilezen Terrain Tiles on AWS, incl. swisstopo and SRTM sources. Imagery: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016). J-20 model: <a href="https://sketchfab.com/3d-models/chengdu-j-20-fighter-735da22f59d04542b5b33e5b8fd699b1" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"Chengdu J-20 fighter" by miopass</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. Su-27 model: <a href="https://sketchfab.com/3d-models/sukhoi-su-27-flanker-2541c1dbc6c1499cb7b38b5bf1314750" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"Sukhoi Su-27 Flanker" by andertan</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. Both repainted and modified. F-16 model: <a href="https://sketchfab.com/3d-models/f16-c-falcon-4bc2ff75dc584af2afd0aa6bd8b79015" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"F16-C Falcon" by Carlos.Maciel</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. J-10 model: <a href="https://sketchfab.com/3d-models/chengdu-j10-vigorous-dragon-3a1a1863e9ba44e88d35da0d5f23caeb" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"Chengdu J10 Vigorous Dragon" by andertan</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. J-15T model: <a href="https://sketchfab.com/3d-models/j-15t-with-yj-83k-b416034f0cde4e46b37cf3e5445bd1b7" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"J-15T with YJ-83K" by Jeyhun1985</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. F-35 model: <a href="https://sketchfab.com/3d-models/f-35a-lightning-ii-8f7f6386f242492caccbf0e9aee4d023" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"F-35A Lightning II" by Jeyhun1985</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. Rafale model: <a href="https://sketchfab.com/3d-models/rafale-c-f3-with-aasm-250-hammer-2cffad40b3e6410f8ac362733bb4852b" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"Rafale C F3 with AASM-250 Hammer" by Jeyhun1985</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. F-22 model: <a href="https://sketchfab.com/3d-models/f22-raptor-ec44bd6cffa649b4927799a7b19c703b" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"F22 RAPTOR" by sxnneh</a>, <a href="https://sketchfab.com/licenses" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">Sketchfab Standard License</a>. Su-57 model: <a href="https://sketchfab.com/3d-models/su57-469b7d36d6254c30b96d78563a054977" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">"su57" by Collaro_Show</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;pointer-events:auto">CC BY 4.0</a>. Models modified for this game.</div>
-<script type="module">
+<script>
+/* one lost library file would leave the page stuck: load again, twice at most, then say so */
+function libFail(){let n=0;try{n=+sessionStorage.getItem('alpine-retry')||0;sessionStorage.setItem('alpine-retry',n+1)}catch(e){n=2}
+ if(n<2)setTimeout(()=>location.reload(),800);else{try{sessionStorage.removeItem('alpine-retry')}catch(e){}const m=document.getElementById('msg');if(m)m.textContent='Could not download the game. Check your connection and reload the page.'}}
+</script>
+<script type="module" onerror="libFail()">
+/* ---------- maps: real places. z,tx,ty: web-mercator zoom and top-left tile of a 10x10 block; lat: its middle. Positions are metres east (x) and south (z) of the middle.
+ top/lo: highest and lowest ground. up: added to the heights other jets patrol at. cloud: base and top. tree: no trees above. snow: how bright ground is treated (0: pale rock, 1: snow) ---------- */
+const MAPS={
+ alps:{name:'Bernese Alps',sub:'Lakes and valleys under the Eiger',z:12,tx:2135,ty:1441,lat:46.68,top:4500,lo:100,up:0,cloud:[4500,5300],tree:2050,snow:1,base:'Meiringen',near:'the Bernese Alps',
+  rw:{lat:46.7423,lon:8.1089,hdg:96.3},start:[46.715,7.93,2700,68],menu:[46.655,7.78,2600],
+  towns:[['Interlaken',46.685,7.860,1000,360],['Thun',46.755,7.628,1300,420],['Spiez',46.687,7.680,700,180],['Meiringen',46.729,8.184,520,200],['Brienz',46.755,8.033,600,150],['Grindelwald',46.624,8.036,700,180],['Lauterbrunnen',46.594,7.908,420,90],['Sarnen',46.896,8.246,700,220],['Engelberg',46.821,8.405,600,150],['Giswil',46.835,8.181,450,90],['Wengen',46.607,7.922,320,80],['Lungern',46.786,8.160,350,70],['Frutigen',46.588,7.648,600,130],['Innertkirchen',46.706,8.228,320,60],['Bönigen',46.687,7.895,350,80]],
+  peaks:[['Eiger',46.5776,8.0053,3967],['Jungfrau',46.5367,7.9626,4158],['Finsteraarhorn',46.5372,8.1262,4274],['Schreckhorn',46.5899,8.1184,4078],['Titlis',46.772,8.4378,3238],['Niesen',46.6453,7.6514,2362],['Brienzer Rothorn',46.787,8.047,2350]],
+  spawn:[[-13590,8854],[5656,-12303],[-27500,-602],[17876,8854],[23000,-15650],[11003,-21233],[-8855,-5057]],
+  escort:{short:'Escort a transport down the lakes to Meiringen. Keep it alive.',brief:'Escort the transport from Lake Thun to Meiringen air base',goal:'Get it to Meiringen',win:'The transport is down safely at Meiringen.',
+   at:[-28500,1350,-1200,Math.atan2(4000,-2500)],path:[[-24500,1300,1350],[-20500,1000,1350],[-17026,-713,1350],[-14583,-1158,1300],[-10382,-3943,1250],[-7327,-6171,1200],[-3890,-8288,1100]],
+   first:[-17000,-24000,3800,'Two bandits from the north, going for the transport'],ambush:[-13500,10500,'Fighters climbing out of the Lauterbrunnen valley'],late:[12000,-9000,3000]},
+  defend:{name:'Hold Meiringen',a:[16000,-30500,5200],ae:[14500,-29000,5600],b:[19500,14000,5600],be:[21000,13000,6000],bt:'Two more bombers coming over the Grimsel from the south-east',at:[3000,-6000,3200],
+   ct:'Three missiles skimming Lake Brienz toward the base. Get after them',c:[-17026,-713],cp:[[-10382,-3943,700],[-7327,-6171,680],[-3890,-8288,660]],cy:700},
+  strike:{short:'Knock out the radar and SAM launchers guarding the Jungfrau valleys.',radar:[-2600,6500],sam:[[-3900,5600],[-13300,9900]],dump:[-12700,9300],hidden:[-8600,9200],at:[-9000,-11000,2600,171],scr:[-17000,-1000,1600,'Two fighters taking off from Interlaken']},
+  canyon:{short:'Fly the lakes and the Haslital under enemy radar, then hit the radar site.',from:[-28500,-1200],gates:[[-24500,1300],[-20500,1000],[-17026,-713],[-14100,-1500],[-10382,-3943],[-7327,-6171],[-3890,-8288],[1074,-7600],[5200,-6100],[8600,-4600],[10926,-2829],[13600,-200],[15585,2737]],
+   spot:[5656,-14000,2600],radar:[17300,7700],sam:[16600,6900],exit:[5656,-11857],et:'Escape north to Lungern',ew:'Interceptors launched from Engelberg. Run north over the Brünig pass to Lungern',win:'You slipped out over the Brünig pass.',last:[23000,-15000,3200]}},
+ canyon:{name:'Grand Canyon',sub:'Deep red gorges along the Colorado River',z:12,tx:767,ty:1602,lat:36.102,top:2900,lo:500,up:500,cloud:[4300,5100],tree:2900,snow:0,base:'Grand Canyon airport',near:'the Grand Canyon',
+  rw:{lat:35.9524,lon:-112.1469,hdg:210},start:[26472,1234,2300,220],menu:[-9000,-2500,2500],
+  towns:[['Grand Canyon Village',36.0573,-112.1371,600,120],['Tusayan',35.9736,-112.1266,400,90],['North Rim',36.1981,-112.052,220,20],['Phantom Ranch',36.1058,-112.0947,140,8],['Desert View',36.0441,-111.8261,200,14]],
+  peaks:[['Point Imperial',36.2788,-111.9778,2683],['Cape Royal',36.1176,-111.9476,2400],['Vishnu Temple',36.085,-111.955,2296]],
+  spawn:[[22228,5665],[-7324,-1405],[-15023,-9796],[28757,-981],[-24070,-15357],[8674,-12000],[-5000,14000]],
+  escort:{short:'Escort a transport along the canyon to the South Rim. Keep it alive.',brief:'Escort the transport down the Colorado River to Grand Canyon airport',goal:'Get it to the airport',win:'The transport is down safely on the South Rim.',
+   at:[28757,1750,-981,-2.2],path:[[25496,1693,1700],[22807,4624,1650],[19279,6340,1650],[15068,5847,1700],[11476,3501,1900],[8003,2441,2300]],
+   first:[24000,-22000,3800,'Two bandits from the north, going for the transport'],ambush:[9500,-9500,'Fighters climbing out of Bright Angel Canyon'],late:[-14000,9000,3200]},
+  defend:{name:'Hold the South Rim',a:[17000,-9500,5400],ae:[15500,-8500,5800],b:[-24000,2000,5800],be:[-23000,3500,6200],bt:'Two more bombers coming across the rim from the north-west',at:[3000,-5000,3600],
+   ct:'Three missiles following the river toward the base. Get after them',c:[25496,1693],cp:[[19279,6340,1500],[15068,5847,1500],[11476,3501,1600],[8003,2441,1800],[5000,9500,2250]],cy:1500},
+  strike:{short:'Knock out the radar and SAM launchers hidden in the inner canyon.',radar:[5000,-1500],sam:[[12000,-3500],[-3000,-1000]],dump:[4200,-1900],hidden:[9000,-9000],at:[-9000,20000,3200,30],scr:[26000,-12000,2400,'Two fighters coming down Marble Canyon']},
+  canyon:{short:'Follow the Colorado River under enemy radar, then hit the radar site.',exact:1,max:400,from:[-2421,493],gates:[[-4699,527],[-5649,225],[-6559,-295],[-7190,-974],[-7812,-2926],[-8504,-3587],[-9284,-4214],[-10051,-4653],[-12137,-4712],[-13136,-5080],[-13874,-5701],[-14499,-6530],[-14393,-7777],[-14535,-8952],[-15091,-9832]],
+   spot:[-4000,15000,3400],radar:[-20813,-15725],sam:[-17544,-15477],exit:[-12000,-29000],et:'Escape north over the Kaibab Plateau',ew:'Interceptors are coming from the west. Run north-east over the Kaibab Plateau',win:'You slipped out over the North Rim.',last:[-34000,-4000,3600]}},
+ everest:{name:'Mount Everest',sub:'The highest mountains on Earth, with very thin air',z:12,tx:3032,ty:1710,lat:28.072,top:8900,dim:.62,lo:1100,up:3200,cloud:[6300,7100],tree:4000,snow:1,base:'Rongbuk air base',near:'the Himalayas around Everest',
+  rw:{x:2226,z:-31294,hdg:330},start:[-10282,-18087,6600,165],menu:[-12000,3000,7900],
+  towns:[['Namche Bazaar',27.805,86.714,260,90],['Lukla',27.6869,86.7297,200,40],['Tengboche',27.836,86.764,130,16],['Dingboche',27.892,86.831,160,26],['Rongbuk',28.1947,86.8281,110,10]],
+  peaks:[['Everest',27.9881,86.925,8849],['Lhotse',27.9617,86.933,8516],['Makalu',27.8897,87.0889,8485],['Cho Oyu',28.0942,86.6608,8188],['Nuptse',27.9664,86.8897,7861],['Pumori',28.0147,86.8281,7161],['Ama Dablam',27.8614,86.8614,6812]],
+  spawn:[[-10623,-20230],[14000,-12000],[2385,-29399],[-20600,16000],[22000,8000],[-10000,17000],[-27000,-20000]],
+  escort:{short:'Fly rescued climbers out from under Everest. Keep the transport alive.',brief:'Escort the transport from the foot of Everest to Rongbuk air base',goal:'Get it to the air base',win:'The climbers are down safely.',
+   at:[-6400,5950,-5300,-.2],path:[[-7164,-7226,5900],[-8498,-11519,5750],[-10280,-15645,5600],[-10623,-20230,5450],[-10892,-24578,5350],[-7151,-27069,5250],[-2546,-26868,5200]],
+   first:[-27000,-12000,7200,'Two bandits from the west, going for the transport'],ambush:[4000,-16000,'Fighters climbing out of the valley to the east'],late:[20000,-34000,6200]},
+  defend:{name:'Hold Rongbuk Base',a:[27000,-14000,8200],ae:[25500,-13500,8500],b:[-25000,-17000,8200],be:[-24000,-16000,8500],bt:'Two more bombers coming over the ridges from the south-west',at:[4000,6000,6400],
+   ct:'Three missiles coming down the Rongbuk valley toward the base. Get after them',c:[-10280,-15645],cp:[[-10623,-20230,5100],[-10892,-24578,4900],[-7151,-27069,4800],[-2546,-26868,4700]],cy:5200},
+  strike:{short:'Knock out the radar and SAM launchers guarding the Khumbu valleys.',radar:[-20600,29700],sam:[[-20000,16000],[-10000,17000]],dump:[-20300,29400],hidden:[-13000,22000],at:[-21000,-9000,8600,180],scr:[-19000,40000,5200,'Two fighters taking off from Lukla']},
+  canyon:{short:'Fly up the Rongbuk valley toward Everest under enemy radar, then hit the radar site.',from:[5899,-33947],gates:[[3190,-32591],[2385,-29399],[1105,-26926],[-2192,-26868],[-5457,-27269],[-8532,-26533],[-11009,-24414],[-11063,-21263],[-10282,-18087],[-10161,-14797],[-8668,-11946],[-7456,-8920]],
+   spot:[-26000,-24000,7000],radar:[-5600,-4000],sam:[-6034,-6034],exit:[9000,-15000],et:'Escape north-east',ew:'Interceptors are coming over the pass. Run north-east, away from Everest',win:'You slipped out to the north-east.',last:[-22000,6000,8300]}},
+ fjord:{name:'Norwegian Fjords',sub:'Sea-level fjords between steep walls',z:11,tx:1057,ty:564,lat:62.186,top:2100,lo:-30,up:-700,cloud:[2500,3200],tree:750,snow:1,sea:true,base:'Ørsta–Volda airport',near:'the fjords of western Norway',
+  rw:{lat:62.18,lon:6.0741,hdg:66},start:[17368,-9500,1500,182],menu:[-10500,-3000,1700],
+  towns:[['Ålesund',62.4722,6.1549,1500,420],['Ørsta',62.1997,6.1317,700,200],['Volda',62.1462,6.0716,700,200],['Stranda',62.3097,6.931,500,140],['Hellesylt',62.0871,6.8715,260,50],['Geiranger',62.101,7.2057,260,50],['Sykkylven',62.39,6.58,600,160],['Valldal',62.2975,7.25,320,70],['Stryn',61.9044,6.7204,420,110],['Sjøholt',62.48,6.8,360,90]],
+  peaks:[],spawn:[[17368,-3779],[-8952,-4058],[13329,-19375],[15107,8593],[-14000,-18000],[-27000,-18800],[-12000,25500]],
+  escort:{short:'Escort a transport out through the Hjørundfjord to Ørsta–Volda. Keep it alive.',brief:'Escort the transport along the fjords to Ørsta–Volda airport',goal:'Get it to Ørsta–Volda',win:'The transport is down safely at Ørsta–Volda.',
+   at:[-11400,600,-11500,-.4],path:[[-13461,-16865,600],[-14737,-21203,600],[-18855,-22005,600],[-23421,-21622,600],[-27094,-18835,600],[-33688,-12247,600],[-38500,-4500,600]],
+   first:[4000,-32000,2600,'Two bandits from the north-east, going for the transport'],ambush:[-27000,-31500,'Fighters climbing out over Ålesund'],late:[-14000,8000,2600]},
+  defend:{name:'Hold Ørsta–Volda',a:[-5000,-17000,4600],ae:[-6000,-16000,5000],b:[-10000,20000,4600],be:[-11000,19000,5000],bt:'Two more bombers coming in from the south-east',at:[6000,-5000,2600],
+   ct:'Three missiles skimming the fjords toward the base. Get after them',c:[-14737,-21203],cp:[[-18855,-22005,140],[-27094,-18835,140],[-36984,-8952,140],[-38500,-2200,150]],cy:150},
+  strike:{short:'Knock out the radar and SAM launchers guarding the Geirangerfjord.',radar:[9963,11400],sam:[[27500,9800],[3500,3000]],dump:[10200,11900],hidden:[13500,14500],at:[13054,-19000,2600,185],scr:[-28000,-1500,1200,'Two fighters taking off from Ørsta']},
+  canyon:{short:'Fly the Geirangerfjord and Storfjord under enemy radar, then hit the radar site.',exact:1,max:350,from:[26142,8595],gates:[[24853,7874],[23863,7741],[22890,7910],[20829,9775],[19892,10106],[18892,10243],[17891,10129],[16993,9687],[14763,8042],[14889,5103],[17200,1925],[17679,221],[17368,-3599],[17368,-7604],[17021,-11074],[15473,-14583],[13517,-17881],[12879,-21803],[12395,-25678],[9155,-27883]],
+   spot:[2000,-12000,2400],radar:[-4900,-22000],sam:[-4300,-24300],exit:[-9500,-5500],et:'Escape south down the Hjørundfjord',ew:'Interceptors launched from Ålesund. Run south down the Hjørundfjord',win:'You slipped out down the Hjørundfjord.',last:[-26000,-33000,2400]}}};
+const MAPKEY='alpine-map',okMap=k=>typeof k==='string'&&MAPS.hasOwnProperty(k);
+const MAPID=(()=>{const q=new URLSearchParams(location.search).get('map');if(okMap(q))return q;try{const s=localStorage.getItem(MAPKEY);if(okMap(s))return s}catch(e){}return'alps'})(),K=MAPS[MAPID];
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -78,9 +140,9 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sstep=(a,b,x)=>
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), DEG=Math.PI/180;
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 
-/* ---------- map definition: 10x10 zoom-12 web-mercator tiles around Meiringen ---------- */
-const Z=12,TX=2135,TY=1441,NT=10,HN=NT*256,LAT0=46.68,MPP=156543.03392*Math.cos(LAT0*DEG)/4096,WORLD=HN*MPP,HALF=WORLD/2;
-function llToWorld(lat,lon){const n=4096*256,s=Math.sin(lat*DEG);const px=(lon+180)/360*n-TX*256,py=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n-TY*256;return[(px-HN/2)*MPP,(py-HN/2)*MPP]}
+/* ---------- map definition: 10x10 zoom-12 web-mercator tiles at zoom 12, or 11 for the wider fjords: see MAPS ---------- */
+const Z=K.z,NZ=2**Z,FQ=NZ/256,TX=K.tx,TY=K.ty,NT=10,HN=NT*256,LAT0=K.lat,MPP=156543.03392*Math.cos(LAT0*DEG)/NZ,WORLD=HN*MPP,HALF=WORLD/2;
+function llToWorld(lat,lon){const n=NZ*256,s=Math.sin(lat*DEG);const px=(lon+180)/360*n-TX*256,py=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n-TY*256;return[(px-HN/2)*MPP,(py-HN/2)*MPP]}
 const SUN=V(.5265,.5736,.6275).normalize();
 
 /* ---------- renderer ---------- */
@@ -144,7 +206,7 @@ async function pool(jobs,n=20){let i=0;await Promise.all(Array.from({length:n},a
 const DEMU=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,IMGU=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
 const mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 
-const FZ=8,FX=132,FY=88,FN=4;let farH,farCanvas;
+const FZ=8,FN=4,FX=Math.round((TX+5)/FQ)-2,FY=Math.round((TY+5)/FQ)-2;let farH,farCanvas;
 async function loadMap(){
  const tc=mk(256),tg=tc.getContext('2d',{willReadFrequently:true});
  const dem=(z,x,y,dst,W,ox,oy)=>async()=>{const b=await bmp(DEMU(z,x,y));tg.clearRect(0,0,256,256);tg.drawImage(b,0,0);const d=tg.getImageData(0,0,256,256).data;
@@ -157,25 +219,25 @@ async function loadMap(){
  for(let y=0;y<NT;y++)for(let x=0;x<NT;x++)a.push(dem(Z,TX+x,TY+y,H,HN,x*256,y*256));
  for(let y=0;y<NT*2;y++)for(let x=0;x<NT*2;x++)c.push(async()=>{try{ig.drawImage(await bmp(IMGU(Z+1,TX*2+x,TY*2+y)),x*256,y*256)}catch(e){}});
  loadTotal=a.length+b.length+c.length;
- say('Surveying the Bernese Alps: elevation');await pool(a);
+ say('Surveying '+K.near+': elevation');await pool(a);
  say('Photographing the ground: satellite imagery');await pool(b);
- const s=FX*16-TX;/* far tiles as a fallback under any missing close tile */
- ig.drawImage(farCanvas,(FX*16-TX)*512,(FY*16-TY)*512,FN*16*512,FN*16*512);
- await pool(c);say('Raising mountains');await new Promise(r=>setTimeout(r,30));
+ /* far tiles as a fallback under any missing close tile */
+ ig.drawImage(farCanvas,(FX*FQ-TX)*512,(FY*FQ-TY)*512,FN*FQ*512,FN*FQ*512);
+ await pool(c);say('Raising mountains');if(K.sea)for(let i=0;i<H.length;i++)if(H[i]<0)H[i]=0;await new Promise(r=>setTimeout(r,30));
  const sc=mk(HN),sg=sc.getContext('2d',{willReadFrequently:true});sg.drawImage(imgCanvas,0,0,HN,HN);img=sg.getImageData(0,0,HN,HN).data;
 }
 
 /* ---------- height queries ---------- */
 function groundH(x,z){let gx=x/MPP+HN/2-.5,gz=z/MPP+HN/2-.5;
- if(gx<0||gz<0||gx>=HN-1||gz>=HN-1){const W=FN*256,fx=((gx+.5)+(TX-FX*16)*256)/16-.5,fz=((gz+.5)+(TY-FY*16)*256)/16-.5;if(fx<0||fz<0||fx>=W-1||fz>=W-1)return 0;return bil(farH,W,fx,fz)}
+ if(gx<0||gz<0||gx>=HN-1||gz>=HN-1){const W=FN*256,fx=((gx+.5)+(TX-FX*FQ)*256)/FQ-.5,fz=((gz+.5)+(TY-FY*FQ)*256)/FQ-.5;if(fx<0||fz<0||fx>=W-1||fz>=W-1)return 0;return bil(farH,W,fx,fz)}
  return bil(H,HN,gx,gz)}
 function bil(A,W,x,z){const i=x|0,j=z|0,u=x-i,v=z-j,k=j*W+i;return(A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+W]*(1-u)+A[k+W+1]*u)*v}
 function isWater(x,z){const i=Math.round(x/MPP+HN/2-.5),j=Math.round(z/MPP+HN/2-.5);return i>=0&&j>=0&&i<HN&&j<HN&&waterMask[j*HN+i]>0}
 function losClear(a,b){const n=Math.min(270,Math.ceil(a.distanceTo(b)/250)+1);for(let i=1;i<n;i++){const t=i/n;if(groundH(lerp(a.x,b.x,t),lerp(a.z,b.z,t))>lerp(a.y,b.y,t))return false}return true}
 
 /* ---------- airbase ---------- */
-const RW={lat:46.7423,lon:8.1089,hdg:96.3*DEG,len:2150,wid:42};
-{const[p,q]=llToWorld(RW.lat,RW.lon);RW.x=p;RW.z=q;RW.dx=Math.sin(RW.hdg);RW.dz=-Math.cos(RW.hdg)}
+const RW={...K.rw,hdg:K.rw.hdg*DEG,len:2150,wid:42};
+{const[p,q]=K.rw.lat?llToWorld(RW.lat,RW.lon):[RW.x,RW.z];RW.x=p;RW.z=q;RW.dx=Math.sin(RW.hdg);RW.dz=-Math.cos(RW.hdg)}
 function flattenRunway(){const n=8;let s=0,c=0;for(let i=-n;i<=n;i++){s+=groundH(RW.x+RW.dx*i*130,RW.z+RW.dz*i*130);c++}RW.y=s/c;
  const R=Math.ceil((RW.len/2+500)/MPP),ci=Math.round(RW.x/MPP+HN/2),cj=Math.round(RW.z/MPP+HN/2);
  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const x=(i+.5-HN/2)*MPP-RW.x,z=(j+.5-HN/2)*MPP-RW.z,a=Math.abs(x*RW.dx+z*RW.dz),b=Math.abs(-x*RW.dz+z*RW.dx);
@@ -190,7 +252,7 @@ function buildSurfaceMaps(){const N=HN,out=new Uint8Array(N*N*4);
   for(let i=0;i<N;i++){const k=j*N+i,im=i>0?i-1:0,ip=i<N-1?i+1:i;const l=H[j*N+im],r=H[j*N+ip],u=H[jm*N+i],d=H[jp*N+i],h=H[k];
    let nx=(l-r)/(2*MPP),nz=(u-d)/(2*MPP);const L=1/Math.sqrt(nx*nx+nz*nz+1);
    const p=k*4,R=img[p],G=img[p+1],B=img[p+2],flat=Math.abs(l-r)+Math.abs(u-d);
-   const wat=flat<.35&&h<2600&&B>=R+4&&(R+G+B)<230&&Math.hypot((i+.5-N/2)*MPP-RW.x,((j+.5-N/2)*MPP-RW.z)*2)>2300?1:0;waterMask[k]=wat;
+   const wat=(K.sea&&h<.6||flat<.35&&h<Math.max(2600,K.top*.65)&&B>=R+4&&(R+G+B)<230)&&Math.hypot((i+.5-N/2)*MPP-RW.x,((j+.5-N/2)*MPP-RW.z)*2)>2300?1:0;waterMask[k]=wat;
    let s=h;if(j<N-1){const q=i+DX,qi=q|0;if(qi<N-1){const f=q-qi;s=Math.max(h,prev[qi]*(1-f)+prev[qi+1]*f-drop)}}cur[i]=s;
    out[p]=(nx*L*.5+.5)*255;out[p+1]=(nz*L*.5+.5)*255;out[p+2]=wat*255;out[p+3]=255*(1-clamp((s-h)/22));}
   const t=prev;prev=cur;cur=t}
@@ -210,12 +272,16 @@ const NOISE=noiseTex();
 
 /* ---------- terrain (CDLOD quadtree, displaced on the GPU) ---------- */
 const uTime={value:0};let terrain,nodeAttr,treeMesh;const GRID=64,RANGE=[3500,8500,19000,1e9],MAXN=400;
-const SURF=`uniform sampler2D map,surf,noiseT;uniform float uTime;
+const SURF=`#define SNOW ${K.snow}.\n#define DIM ${(K.dim||1).toFixed(2)}\n#define NODATA ${K.sea?1:0}\nuniform sampler2D map,surf,noiseT;uniform float uTime;
 vec3 shade(vec3 W,vec2 uv,vec3 cam,float close){vec4 s=texture2D(surf,uv);vec3 rel=W-cam;float D=length(rel);vec3 v=rel/D;
  vec3 N=vec3(s.r*2.-1.,0.,s.g*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
- vec3 a=texture2D(map,uv).rgb;float lum=dot(a,vec3(.3,.6,.1));a=mix(vec3(lum),a,mix(.90,.35,smoothstep(.42,.8,lum*1.75)))*mix(vec3(1.98,1.80,1.84),vec3(1.86,1.92,2.06),smoothstep(.35,.7,lum*1.75));a=a/(1.+a*1.5);
+ vec3 a=texture2D(map,uv).rgb;
+#if NODATA
+/* a few high snowfields have no satellite picture */a=mix(vec3(.62,.66,.72),a,smoothstep(.0,.004,max(max(a.r,a.g),a.b)+s.b));
+#endif
+a*=DIM;float lum=dot(a,vec3(.3,.6,.1));a=mix(vec3(lum),a,mix(.90,.35,SNOW*smoothstep(.42,.8,lum*1.75)))*mix(vec3(1.98,1.80,1.84),vec3(1.86,1.92,2.06),SNOW*smoothstep(.35,.7,lum*1.75));a=a/(1.+a*1.5);
  float steep=1.-N.y,water=smoothstep(.45,.75,s.b);
- float veg=clamp((a.g-max(a.r,a.b))*14.+.25,0.,1.),snow=smoothstep(.42,.8,lum*1.75);
+ float veg=clamp((a.g-max(a.r,a.b))*14.+.25,0.,1.),snow=SNOW*smoothstep(.42,.8,lum*1.75);
  float f1=close*exp(-D/900.),f2=close*exp(-D/5000.),f3=close*exp(-D/26000.);
  vec2 q=W.xz;vec4 n1=texture2D(noiseT,q/31.),n2=texture2D(noiseT,q/233.+.37),n3=texture2D(noiseT,q/1500.+.71);
  vec4 w1=texture2D(noiseT,vec2(W.x+W.z,W.y*1.4)/190.),w2=texture2D(noiseT,vec2(W.x-W.z,W.y*2.2)/640.);
@@ -245,7 +311,7 @@ function buildTerrain(){
   float ht(vec2 g){g=clamp(g,vec2(0.),vec2(${HN-1}.));vec2 i=floor(g),f=g-i;ivec2 a=ivec2(i),b=min(a+1,ivec2(${HN-1}));
    return mix(mix(texelFetch(hT,a,0).r,texelFetch(hT,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(hT,ivec2(a.x,b.y),0).r,texelFetch(hT,b,0).r,f.x),f.y);}
   void main(){float st=node.z/${GRID}.;vec2 g=node.xy+position.xz*st;vec2 w=(g+.5-${HN/2}.)*${MPP.toFixed(6)};
-   float d=max(distance(w,cameraPosition.xz),cameraPosition.y-4500.);float R=node.w;float m=clamp((d-R*.62)/(R*.33),0.,1.);
+   float d=max(distance(w,cameraPosition.xz),cameraPosition.y-${K.top}.);float R=node.w;float m=clamp((d-R*.62)/(R*.33),0.,1.);
    g-=fract(position.xz*.5)*2.*st*m;w=(g+.5-${HN/2}.)*${MPP.toFixed(6)};W=vec3(w.x,ht(g),w.y);uv2=w/${WORLD.toFixed(3)}+.5;
    gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);
    #include <logdepthbuf_vertex>
@@ -257,9 +323,8 @@ function buildTerrain(){
  {const m=terrain.material,f=m.clone();f.uniforms=m.uniforms;f.vertexShader=m.vertexShader.replace(LDV,LZV.replace('LZB 1.','LZB 1.0015')).replace('#include <logdepthbuf_vertex>',LZ);f.fragmentShader=m.fragmentShader.replace(LDF,LZF).replace('#include <logdepthbuf_fragment>','');terrain.userData={near:m,far:f}}
  terrain.frustumCulled=false;scene.add(terrain);
  /* distant ring so the horizon is real mountains too */
- const fn=512,FW=FN*256,fp=new Float32Array((fn+1)**2*3),fu=new Float32Array((fn+1)**2*2),fi=[],fm=MPP*16;
- for(let j=0;j<=fn;j++)for(let i=0;i<=fn;i++){const k=j*(fn+1)+i,px=i*FW/fn,pz=j*FW/fn;const x=((px+FX*4096-TX*256/1)*1);
-  const wx=(px*16+(FX*16-TX)*256-HN/2)*MPP,wz=(pz*16+(FY*16-TY)*256-HN/2)*MPP;const ins=Math.max(Math.abs(wx),Math.abs(wz))<HALF-200;
+ const fn=512,FW=FN*256,fp=new Float32Array((fn+1)**2*3),fu=new Float32Array((fn+1)**2*2),fi=[],fm=MPP*FQ;
+ for(let j=0;j<=fn;j++)for(let i=0;i<=fn;i++){const k=j*(fn+1)+i,px=i*FW/fn,pz=j*FW/fn;  const wx=(px*FQ+(FX*FQ-TX)*256-HN/2)*MPP,wz=(pz*FQ+(FY*FQ-TY)*256-HN/2)*MPP;const ins=Math.max(Math.abs(wx),Math.abs(wz))<HALF-200;
   fp[k*3]=wx;fp[k*3+1]=bil(farH,FW,clamp(px-.5,0,FW-2),clamp(pz-.5,0,FW-2))-(ins?260:0);fp[k*3+2]=wz;fu[k*2]=px/FW;fu[k*2+1]=pz/FW;
   }
  const fgm=new THREE.BufferGeometry();fgm.setAttribute('position',new THREE.BufferAttribute(fp,3));fgm.setAttribute('uv',new THREE.BufferAttribute(fu,2));for(let j=0;j<fn;j++)for(let i=0;i<fn;i++){const k=j*(fn+1)+i;fi.push(k,k+fn+1,k+1,k+1,k+fn+1,k+fn+2)}fgm.setIndex(fi);fgm.computeVertexNormals();
@@ -280,8 +345,8 @@ function buildTerrain(){
 const frustum=new THREE.Frustum(),_m4=new THREE.Matrix4(),_box=new THREE.Box3();
 function selectNodes(){const agl=camera.position.y-groundH(camera.position.x,camera.position.z),U=terrain.userData;if(agl>280)terrain.material=U.far;else if(agl<230)terrain.material=U.near;
  _m4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(_m4);
- const cx=camera.position.x,cz=camera.position.z,hi=Math.max(0,camera.position.y-4500),A=nodeAttr.array;let n=0;
- const rec=(i,j,size,L)=>{const s=size*MPP,x=(i+.5-HN/2)*MPP,z=(j+.5-HN/2)*MPP;_box.min.set(x,100,z);_box.max.set(x+s,4500,z+s);if(!frustum.intersectsBox(_box))return;
+ const cx=camera.position.x,cz=camera.position.z,hi=Math.max(0,camera.position.y-K.top),A=nodeAttr.array;let n=0;
+ const rec=(i,j,size,L)=>{const s=size*MPP,x=(i+.5-HN/2)*MPP,z=(j+.5-HN/2)*MPP;_box.min.set(x,K.lo,z);_box.max.set(x+s,K.top,z+s);if(!frustum.intersectsBox(_box))return;
   const dx=Math.max(x-cx,0,cx-x-s),dz=Math.max(z-cz,0,cz-z-s),d=Math.max(Math.hypot(dx,dz),hi);
   if(L>0&&d<RANGE[L-1]){const h=size/2;rec(i,j,h,L-1);rec(i+h,j,h,L-1);rec(i,j+h,h,L-1);rec(i+h,j+h,h,L-1)}
   else if(n<MAXN){A[n*4]=i;A[n*4+1]=j;A[n*4+2]=size;A[n*4+3]=RANGE[L];n++}};
@@ -304,7 +369,7 @@ function buildAirbase(){const c=mk(128,2048),g=c.getContext('2d');g.fillStyle='#
  for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.CylinderGeometry(13,13,34,20,1,false,0,Math.PI).rotateZ(Math.PI/2),gr);h.position.set(185,0,-150+i*50);base.add(h);
   const d=new THREE.Mesh(new THREE.PlaneGeometry(18,9).rotateY(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2b2f2e,roughness:.8}));d.position.set(167.8,4.5,-150+i*50);base.add(d)}
  const tw=new THREE.Mesh(new THREE.CylinderGeometry(3,3.6,20,10),con);tw.position.set(120,10,230);const cab=new THREE.Mesh(new THREE.CylinderGeometry(5.5,4.4,4.5,10),new THREE.MeshStandardMaterial({color:0x1c2a2e,roughness:.15,metalness:.4}));cab.position.set(120,22,230);base.add(tw,cab)}
-const TOWNS=[['Interlaken',46.685,7.860,1000,360],['Thun',46.755,7.628,1300,420],['Spiez',46.687,7.680,700,180],['Meiringen',46.729,8.184,520,200],['Brienz',46.755,8.033,600,150],['Grindelwald',46.624,8.036,700,180],['Lauterbrunnen',46.594,7.908,420,90],['Sarnen',46.896,8.246,700,220],['Engelberg',46.821,8.405,600,150],['Giswil',46.835,8.181,450,90],['Wengen',46.607,7.922,320,80],['Lungern',46.786,8.160,350,70],['Frutigen',46.588,7.648,600,130],['Innertkirchen',46.706,8.228,320,60],['Bönigen',46.687,7.895,350,80]];
+const TOWNS=K.towns;
 function buildTowns(){const wall=new THREE.BoxGeometry(1,1,1);wall.translate(0,.5,0);const roof=new THREE.BufferGeometry();
  const a=.58,v=[-a,.95,-a,a,.95,-a,0,1.6,-a,-a,.95,a,a,.95,a,0,1.6,a];roof.setAttribute('position',new THREE.Float32BufferAttribute(v,3));roof.setIndex([0,2,1,3,4,5,0,3,5,0,5,2,1,2,5,1,5,4,0,1,4,0,4,3]);const rf=roof.toNonIndexed();rf.computeVertexNormals();
  const L=[];for(const[,la,lo,r,n]of TOWNS){const[x,z]=llToWorld(la,lo);for(let i=0;i<n*3&&L.length<6000;i++){const q=Math.sqrt(-2*Math.log(1-rnd(.98)))*r*.5,t=rnd(6.283),X=x+Math.cos(t)*q,Zz=z+Math.sin(t)*q,h=groundH(X,Zz);
@@ -325,7 +390,7 @@ function buildTrees(){const g=new THREE.InstancedBufferGeometry(),P=[],C=[];
  treeMesh.frustumCulled=false;scene.add(treeMesh)}
 function treesIn(ci,cj){const key=ci+','+cj;let r=treeCache.get(key);if(r)return r;let s=(ci*73856093^cj*19349663)>>>0;const R=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;const o=[];
  for(let i=0;i<58;i++){const x=(ci+R())*TC,z=(cj+R())*TC,q=R();const gi=Math.floor(x/MPP+HN/2),gj=Math.floor(z/MPP+HN/2);if(gi<1||gj<1||gi>=HN-1||gj>=HN-1)continue;const k=(gj*HN+gi)*4,r=img[k],g=img[k+1],b=img[k+2];
-  if(g<r-2||r+g+b>165||waterMask[k/4]||b>g+6)continue;const h=groundH(x,z);if(h>2050||onBase(x,z))continue;if(Math.abs(groundH(x+15,z)-h)>24)continue;o.push(x,h-1,z,16+q*15)}
+  if(g<r-2||r+g+b>165||waterMask[k/4]||b>g+6)continue;const h=groundH(x,z);if(h>K.tree||onBase(x,z))continue;if(Math.abs(groundH(x+15,z)-h)>24)continue;o.push(x,h-1,z,16+q*15)}
  r=new Float32Array(o);if(treeCache.size>3000)treeCache.clear();treeCache.set(key,r);return r}
 function updateTrees(){const vis=camera.position.y-groundH(camera.position.x,camera.position.z)<3500;treeMesh.visible=vis;if(!vis)return;
  const ci=Math.floor(camera.position.x/TC),cj=Math.floor(camera.position.z/TC),k=ci+','+cj;if(k===treeCell)return;treeCell=k;const n=Math.ceil(TR/TC);let c=0;
@@ -338,7 +403,7 @@ function buildPuff(){const N=128,o=new Uint8Array(N*N*4),a=NOISE.image.data;for(
   const k=(y*N+x)*4;o[k]=o[k+1]=o[k+2]=clamp(.72+n*.4)*255;o[k+3]=clamp((1-r)*1.7-(1-n)*.75*Math.min(1,r*1.6))*255*sstep(1,.8,r)}
  puffTex=new THREE.DataTexture(o,N,N);puffTex.magFilter=THREE.LinearFilter;puffTex.minFilter=THREE.LinearMipmapLinearFilter;puffTex.generateMipmaps=true;puffTex.needsUpdate=true}
 buildPuff();
-function buildClouds(){const L=[];for(let i=0;i<85;i++){const x=rnd(-HALF*1.5,HALF*1.5),z=rnd(-HALF*1.5,HALF*1.5),y=rnd(4500,5300),w=rnd(500,1500),n=12+rnd(14)|0;
+function buildClouds(){const L=[];for(let i=0;i<85;i++){const x=rnd(-HALF*1.5,HALF*1.5),z=rnd(-HALF*1.5,HALF*1.5),y=rnd(...K.cloud),w=rnd(500,1500),n=12+rnd(14)|0;
   for(let j=0;j<n;j++){const t=rnd(6.28),r=Math.sqrt(rnd())*w,k=1-r/w,h=rnd(0,1)*k;L.push([x+Math.cos(t)*r,y+h*w*.42,z+Math.sin(t)*r*.7,lerp(260,620,k)*rnd(.8,1.2),rnd(6.28),.35+.65*h])}}
  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
  const A=new THREE.InstancedBufferAttribute(new Float32Array(L.length*4),4),B=new THREE.InstancedBufferAttribute(new Float32Array(L.length*2),2);g.setAttribute('a',A);g.setAttribute('b',B);g.instanceCount=L.length;
@@ -879,10 +944,10 @@ function laser(p){const f=V().copy(camFwd()),o=p.pos;let u=null,best=.045;for(co
  const was=L&&L.ok&&L.u===u,cue=h<120?'CLIMB':a>(was?.6:.5)&&dh>400?'TURN TO TARGET':k>(was?1.5:1.4)?'TOO FAR':k<(was?.5:.56)?'TOO CLOSE':'DROP';return{p:q,u,d:Math.hypot(dh,h),cue,ok:cue==='DROP',k,hid:u&&u===o0?L.hid||0:0}}
 /* ---------- AI pilots ---------- */
 const AIDMG=[.35,.6,.9],SK=[{g:6,noise:.030,react:1.6,flare:.4,mis:20,gun:.022},{g:7.4,noise:.014,react:.9,flare:.7,mis:12,gun:.016},{g:9,noise:.005,react:.4,flare:.95,mis:7,gun:.013}];
-class AI{constructor(j){this.j=j;this.t=rnd(.3);this.dir=V(0,0,-1);this.tgt=null;this.lock=0;this.mt=rnd(8,16);this.way=V(rnd(-9000,9000),rnd(2800,4200),rnd(-9000,9000));this.s=SK[j.team==='red'?G.diff:1];j.gmax=this.s.g;this.nx=0;this.ny=0;this.jink=0;this.fl=0}
+class AI{constructor(j){this.j=j;this.t=rnd(.3);this.dir=V(0,0,-1);this.tgt=null;this.lock=0;this.mt=rnd(8,16);this.way=V(rnd(-9000,9000),rnd(2800,4200)+K.up,rnd(-9000,9000));this.s=SK[j.team==='red'?G.diff:1];j.gmax=this.s.g;this.nx=0;this.ny=0;this.jink=0;this.fl=0}
  step(dt){const j=this.j,s=this.s,c=j.ctl;c.fire=false;this.mt-=dt;this.t-=dt;this.fl-=dt;this.jink-=dt;if(this.t<=0){this.t=.5;this.pick();this.nx=rnd(-1,1)*s.noise;this.ny=rnd(-1,1)*s.noise}
   let thr=1,d=this.dir;const T=this.tgt&&!this.tgt.dead&&!this.tgt.gone?this.tgt:null;
-  if(!T){/* cannot find a stealth jet: search the area it was last reported in */if(j.team==='red'&&player&&player.T.stealth&&!this.hunt){this.hunt=true;this.way.set(player.pos.x+rnd(-6000,6000),rnd(2800,4200),player.pos.z+rnd(-6000,6000))}if(Math.hypot(this.way.x-j.pos.x,this.way.z-j.pos.z)<2500)this.hunt=false,this.way.set(rnd(-12000,12000),rnd(2800,4600),rnd(-12000,12000));d.copy(this.way).sub(j.pos).normalize();thr=.75}
+  if(!T){/* cannot find a stealth jet: search the area it was last reported in */if(j.team==='red'&&player&&player.T.stealth&&!this.hunt){this.hunt=true;this.way.set(player.pos.x+rnd(-6000,6000),rnd(2800,4200)+K.up,player.pos.z+rnd(-6000,6000))}if(Math.hypot(this.way.x-j.pos.x,this.way.z-j.pos.z)<2500)this.hunt=false,this.way.set(rnd(-12000,12000),rnd(2800,4600)+K.up,rnd(-12000,12000));d.copy(this.way).sub(j.pos).normalize();thr=.75}
   else{const r=_b.copy(T.pos).sub(j.pos),R=r.length();const lead=R<1700?leadTime(j,T):Math.min(R/900,3)*.35;d.copy(T.pos).addScaledVector(_c.copy(T.vel).sub(R<1700?j.vel:_d.set(0,0,0)),lead).sub(j.pos);if(R<1700)d.y+=.5*G0*lead*lead;d.normalize();d.x+=this.nx;d.y+=this.ny;d.normalize();
    const off=Math.acos(clamp(d.dot(j.fwd),-1,1));if(R<950&&off<s.gun&&T.vel.dot(j.fwd)>-200)c.fire=true;
    const vc=-_c.copy(T.vel).sub(j.vel).dot(r)/R;if(R<420&&vc>90){d.copy(j.up).multiplyScalar(.8).add(j.fwd).addScaledVector(j.right,.5).normalize()}
@@ -940,7 +1005,7 @@ function spawnPlayer(){G.mc=null;RADAR.reset();if(player)player.dispose();const 
  if(opt.mode==='duel')NET.spawn(p);
  else if(opt.mode==='scramble'&&!G.air){p.place(RW.x-RW.dx*(RW.len/2-60),RW.y+.35+p.m.M.gl,RW.z-RW.dz*(RW.len/2-60),RW.hdg,0);p.gearDown=true;p.gearK=1;p.thr=p.eng=0;G.note('Throttle up with Shift, lift off near 280 km/h, then G for gear',1)}
  else if(opt.mode==='mis'&&MIS.on)MIS.spawn(p);
- else{const[x,z]=llToWorld(46.715,7.93);p.place(x,2700,z,68*DEG,245);p.thr=p.eng=.9}
+ else{const[x,z,y,h]=startPos();p.place(x,Math.max(y,groundH(x,z)+400),z,h,245);p.thr=p.eng=.9}
  G.air=true;camQ.copy(p.q);look.x=look.y=0;G.lock=0;G.tgt=null;G.black=G.red=0;if(rwMesh)rwMesh.visible=G.view===1;attachCockpit()}
 let rwMesh=null;
 const WPN=p=>['ir','rad','bmb'].filter(k=>p.T[k]),wName=(p,k)=>p.T[k+'N']||{ir:'heat-seekers',rad:'radar missiles',bmb:'bombs'}[k];
@@ -948,8 +1013,8 @@ function pickWpn(k){const p=player,L=WPN(p);if(!k)k=L[(L.indexOf(G.wpn)+1)%L.len
 function goFull(){if($('#full').checked&&!document.fullscreenElement&&document.documentElement.requestFullscreen)return document.documentElement.requestFullscreen().catch(()=>{});return Promise.resolve()}
 function startGame(){if(QUEST.locked(opt.plane))return;MIS.stop();for(const m of[...missiles,...bombs])m.end();for(const j of[...jets])j.dispose();player=null;flares.length=bullets.length=0;clearParticles();Object.assign(G,{diff:+opt.diff,wave:0,score:0,kills:0,lives:3,time:0,waveT:opt.mode==='scramble'?35:4,notes:[],feed:[],out:0,air:false,hits:0,fired:0,shake:0,respawn:0});spawnPlayer();G.tut=opt.mode==='scramble'||opt.mode==='tut'?0:8;if(opt.mode==='tut')TUT.start();
  if(opt.mode==='mis')MIS.start();else if(!calm()&&opt.mode!=='duel')for(let i=0;i<2;i++)ally(i);show(null);state='play';snd.init();cur.x=cur.y=0;cur.on=false;goFull().then(()=>lockMouse());last=performance.now()}
-function ally(i){const a=new Jet(({j20:'j10',f22:'f16',f35:'f16',su57:'su27'})[opt.plane]||opt.plane,'blue',BN2[i]);const b=player.onGround||player.gearDown?V(RW.x,2600,RW.z):player.pos;a.place(b.x+(i?-140:140),Math.max(b.y,2500)+30,b.z+120,opt.mode==='scramble'?RW.hdg:68*DEG,245)}
-function nextWave(){G.wave++;const n=Math.min(7,1+G.wave+(G.diff>1?1:0)),a0=rnd(6.28);for(let i=0;i<n;i++){const j=new Jet(other(opt.plane,i+G.wave),'red',RN[(G.wave*3+i)%RN.length]);let x=clamp(player.pos.x+Math.cos(a0)*11000,-HALF+6000,HALF-6000)+i*260,z=clamp(player.pos.z+Math.sin(a0)*11000,-HALF+6000,HALF-6000)+i*180;const y=Math.max(groundH(x,z)+900,rnd(3000,4300));j.place(x,y,z,Math.atan2(player.pos.x-x,-(player.pos.z-z)),250)}
+function ally(i){const a=new Jet(({j20:'j10',f22:'f16',f35:'f16',su57:'su27'})[opt.plane]||opt.plane,'blue',BN2[i]);const b=player.onGround||player.gearDown?V(RW.x,RW.y+2000,RW.z):player.pos;a.place(b.x+(i?-140:140),Math.max(b.y,groundH(b.x,b.z)+700)+30,b.z+120,opt.mode==='scramble'?RW.hdg:player.heading,245)}
+function nextWave(){G.wave++;const n=Math.min(7,1+G.wave+(G.diff>1?1:0)),a0=rnd(6.28);for(let i=0;i<n;i++){const j=new Jet(other(opt.plane,i+G.wave),'red',RN[(G.wave*3+i)%RN.length]);let x=clamp(player.pos.x+Math.cos(a0)*11000,-HALF+6000,HALF-6000)+i*260,z=clamp(player.pos.z+Math.sin(a0)*11000,-HALF+6000,HALF-6000)+i*180;const y=Math.max(groundH(x,z)+900,rnd(3000,4300)+K.up);j.place(x,y,z,Math.atan2(player.pos.x-x,-(player.pos.z-z)),250)}
  RADAR.call('Wave '+G.wave+': '+n+(n>1?' bandits':' bandit'),',');snd.beep(700,.12,.12)}
 function endGame(){if(opt.mode==='mis'){MIS.lose('You ran out of jets.');return}state='over';$('#onote').textContent='';document.exitPointerLock&&document.exitPointerLock();snd.mute();const s=G.time|0,acc=player&&player.shots?Math.round(100*G.hits/totalShots()):0;$('#otitle').textContent=G.kills>=10?'Double ace':G.kills>=5?'Ace':'Sortie over';
  $('#ostats').innerHTML=[[G.score,'Score'],[G.kills,'Kills'],[G.wave,'Wave reached'],[`${s/60|0}:${String(s%60).padStart(2,'0')}`,'Time flown']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');show('#over')}
@@ -1035,7 +1100,8 @@ function updateCamera(dt){const p=player;zoom+=((mouse.r?1:0)-zoom)*Math.min(1,d
 
 /* 1v1 start points: deep valleys, each facing its clearest way out. Same terrain on both sides, so both browsers agree. */
 let SPAWN=[];
-function initSpawns(){SPAWN=[[-13590,8854],[5656,-12303],[-27500,-602],[17876,8854],[23000,-15650],[11003,-21233],[-8855,-5057]].map(([x,z])=>{const g=groundH(x,z),y=g+900;let b=0,bs=1e9;for(let i=0;i<24;i++){const a=i*Math.PI/12;let m=0;for(let d=500;d<=7000;d+=250)m=Math.max(m,groundH(x+Math.sin(a)*d,z-Math.cos(a)*d)-Math.min(0,5000-d)*-.02);const c=Math.atan2(-x,z),s=Math.max(0,m-y+350)*4+m*.2+Math.abs(wrapA(a-c))*120;if(s<bs){bs=s;b=a}}return[x,y,z,b]})}
+const startPos=()=>{const s=K.start;return MAPID==='alps'?[...llToWorld(s[0],s[1]),s[2],s[3]*DEG]:[s[0],s[1],s[2],s[3]*DEG]};
+function initSpawns(){SPAWN=K.spawn.map(([x,z])=>{const g=groundH(x,z),y=g+900;let b=0,bs=1e9;for(let i=0;i<24;i++){const a=i*Math.PI/12;let m=0;for(let d=500;d<=7000;d+=250)m=Math.max(m,groundH(x+Math.sin(a)*d,z-Math.cos(a)*d)-Math.min(0,5000-d)*-.02);const c=Math.atan2(-x,z),s=Math.max(0,m-y+350)*4+m*.2+Math.abs(wrapA(a-c))*120;if(s<bs){bs=s;b=a}}return[x,y,z,b]})}
 
 /* ---------- simulation step ---------- */
 function simulate(dt){G.time+=dt;uTime.value+=dt;const p=player;if(!p.dead)playerControl(dt);else G.lock=0;
@@ -1196,7 +1262,7 @@ class Unit{
   const dx=w[0]-this.pos.x,dz=w[2]-this.pos.z,dh=Math.hypot(dx,dz);/* passed it, or too close to turn onto it: take it as reached */if(dh<(this.arr||450)||dh<this.spd/(this.tr||.12)*1.3&&(dx*this.fwd.x+dz*this.fwd.z)<0){this.wi++;if(this.onWp)this.onWp(this,this.wi);return this.fly(dt)}
   const want=Math.atan2(dx,-dz),e=wrapA(want-this.h),tr=this.tr||.12;this.h=wrapA(this.h+clamp(e,-tr*dt,tr*dt));this.bank+=(clamp(e*2.4,-.55,.55)-this.bank)*Math.min(1,dt*1.5);
   let ty=w[1];for(const t of[3,6,10]){const x=this.pos.x+this.vel.x*t,z=this.pos.z+this.vel.z*t;ty=Math.max(ty,groundH(x,z)+(this.clear||220))}const vy=clamp((ty-this.pos.y)*.25,-this.spd*.2,this.spd*.3);this.vy=(this.vy||0)+(vy-(this.vy||0))*Math.min(1,dt*1.2);
-  const sp=this.spd,hs=Math.sqrt(Math.max(1,sp*sp-this.vy*this.vy));this.vel.set(Math.sin(this.h)*hs,this.vy,-Math.cos(this.h)*hs);this.pos.addScaledVector(this.vel,dt);this.orient(Math.asin(clamp(this.vy/sp,-1,1)))}
+  const sp=this.spd,hs=Math.sqrt(Math.max(1,sp*sp-this.vy*this.vy));this.vel.set(Math.sin(this.h)*hs,this.vy,-Math.cos(this.h)*hs);this.pos.addScaledVector(this.vel,dt);/* never through a hillside */const fl=groundH(this.pos.x,this.pos.z)+(this.clear||220)*.4;if(this.pos.y<fl&&(this.wi<this.path.length-1||this.pos.distanceTo(this.path[this.path.length-1])>1200))this.pos.y=fl;this.orient(Math.asin(clamp(this.vy/sp,-1,1)))}
  sync(){this.m.g.position.copy(this.pos);this.m.g.quaternion.copy(this.q)}
  remove(){if(this.gone)return;this.gone=true;this.m.g.visible=false}
  dispose(){scene.remove(this.m.g);const i=jets.indexOf(this);if(i>=0)jets.splice(i,1)}}
@@ -1208,49 +1274,51 @@ function samStep(u,dt){const s=u.sam,p=player;s.cd-=dt;if((s.ck-=dt)>0)return;s.
 function splash(pos,by,kind,R=32,D=110){for(const u of jets){if(!u.unit||!u.onGround||u.dead||by&&u.team===by.team)continue;const d=u.pos.distanceTo(pos);if(d<R)u.hit(D*(1-d/(R*1.25)),by,kind)}}
 const WP=(x,z,y)=>[x,y,z];
 
+/* a level, dry spot near a place, for vehicles on the steeper maps */
+function flatAt(x,z,R=900){if(MAPID==='alps')return[x,z];let b=[x,z],bs=1e9;for(let r=0;r<=R;r+=R>200?60:15)for(let a=0;a<6.28;a+=r?60/r:7){const X=x+Math.cos(a)*r,Y=z+Math.sin(a)*r;if(isWater(X,Y)||groundH(X,Y)<1)continue;const s=Math.abs(groundH(X+14,Y)-groundH(X-14,Y))+Math.abs(groundH(X,Y+14)-groundH(X,Y-14))+r*.006;if(s<bs){bs=s;b=[X,Y]}}return b}
 const MIS={sel:0,t:0,on:false,best:{},
  list:[
- {id:'escort',name:'Mercy Flight',short:'Escort a transport down the lakes to Meiringen. Keep it alive.',
-  brief:'Escort the transport from Lake Thun to Meiringen air base',
-  setup(M){const T=M.vip=new Unit('transport','blue',{vip:true,spd:135,tr:.11,clear:300,name:'Transport'});const P=M.path=[WP(-24500,1300,1350),WP(-20500,1000,1350),WP(-17026,-713,1350),WP(-14583,-1158,1300),WP(-10382,-3943,1250),WP(-7327,-6171,1200),WP(-3890,-8288,1100)];
-   const th=[RW.x-RW.dx*(RW.len/2),RW.y+15,RW.z-RW.dz*(RW.len/2)];P.push([th[0]-RW.dx*5200,RW.y+380,th[2]-RW.dz*5200],[th[0]-RW.dx*1800,RW.y+130,th[2]-RW.dz*1800],th);T.path=P;T.wi=0;T.place(-28500,1350,-1200,Math.atan2(4000,-2500),135);
-   T.onWp=(u,i)=>{if(i===4)M.ev('ambush');if(i===6)M.ev('hurt');if(i>=8){u.spd=Math.max(80,u.spd-10);u.clear=40}};T.onEnd=()=>M.win('The transport is down safely at Meiringen.');M.allies=1;
-   M.obj=[{t:'Keep the transport alive',s:()=>Math.max(1,Math.round(T.hp/T.hpMax*100))+' %',bar:()=>T.hp/T.hpMax},{t:'Get it to Meiringen',s:()=>Math.round(M.left()/1000)+' km to go'}];
+ {id:'escort',name:'Mercy Flight',short:K.escort.short,
+  brief:K.escort.brief,
+  setup(M){const T=M.vip=new Unit('transport','blue',{vip:true,spd:135,tr:.11,clear:300,name:'Transport'});const E=K.escort,P=M.path=E.path.map(([x,z,y])=>WP(x,z,y));
+   const th=[RW.x-RW.dx*(RW.len/2),RW.y+15,RW.z-RW.dz*(RW.len/2)];P.push([th[0]-RW.dx*5200,RW.y+380,th[2]-RW.dz*5200],[th[0]-RW.dx*1800,RW.y+130,th[2]-RW.dz*1800],th);T.path=P;T.wi=0;T.place(...E.at,135);const n=P.length;
+   T.onWp=(u,i)=>{if(i===Math.min(4,n-6))M.ev('ambush');if(i===n-4)M.ev('hurt');if(i>=n-2){u.spd=Math.max(80,u.spd-10);u.clear=40}};T.onEnd=()=>M.win(E.win);M.allies=1;
+   M.obj=[{t:'Keep the transport alive',s:()=>Math.max(1,Math.round(T.hp/T.hpMax*100))+' %',bar:()=>T.hp/T.hpMax},{t:E.goal,s:()=>Math.round(M.left()/1000)+' km to go'}];
    M.left=()=>{let d=T.pos.distanceTo(V(...(P[T.wi]||th)));for(let i=T.wi;i<P.length-1;i++)d+=V(...P[i]).distanceTo(V(...P[i+1]));return d};M.mark=()=>[T.pos,'TRANSPORT',BL]},
   spawn(M,p){const T=M.vip;p.place(T.pos.x-T.fwd.x*900+T.right.x*350,T.pos.y+150,T.pos.z-T.fwd.z*900+T.right.z*350,T.h,230)},
-  step(M,dt){const T=M.vip;if(M.at(22))M.fighters(2,-17000,-24000,3800,'Two bandits from the north, going for the transport');if(T.dead)M.lose('The transport was shot down.')},
-  ev:{ambush(M){M.twist('Ambush','Fighters climbing out of the Lauterbrunnen valley');M.fighters(3,-13500,10500,groundH(-13500,10500)+700)},
-   hurt(M){const T=M.vip;T.hp=Math.max(T.hpMax*.3,T.hp-T.hpMax*.3);T.spd=112;M.twist('Engine fire','The transport lost an engine. It has to land now, and it is slow');M.fighters(2,12000,-9000,3000)}}},
- {id:'defend',name:'Hold Meiringen',short:'Bombers and cruise missiles are coming for the air base. Stop them.',
+  step(M,dt){const T=M.vip;if(M.at(22))M.fighters(2,...K.escort.first);if(T.dead)M.lose('The transport was shot down.')},
+  ev:{ambush(M){const[x,z,t]=K.escort.ambush;M.twist('Ambush',t);M.fighters(3,x,z,groundH(x,z)+700)},
+   hurt(M){const T=M.vip;T.hp=Math.max(T.hpMax*.3,T.hp-T.hpMax*.3);T.spd=112;M.twist('Engine fire','The transport lost an engine. It has to land now, and it is slow');M.fighters(2,...K.escort.late)}}},
+ {id:'defend',name:K.defend.name,short:'Bombers and cruise missiles are coming for the air base. Stop them.',
   brief:'Shoot down the raid before it reaches the air base',
-  setup(M){M.base=100;M.allies=2;M.raid=[];M.raidA=M.bombers(3,16000,-30500,5200);M.fighters(2,14500,-29000,5600);
+  setup(M){M.base=100;M.allies=2;M.raid=[];M.raidA=M.bombers(3,...K.defend.a);M.fighters(2,...K.defend.ae);
    M.obj=[{t:'Protect the air base',s:()=>Math.max(0,Math.round(M.base))+' %',bar:()=>M.base/100},{t:'Stop the raid',s:()=>M.raid.filter(u=>!u.dead&&u.obj).length+' left'}];M.mark=()=>[V(RW.x,RW.y+30,RW.z),'AIR BASE',BL]},
-  spawn(M,p){p.place(RW.x+3000,3200,RW.z-6000,Math.atan2(16000-RW.x,-(-30500-RW.z)),240)},
+  spawn(M,p){const[x,z,y]=K.defend.at,a=K.defend.a;p.place(RW.x+x,y,RW.z+z,Math.atan2(a[0]-RW.x,-(a[1]-RW.z)),240)},
   step(M,dt){if(!M.cm&&(M.t>75||M.raidA.filter(u=>u.dead).length>=2))M.ev('cruise');if(M.cm&&!M.rb&&M.t-M.cm>35)M.ev('south');
-   if(M.base<=0)M.lose('Meiringen air base was destroyed.');else if(M.rb&&M.raid.every(u=>u.dead||!u.obj))M.win(`The raid is over. The base held with ${Math.round(M.base)} % left.`)},
-  ev:{cruise(M){M.cm=M.t;M.twist('Cruise missiles','Three missiles skimming Lake Brienz toward the base. Get after them');for(let i=0;i<3;i++){const u=new Unit('cruise','red',{spd:225,tr:.5,clear:70,arr:700});u.path=[WP(-10382,-3943,700),WP(-7327,-6171,680),WP(-3890,-8288,660),WP(RW.x,RW.z,RW.y+40)];u.wi=0;u.place(-17026-i*1400,700,-713-i*300,Math.atan2(6600,-3200),225);u.onEnd=x=>{M.hitBase(x,20)};M.raid.push(u)}},
-   south(M){M.rb=1;M.twist('Second raid','Two more bombers coming over the Grimsel from the south-east');M.bombers(2,19500,14000,5600);M.fighters(2,21000,13000,6000)}}},
- {id:'strike',name:'Iron Valley',short:'Knock out the radar and SAM launchers guarding the Jungfrau valleys.',
+   if(M.base<=0)M.lose(K.base+' was destroyed.');else if(M.rb&&M.raid.every(u=>u.dead||!u.obj))M.win(`The raid is over. The base held with ${Math.round(M.base)} % left.`)},
+  ev:{cruise(M){M.cm=M.t;M.twist('Cruise missiles',K.defend.ct);const D=K.defend,c=D.c,h=Math.atan2(D.cp[0][0]-c[0],-(D.cp[0][1]-c[1]));for(let i=0;i<3;i++){const u=new Unit('cruise','red',{spd:225,tr:.5,clear:70,arr:700});u.path=[...D.cp.map(([x,z,y])=>WP(x,z,y)),WP(RW.x,RW.z,RW.y+40)];u.wi=0;const ux=c[0]-Math.sin(h)*i*1430,uz=c[1]+Math.cos(h)*i*1430;u.place(ux,Math.max(D.cy,groundH(ux,uz)+100),uz,h,225);u.onEnd=x=>{M.hitBase(x,20)};M.raid.push(u)}},
+   south(M){M.rb=1;M.twist('Second raid',K.defend.bt);M.bombers(2,...K.defend.b);M.fighters(2,...K.defend.be)}}},
+ {id:'strike',name:'Iron Valley',short:K.strike.short,
   brief:'Destroy the radar and both SAM launchers',
-  setup(M){M.prim=[new Unit('radar','red',{name:'Radar'}).ground(-2600,6500),M.samAt(-3900,5600),M.samAt(-13300,9900)];for(const[x,z]of[[-12900,9300],[-12700,9420],[-12500,9300]])new Unit('tank','red').ground(x,z,0);new Unit('truck','red').ground(-12800,9050);new Unit('truck','red').ground(-3300,5300);
+  setup(M){const S=K.strike,[dx,dz]=flatAt(...S.dump);M.prim=[new Unit('radar','red',{name:'Radar'}).ground(...flatAt(...S.radar)),...S.sam.map(s=>M.samAt(...s))];const w=MAPID==='alps'?1:.35;for(const[x,z]of[[-200,0],[0,120],[200,0]])new Unit('tank','red').ground(...flatAt(dx+x*w,dz+z*w,30),0);new Unit('truck','red').ground(...flatAt(dx-100*w,dz-250*w,45));new Unit('truck','red').ground(...flatAt(S.sam[0][0]+300,S.sam[0][1]-200));
    M.obj=[{t:'Destroy the radar and launchers',s:()=>M.prim.filter(u=>u.dead).length+' of '+M.prim.length}];M.mark=()=>null},
-  spawn(M,p){p.place(-9000,-11000,2600,Math.PI*.95,240)},
+  spawn(M,p){const[x,z,y,h]=K.strike.at;p.place(x,y,z,h*DEG,240)},
   step(M,dt){const n=M.prim.filter(u=>u.dead).length;if(n>=1&&!M.e1)M.ev('scramble');if(n>=3&&!M.e2)M.ev('hidden');if(n===M.prim.length&&M.e2)M.win('Every launcher in the valley is burning. The way is open.')},
-  ev:{scramble(M){M.e1=1;M.twist('Scramble','Two fighters taking off from Interlaken');M.fighters(2,-17000,-1000,1600)},
-   hidden(M){M.e2=1;M.prim.push(M.samAt(-8600,9200));M.twist('Hidden launcher','A third launcher just switched on between the valleys')}}},
- {id:'canyon',name:'Below the Radar',short:'Fly the lakes and the Haslital under enemy radar, then hit the radar site.',
-  brief:'Fly through the gates staying under 250 m, then destroy the radar site',
-  setup(M){M.start0=V(-28500,groundH(-28500,-1200),-1200);const pts=[[-24500,1300],[-20500,1000],[-17026,-713],[-14100,-1500],[-10382,-3943],[-7327,-6171],[-3890,-8288],[1074,-7600],[5200,-6100],[8600,-4600],[10926,-2829],[13600,-200],[15585,2737]];M.gates=pts.map(([x,z])=>gate(x,z));aimGates();M.gi=0;M.det=0;M.dn=0;
-   M.obj=[{t:'Fly through the gates',s:()=>Math.min(M.gi,M.gates.length)+' of '+M.gates.length},{t:'Stay under 250 m',s:()=>M.det>0?'SEEN '+Math.round(M.det*100)+' %':'hidden',bar:()=>M.det,warn:()=>M.det>0}];
+  ev:{scramble(M){M.e1=1;const[x,z,y,t]=K.strike.scr;M.twist('Scramble',t);M.fighters(2,x,z,y)},
+   hidden(M){M.e2=1;M.prim.push(M.samAt(...K.strike.hidden));M.twist('Hidden launcher','A third launcher just switched on between the valleys')}}},
+ {id:'canyon',name:'Below the Radar',short:K.canyon.short,
+  brief:`Fly through the gates staying under ${K.canyon.max||250} m, then destroy the radar site`,
+  setup(M){const C=K.canyon,f=C.from;M.start0=V(f[0],groundH(f[0],f[1]),f[1]);const pts=C.gates;M.gates=pts.map(([x,z])=>gate(x,z));aimGates();M.gi=0;M.det=0;M.dn=0;
+   M.obj=[{t:'Fly through the gates',s:()=>Math.min(M.gi,M.gates.length)+' of '+M.gates.length},{t:`Stay under ${K.canyon.max||250} m`,s:()=>M.det>0?'SEEN '+Math.round(M.det*100)+' %':'hidden',bar:()=>M.det,warn:()=>M.det>0}];
    M.mark=()=>{const g=M.gates[M.gi];if(g)return[g.c,'GATE '+(M.gi+1),'#ffe04a'];if(M.exit)return[M.exit,'EXIT','#ffe04a'];return null}},
-  spawn(M,p){const g=M.gates[Math.max(0,M.gi-1)],n=M.gates[M.gi]||M.gates[M.gates.length-1],a=M.gi?g.c:M.start0;p.place(a.x,Math.max(a.y,groundH(a.x,a.z))+130,a.z,Math.atan2(n.c.x-a.x,-(n.c.z-a.z)),230)},
+  spawn(M,p){const g=M.gates[Math.max(0,M.gi-1)],n=M.gates[M.gi]||M.gates[M.gates.length-1],a=M.gi?g.c:M.start0;let top=groundH(a.x,a.z)+130;for(let k=0;k<=1;k+=.04)top=Math.max(top,groundH(lerp(a.x,n.c.x,k),lerp(a.z,n.c.z,k))+75);p.place(a.x,top,a.z,Math.atan2(n.c.x-a.x,-(n.c.z-a.z)),230)},
   step(M,dt){const p=player;for(const[i,g]of M.gates.entries()){g.m.visible=i>=M.gi;g.m.material.color.setRGB(...(i===M.gi?[3,2.4,.4]:[.7,.6,.25]));g.m.material.opacity=i===M.gi?.9:.35}
    if(!p.dead){const g=M.gates[M.gi];if(g&&p.pos.distanceTo(g.c)<130){M.gi++;snd.beep(1400,.06,.12);G.score+=50;if(M.gi===M.gates.length)M.ev('site')}
-    if(!M.site){M.det=clamp(M.det+(p.agl>250?dt/3.5:-dt/7));if(M.det>=1&&M.dn<2){M.det=0;M.dn++;M.twist('Spotted','They saw you. Interceptors are coming, get back down low');M.fighters(2,5656,-14000,2600)}}
-    if(M.exit&&Math.hypot(p.pos.x-M.exit.x,p.pos.z-M.exit.z)<900)M.win('You slipped out over the Brünig pass.')}
+    if(!M.site){M.det=clamp(M.det+(p.agl>(K.canyon.max||250)?dt/3.5:-dt/7));if(M.det>=1&&M.dn<2){M.det=0;M.dn++;M.twist('Spotted','They saw you. Interceptors are coming, get back down low');M.fighters(2,...K.canyon.spot)}}
+    if(M.exit&&Math.hypot(p.pos.x-M.exit.x,p.pos.z-M.exit.z)<900)M.win(K.canyon.win)}
    if(M.site&&!M.hit&&M.prim.every(u=>u.dead))M.ev('escape')},
-  ev:{site(M){M.site=1;M.prim=[new Unit('radar','red',{name:'Radar site'}).ground(17300,7700),M.samAt(16600,6900)];M.obj.push({t:'Destroy the radar site',s:()=>M.prim.filter(u=>u.dead).length+' of 2'});M.twist('Radar site','The radar and its launcher are in the valley ahead. Destroy both')},
-   escape(M){M.hit=1;M.exit=V(5656,groundH(5656,-11857)+300,-11857);M.obj.push({t:'Escape north to Lungern',s:()=>Math.round(Math.hypot(player.pos.x-M.exit.x,player.pos.z-M.exit.z)/1000)+' km'});M.twist('Get out','Interceptors launched from Engelberg. Run north over the Brünig pass to Lungern');M.fighters(3,23000,-15000,3200)}}}],
+  ev:{site(M){M.site=1;M.prim=[new Unit('radar','red',{name:'Radar site'}).ground(...flatAt(...K.canyon.radar)),M.samAt(...K.canyon.sam)];M.obj.push({t:'Destroy the radar site',s:()=>M.prim.filter(u=>u.dead).length+' of 2'});M.twist('Radar site','The radar and its launcher are in the valley ahead. Destroy both')},
+   escape(M){M.hit=1;const C=K.canyon,[ex,ez]=C.exit;M.exit=V(ex,groundH(ex,ez)+300,ez);M.obj.push({t:C.et,s:()=>Math.round(Math.hypot(player.pos.x-M.exit.x,player.pos.z-M.exit.z)/1000)+' km'});M.twist('Get out',C.ew);M.fighters(3,...C.last)}}}],
  /* ---------- helpers each mission uses ---------- */
  at(t){if(this.t>=t&&!this['_t'+t]){this['_t'+t]=1;return true}return false},
  twist(a,b){this.ban={a,b,t:6};snd.beep(620,.25,.13)},
@@ -1259,21 +1327,22 @@ const MIS={sel:0,t:0,on:false,best:{},
   u.onWp=(b,i)=>{if(i===1){this.hitBase(b,30);b.obj=false}};u.onEnd=b=>{b.remove()};this.raid.push(u);out.push(u)}return out},
  hitBase(u,dmg){if(u.dead)return;const M=this;G.note(u.kind==='cruise'?'A cruise missile hit the base':'Bombs on the base',0);for(let i=0;i<6;i++)setTimeout(()=>{if(state!=='play'&&state!=='pause')return;const x=RW.x+RW.dx*rnd(-900,900)+rnd(-120,120),z=RW.z+RW.dz*rnd(-900,900)+rnd(-120,120);explode(V(x,groundH(x,z)+2,z),2.4,V(),true)},(u.kind==='cruise'?0:5500)+i*160);
   M.base-=dmg;if(u.kind==='cruise'){u.obj=false;u.dead=true;u.remove()}},
- samAt(x,z){const u=new Unit('sam','red',{name:'SAM launcher'}).ground(x,z);u.sam={cd:4,ck:0,lock:0,see:false,need:[4.5,3.5,2.5][G.diff],re:[16,12,9][G.diff]};return u},
+ samAt(x,z){const u=new Unit('sam','red',{name:'SAM launcher'}).ground(...flatAt(x,z));u.sam={cd:4,ck:0,lock:0,see:false,need:[4.5,3.5,2.5][G.diff],re:[16,12,9][G.diff]};return u},
  radarUp(){return jets.some(u=>u.kind==='radar'&&!u.dead&&u.team==='red')},
  ev(k){const e=this.m.ev[k];if(e&&!this['_'+k]){this['_'+k]=1;e(this)}},
  win(t){this.end(true,t)},lose(t){this.end(false,t)},
- end(ok,t){if(this.over)return;this.over={ok,t,at:4.5};this.ban={a:ok?'Mission complete':'Mission failed',b:t,t:4.5,c:ok?GR:RD};snd.beep(ok?1200:300,.4,.15);if(ok){this.best[this.m.id]=1;try{localStorage.setItem('alpine-missions',JSON.stringify(this.best))}catch(e){}}},
+ end(ok,t){if(this.over)return;this.over={ok,t,at:4.5};this.ban={a:ok?'Mission complete':'Mission failed',b:t,t:4.5,c:ok?GR:RD};snd.beep(ok?1200:300,.4,.15);if(ok){this.best[this.key(this.m.id)]=1;try{localStorage.setItem('alpine-missions',JSON.stringify(this.best))}catch(e){}}},
  killed(u,by){},
  /* ---------- lifecycle ---------- */
  start(){this.stop();this.sel=+opt.mis||0;const m=this.list[this.sel]||this.list[0];for(const k in this)if(k[0]==='_')delete this[k];Object.assign(this,{m,on:true,t:0,over:null,ban:{a:m.name,b:m.brief,t:6},fn:0,obj:[],raid:[],vip:null,mark:()=>null,allies:0,gates:null,exit:null,cm:0,rb:0,e1:0,e2:0,site:0,hit:0,prim:[],base:100,det:0});m.setup(this);m.spawn(this,player);camQ.copy(player.q);for(let i=0;i<this.allies;i++)ally(i);G.lives=3},
  step(dt){if(!this.on)return;this.t+=dt;if(this.ban&&(this.ban.t-=dt)<=0)this.ban=null;if(!this.over)this.m.step(this,dt);else if((this.over.at-=dt)<=0){this.on=false;missionOver()}},
  spawn(p){this.m.spawn(this,p)},
  stop(){this.on=false;if(this.gates)for(const g of this.gates)scene.remove(g.m);this.gates=null},
- ui(){const b=document.querySelectorAll('#mlist button');b.forEach((x,i)=>{x.querySelector('em').textContent=this.best[this.list[i].id]?'Completed':''})}};
+ ui(){const b=document.querySelectorAll('#mlist button');b.forEach((x,i)=>{x.querySelector('em').textContent=this.best[this.key(this.list[i].id)]?'Completed':'';x.querySelector('b').textContent=this.list[i].name;x.querySelector('small').textContent=this.list[i].short})},key:id=>MAPID==='alps'?id:MAPID+'-'+id};
 try{MIS.best=JSON.parse(localStorage.getItem('alpine-missions'))||{}}catch(e){}
 /* gate: a ring standing over the valley floor, facing along the route */
-function gate(x,z,only){let bx=x,bz=z,bh=groundH(x,z);const st=only?500:400;for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){const h=groundH(x+i*st,z+k*st);if(h<bh){bh=h;bx=x+i*st;bz=z+k*st}}const c=V(bx,bh+120,bz);if(only)return{c};
+/* exact: the route already follows the valley floor */
+function gate(x,z,only){let bx=x,bz=z,bh=groundH(x,z);const st=only?500:K.canyon.exact?0:400;for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){const h=groundH(x+i*st,z+k*st);if(h<bh){bh=h;bx=x+i*st;bz=z+k*st}}const c=V(bx,bh+120,bz);if(only)return{c};
  const m=new THREE.Mesh(new THREE.TorusGeometry(95,4,10,48),new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.4,.4),transparent:true,opacity:.9,depthWrite:false}));m.position.copy(c);scene.add(m);return{c,m}}
 function aimGates(){const g=MIS.gates;if(!g)return;for(let i=0;i<g.length;i++){const a=g[Math.max(0,i-1)].c,b=g[Math.min(g.length-1,i+1)].c;g[i].m.lookAt(i===0?b:_a.copy(g[i].c).add(_b.copy(b).sub(a)))}}
 function missionOver(){const M=MIS,o=M.over,s=G.time|0;state='over';document.exitPointerLock&&document.exitPointerLock();snd.mute();$('#otitle').textContent=o.ok?'Mission complete':'Mission failed';$('#onote').textContent=o.t;
@@ -1289,7 +1358,7 @@ function missionHud(cx){const M=MIS,g=hc;if(!M.m)return;const x=W-24;let y=38;tx
  PeerJS's public broker only introduces the two browsers; the match itself runs between them.
  Each side owns its own jet. The shooter decides gun hits, the target decides missile hits, so both see what they expect. */
 const NET=(()=>{
- const VER=12,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
+ const VER=13,PRE='cmmdt-alpine-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',WIN=5,ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},r3=x=>Math.round(x*1000)/1000;
  let peer=null,conn=null,tok=0,seq=0,sendT=0,pingT=0,rtt=.08,lastRx=0,helloT=0,away=false;
  const N={live:false,linked:false,host:false,me:0,them:0,meR:false,themR:false,plane:'f16',rem:null,life:0,rl:-1,lkd:false,over:0,WIN,
   say(t,bad){const e=$('#dmsg');e.textContent=t;e.style.color=bad?'#ff8a78':'';if(t&&state==='menu')$('#fly').scrollIntoView({block:'nearest'})},
@@ -1309,7 +1378,7 @@ const NET=(()=>{
    setTimeout(()=>{if(k===tok&&!N.linked){N.drop();N.say('Could not reach that player. Some school and work networks block direct connections.',1)}},23000)},
   fail(p,k){p.on('error',e=>{if(k!==tok)return;const t=e.type;if(N.linked&&(t==='network'||t==='disconnected'||t==='server-error'||t==='socket-error'||t==='socket-closed'))return;if(t==='unavailable-id')return N.create();N.gone(t==='peer-unavailable'?'No room with that code. Check it and try again.':t==='browser-incompatible'?'This browser does not support direct connections.':'Connection failed. Try again.')});
    p.on('disconnected',()=>{if(k===tok&&!N.linked&&!p.destroyed)setTimeout(()=>{if(k===tok&&!p.destroyed&&p.disconnected)p.reconnect()},1500)})},
-  wire(c,k){conn=c;const hi=()=>{N.send({t:'h',v:VER,p:opt.plane})};if(c.open)hi();else c.on('open',hi);helloT=setTimeout(()=>{if(k===tok&&conn===c&&!N.linked&&N.host){conn=null;c.close()}},20000);
+  wire(c,k){conn=c;const hi=()=>{N.send({t:'h',v:VER,p:opt.plane,m:MAPID})};if(c.open)hi();else c.on('open',hi);helloT=setTimeout(()=>{if(k===tok&&conn===c&&!N.linked&&N.host){conn=null;c.close()}},20000);
    c.on('data',d=>{if(k===tok&&conn===c&&d&&typeof d==='object')N.rx(d)});c.on('close',()=>{if(k===tok&&conn===c)N.gone('Your opponent disconnected.')});c.on('error',()=>{if(k===tok&&conn===c&&!N.linked)N.gone('Connection failed. Try again.')})},
   drop(){tok++;clearTimeout(helloT);const p=peer,c=conn;peer=conn=null;N.linked=N.live=N.meR=N.themR=N.lkd=false;N.rem=null;if(c)try{c.send({t:'x'})}catch(e){}if(p)setTimeout(()=>p.destroy(),c?250:0);N.ui()},
   gone(why){const was=N.live;N.drop();N.say(why,1);if(was)N.finish(why);else if(state==='over'){$('#onote').textContent=why}},
@@ -1326,7 +1395,7 @@ const NET=(()=>{
   rx(d){lastRx=performance.now();const R=N.rem,nums=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
    switch(d.t){
    case'full':return N.gone('That room already has two players.');
-   case'h':if(d.v!==VER)return N.gone('Your opponent has a different version. Both reload the page and try again.');if(!TYPES.hasOwnProperty(d.p))return;clearTimeout(helloT);N.plane=d.p;N.linked=true;N.say('Opponent connected, flying the '+TYPES[d.p].name+'. Press Ready when you are.');N.ui();snd.beep(900,.1,.12);if(document.hidden){document.title='Opponent joined';}return;
+   case'h':if(d.v!==VER)return N.gone('Your opponent has a different version. Both reload the page and try again.');if(!TYPES.hasOwnProperty(d.p)||!okMap(d.m))return;clearTimeout(helloT);/* the room's map is the host's: a guest on another one reloads into it and dials in again */if(d.m!==MAPID){if(N.host){conn=null;N.say('Your opponent is loading your map. Keep this tab open.')}else{N.say('Loading the '+MAPS[d.m].name+' map…');const c=$('#dcode').textContent;setTimeout(()=>goMap(d.m,c),400)}return}N.plane=d.p;N.linked=true;N.say('Opponent connected, flying the '+TYPES[d.p].name+'. Press Ready when you are.');N.ui();snd.beep(900,.1,.12);if(document.hidden){document.title='Opponent joined';}return;
    case'p':if(TYPES.hasOwnProperty(d.p)&&!N.live){N.plane=d.p;N.say('Opponent is flying the '+TYPES[d.p].name+'.')}return;
    case'r':N.themR=true;if(!N.meR){N.say('Your opponent is ready. Press Ready to start.');if(state==='over')$('#onote').textContent='Your opponent wants a rematch.'}return N.go();
    case'x':return N.gone('Your opponent left.');
@@ -1411,7 +1480,7 @@ function ln(c,w,...p){for(const[k,s]of[['rgba(0,0,0,.45)',w+2],[c,w]]){hc.stroke
 function circ(x,y,r,c,w=1.6,a=0,b=6.2832){for(const[k,s]of[['rgba(0,0,0,.45)',w+2],[c,w]]){hc.strokeStyle=k;hc.lineWidth=s;hc.beginPath();hc.arc(x,y,r,a,b);hc.stroke()}}
 const km=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
 let mapCanvas;
-function buildMapCanvas(){mapCanvas=mk(1280);const g=mapCanvas.getContext('2d');g.filter='brightness(1.45) saturate(1.1)';g.drawImage(imgCanvas,0,0,1280,1280);g.filter='none';
+function buildMapCanvas(){mapCanvas=mk(1280);const g=mapCanvas.getContext('2d');g.filter=`brightness(${1.45*(K.dim?.55:1)}) saturate(1.1)`;g.drawImage(imgCanvas,0,0,1280,1280);g.filter='none';
  /* contour relief over the photo */const N=1280,d=g.getImageData(0,0,N,N),a=d.data;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const k=y*2*HN+x*2,h=H[k],s=(h-H[k-2]+h-H[k-2*HN])/(2*MPP*2)*-1,c=Math.floor(h/250)!==Math.floor(H[k+2]/250)||Math.floor(h/250)!==Math.floor(H[k+2*HN]/250),i=(y*N+x)*4,m=clamp(1-s*.55,.5,1.5)*(c?.80:1);a[i]*=m;a[i+1]*=m;a[i+2]*=m}g.putImageData(d,0,0)}
 function arrow(x,y,a,c,s=7){hc.save();hc.translate(x,y);hc.rotate(a);hc.beginPath();hc.moveTo(0,-s*1.25);hc.lineTo(s*.8,s);hc.lineTo(0,s*.5);hc.lineTo(-s*.8,s);hc.closePath();hc.fillStyle=c;hc.strokeStyle='rgba(0,0,0,.8)';hc.lineWidth=2;hc.stroke();hc.fill();hc.restore()}
 function minimap(){const p=player,r=Math.min(112,W*.13),cx=W-r-22,cy=Hh-r-26,R=9000,s=r/R,h=p.heading;hc.save();hc.beginPath();hc.arc(cx,cy,r,0,7);hc.clip();hc.fillStyle='#1c2a22';hc.fillRect(cx-r,cy-r,r*2,r*2);hc.translate(cx,cy);hc.rotate(-h);hc.globalAlpha=.92;const k=WORLD*s;hc.drawImage(mapCanvas,-(p.pos.x+HALF)*s,-(p.pos.z+HALF)*s,k,k);hc.globalAlpha=1;
@@ -1420,9 +1489,9 @@ function minimap(){const p=player,r=Math.min(112,W*.13),cx=W-r-22,cy=Hh-r-26,R=9
  for(const j of jets){if(j===p||j.dead||j.gone||!RADAR.knows(j))continue;let x=(j.pos.x-p.pos.x)*s,y=(j.pos.z-p.pos.z)*s,l=Math.hypot(x,y);if(l>r-7){x*=(r-7)/l;y*=(r-7)/l}if(j.unit&&j.onGround){hc.fillStyle=RD;hc.fillRect(x-3.5,y-3.5,7,7)}else arrow(x,y,j.heading,j.team==='red'?RD:BL,5.5)}hc.restore();
  arrow(cx,cy,0,'#fff',6.5);circ(cx,cy,r,'rgba(220,235,230,.75)',1.5);for(const[t,a]of[['N',0],['E',1.5708],['S',3.1416],['W',-1.5708]])tx(t,cx+Math.sin(a-h)*(r-11),cy-Math.cos(a-h)*(r-11)+5,15,'#fff','center');tx(R/1000+' km',cx,cy+r+18,14,'rgba(230,240,236,.85)','center',500)}
 function bigMap(){const s=Math.min(W,Hh)*.88,x0=(W-s)/2,y0=(Hh-s)/2,p=player;hc.fillStyle='rgba(6,10,12,.6)';hc.fillRect(0,0,W,Hh);hc.drawImage(mapCanvas,x0,y0,s,s);hc.strokeStyle='rgba(230,240,235,.8)';hc.lineWidth=1.5;hc.strokeRect(x0,y0,s,s);const P=(x,z)=>[x0+(x/WORLD+.5)*s,y0+(z/WORLD+.5)*s];
- hc.strokeStyle='rgba(255,255,255,.16)';hc.lineWidth=1;hc.beginPath();for(let i=10;i<67;i+=10){const k=i*1000/WORLD*s;hc.moveTo(x0+k,y0);hc.lineTo(x0+k,y0+s);hc.moveTo(x0,y0+k);hc.lineTo(x0+s,y0+k)}hc.stroke();
- for(const[n,la,lo]of TOWNS){const[a,b]=P(...llToWorld(la,lo));if(a<x0+4||b>y0+s-4||['Lungern','Bönigen','Wengen','Innertkirchen'].includes(n))continue;hc.fillStyle='#fff';hc.fillRect(a-2,b-2,4,4);tx(n,a+6,b+5,14,'#fff','left',500)}
- for(const[n,la,lo,e]of[['Eiger',46.5776,8.0053,3967],['Jungfrau',46.5367,7.9626,4158],['Finsteraarhorn',46.5372,8.1262,4274],['Schreckhorn',46.5899,8.1184,4078],['Titlis',46.772,8.4378,3238],['Niesen',46.6453,7.6514,2362],['Brienzer Rothorn',46.787,8.047,2350]]){const[a,b]=P(...llToWorld(la,lo));if(a<x0+8)continue;hc.fillStyle=AM;hc.beginPath();hc.moveTo(a,b-5);hc.lineTo(a+5,b+4);hc.lineTo(a-5,b+4);hc.fill();tx(n+' '+e+' m',a+8,b+5,14,'#ffe0a8','left',500)}
+ hc.strokeStyle='rgba(255,255,255,.16)';hc.lineWidth=1;hc.beginPath();for(let i=10;i<WORLD/1000;i+=10){const k=i*1000/WORLD*s;hc.moveTo(x0+k,y0);hc.lineTo(x0+k,y0+s);hc.moveTo(x0,y0+k);hc.lineTo(x0+s,y0+k)}hc.stroke();
+ for(const[n,la,lo]of TOWNS){const[a,b]=P(...llToWorld(la,lo));if(a<x0+4||b>y0+s-4||['Lungern','Bönigen','Wengen','Innertkirchen','Tusayan','Phantom Ranch','Tengboche','Hellesylt'].includes(n))continue;hc.fillStyle='#fff';hc.fillRect(a-2,b-2,4,4);tx(n,a+6,b+5,14,'#fff','left',500)}
+ for(const[n,la,lo,e]of K.peaks){const[a,b]=P(...llToWorld(la,lo));if(a<x0+8)continue;hc.fillStyle=AM;hc.beginPath();hc.moveTo(a,b-5);hc.lineTo(a+5,b+4);hc.lineTo(a-5,b+4);hc.fill();tx(n+' '+e+' m',a+8,b+5,14,'#ffe0a8','left',500)}
  {const[a,b]=P(RW.x,RW.z);hc.strokeStyle='#fff';hc.lineWidth=4;hc.beginPath();hc.moveTo(a-RW.dx*12,b-RW.dz*12);hc.lineTo(a+RW.dx*12,b+RW.dz*12);hc.stroke();tx('Air base',a-4,b+20,15,BL,'center')}
  for(const j of jets)if(!j.gone&&!j.dead&&RADAR.knows(j)){const[a,b]=P(j.pos.x,j.pos.z);arrow(a,b,j.heading,j===p?'#fff':j.team==='red'?RD:BL,j===p?9:7)}tx('10 km grid',x0+10,y0+s-10,15,'#fff')}
 /* laser spot: a diamond on the ground, with what to do next under it */
@@ -1515,14 +1584,19 @@ function tick(dt){dtG=dt;G.frame++;if(live()){const n=Math.ceil(dt/.0168);for(le
  else if(state==='menu'||state==='over'){uTime.value+=dt;menuT+=dt;const p=player;if(state==='menu')HANGAR.on?HANGAR.step(dt):showcase(dt)}
  if(state!=='load'){render();drawHud()}NET.frame(dt)}
 function showcase(dt){const p=player;p.pos.addScaledVector(p.vel,dt*.45);if(p.pos.x>HALF-12000)p.pos.x-=24000;const h=groundH(p.pos.x,p.pos.z);p.pos.y=Math.max(p.pos.y,h+500);p.q.setFromEuler(new THREE.Euler(.04,-70*DEG,-.22+Math.sin(menuT*.4)*.12,'YXZ'));p.axes();p.eng=1.1;p.sync();for(const o of p.m.pilot)o.visible=true;const a=menuT*.07+2.35,d=(p.m.M.r<5?16:24)*(W>900?1:2.3);camera.position.copy(p.pos).add(_a.set(Math.cos(a)*d,2.6+Math.sin(menuT*.1)*2,Math.sin(a)*d));camera.fov=50;camera.up.set(0,1,0);_b.copy(p.pos).sub(camera.position).normalize();const r=_c.crossVectors(_b,_d.set(0,1,0)).normalize();camera.lookAt(_a.copy(p.pos).addScaledVector(r,W>900?-d*.28:-d*.19).add(_d.set(0,W>900?0:-d*.31,0)));camera.updateProjectionMatrix();camera.updateMatrixWorld();camVel.copy(p.vel).multiplyScalar(.45)}
-function toMenu(){MIS.stop();for(const m of[...missiles,...bombs])m.end();for(const j of[...jets])j.dispose();flares.length=bullets.length=0;clearParticles();G.diff=+opt.diff;player=new Jet(opt.plane,'blue','You',true);const[x,z]=llToWorld(46.655,7.78);player.place(x,2600,z,70*DEG,230);if(HANGAR.on)HANGAR.roll();state='menu';show('#menu');$('#spec').hidden=!HANGAR.on;HANGAR.ui();NET.send({t:'p',p:opt.plane});NET.ui()}
+function toMenu(){MIS.stop();for(const m of[...missiles,...bombs])m.end();for(const j of[...jets])j.dispose();flares.length=bullets.length=0;clearParticles();G.diff=+opt.diff;player=new Jet(opt.plane,'blue','You',true);const mp=K.menu,[x,z]=MAPID==='alps'?llToWorld(mp[0],mp[1]):mp;player.place(x,mp[2],z,70*DEG,230);if(HANGAR.on)HANGAR.roll();state='menu';show('#menu');$('#spec').hidden=!HANGAR.on;HANGAR.ui();NET.send({t:'p',p:opt.plane});NET.ui()}
 const KEYS=[['Mouse','Point where to fly'],['Left click','Cannon (hold)'],['Space','Launch missile or drop bomb'],['F','Flares (heat missiles only)'],['R or 1 / 2 / 5','Switch weapon'],['Tab','Lock radar on target'],['3','Radar mode'],['4','Radar range'],['T','Next target'],['Shift / Z','Throttle up / down'],['X','Afterburner on / off'],['W S A D','Pitch and roll'],['Q E','Rudder'],['Right click','Zoom'],['N','Missile or bomb camera'],['V','Cockpit view'],['C','Look around (hold)'],['M','Map'],['G','Landing gear'],['B','Airbrake'],['P','Pause']];
 for(const id of['#keys','#keys2'])$(id).innerHTML=KEYS.map(([a,b])=>`<kbd>${a}</kbd><span>${b}</span>`).join('');
 for(const o of document.querySelectorAll('.opts'))o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt[o.dataset.opt]=b.dataset.v;for(const x of o.children)x.setAttribute('aria-pressed',x===b);if(o.dataset.opt==='mode'&&opt.mode!=='duel')NET.leave();if(o.dataset.opt==='plane')toMenu();else NET.ui()});
+/* maps: the ground is loaded once, so another map reloads the page. The choices made so far come along */
+function goMap(id,code){try{localStorage.setItem(MAPKEY,id);const o={};for(const k of['plane','mode','diff','mis'])o[k]=opt[k];sessionStorage.setItem('alpine-ui',JSON.stringify({o,code}))}catch(e){}QUEST.save();const u=new URL(location.href);u.searchParams.set('map',id);location.href=u.href}
+$('#maps').innerHTML=Object.entries(MAPS).map(([k,m])=>`<button data-v="${k}" aria-pressed="${k===MAPID}"><b>${m.name}</b><small>${m.sub}</small></button>`).join('');$('#scr').textContent='Take off from '+K.base;
+$('#maps').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===MAPID)return;if(NET.linked||!$('#droom').classList.contains('hidden')){NET.say('Leave the room first to change the map.',1);return}for(const x of $('#maps').children)x.setAttribute('aria-pressed',x===b);goMap(b.dataset.v)};
+function restoreUi(){let s=null;try{s=JSON.parse(sessionStorage.getItem('alpine-ui'));sessionStorage.removeItem('alpine-ui')}catch(e){}if(!s||!s.o)return;for(const k of['plane','mode','diff','mis']){const b=[...document.querySelectorAll(`[data-opt="${k}"] button`)].find(b=>b.dataset.v===String(s.o[k]));if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}if(typeof s.code==='string'&&/^[A-Z0-9]{5}$/.test(s.code)){$('#code').value=s.code;NET.join(s.code)}}
 $('#fly').onclick=()=>opt.mode==='duel'?NET.ready():startGame();$('#again').onclick=()=>{if(opt.mode==='duel')return NET.ready();if($('#again').dataset.next){opt.mis=String(+opt.mis+1);document.querySelectorAll('#mlist button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+opt.mis))}$('#again').dataset.next='';startGame()};$('#mkroom').onclick=()=>NET.create();$('#jform').onsubmit=e=>{e.preventDefault();NET.join($('#code').value)};$('#lroom').onclick=()=>NET.leave();$('#cproom').onclick=async()=>{const b=$('#cproom');try{await navigator.clipboard.writeText($('#dcode').textContent);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy code',1600)};$('#resume').onclick=resume;$('#quit').onclick=()=>{snd.mute();NET.leave();toMenu()};$('#tomenu').onclick=()=>{snd.mute();toMenu();HANGAR.tab(true)};
 $('#sens').oninput=e=>sens=+e.target.value;$('#vol').oninput=e=>snd.vol(+e.target.value);$('#inv').onchange=e=>invY=e.target.checked;
 (async()=>{try{resize();await Promise.all([loadMap(),loadTex()]);initSpawns();buildTerrain();buildMapCanvas();HANGAR.build();
  composer=makeComposer();resize();await prewarm();
- toMenu();QUEST.link();last=performance.now();requestAnimationFrame(frame)}catch(e){console.error(e);say('Could not load the map ('+(e.message||e)+'). The terrain is streamed, so check your internet connection and reload the page.')}})();
-window.__sim={HANGAR,get bombs(){return bombs},RADAR,MIS,Unit,QUEST,setPR(v){pr=v;resize()},get PR(){return pr},get composer(){return composer},get scene(){return scene},drawHud,render,parts(){const hide=f=>()=>{const l=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&f(o)){o.visible=false;l.push(o)}});return()=>l.forEach(o=>o.visible=true)};const inJ=o=>{for(let p=o;p;p=p.parent)if(jets.some(j=>j.m.g===p))return true;return false};return{terrain:hide(o=>o===terrain),trees:hide(o=>o===treeMesh),jets:hide(inJ),sky:hide(o=>o===sky),clouds:hide(o=>o===clouds.m),particles:hide(o=>o.renderOrder===3),shadow:()=>{sun.castShadow=false;return()=>sun.castShadow=true}}},TGT:Jet,fireBullet,stepBullets,NET,get SPAWN(){return SPAWN},losClear,shot(az,el,d,z=0,fov=40){const p=player;hc.clearRect(0,0,9999,9999);const o=V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(V(0,0,z)).applyQuaternion(p.q);camera.position.copy(p.pos).add(o);camera.up.copy(p.up);camera.lookAt(V(0,0,z).applyQuaternion(p.q).add(p.pos));camera.up.set(0,1,0);camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();render()},G,opt,TUT,jets,missiles,laser,flares,bullets,keys,mouse,camQ,camera,renderer,groundH,llToWorld,RW,tick,startGame,toMenu,step:simulate,Missile,Bomb,sees,canLock,TYPES,get player(){return player},get state(){return state},steer,nodeCount:()=>terrain.geometry.instanceCount,V,THREE};
+ toMenu();try{sessionStorage.removeItem('alpine-retry')}catch(e){}restoreUi();QUEST.link();last=performance.now();requestAnimationFrame(frame)}catch(e){console.error(e);say('Could not load the map ('+(e.message||e)+'). The terrain is streamed, so check your internet connection and reload the page.')}})();
+window.__sim={K,MAPID,get isWater(){return isWater},HANGAR,get bombs(){return bombs},RADAR,MIS,Unit,QUEST,setPR(v){pr=v;resize()},get PR(){return pr},get composer(){return composer},get scene(){return scene},drawHud,render,parts(){const hide=f=>()=>{const l=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&f(o)){o.visible=false;l.push(o)}});return()=>l.forEach(o=>o.visible=true)};const inJ=o=>{for(let p=o;p;p=p.parent)if(jets.some(j=>j.m.g===p))return true;return false};return{terrain:hide(o=>o===terrain),trees:hide(o=>o===treeMesh),jets:hide(inJ),sky:hide(o=>o===sky),clouds:hide(o=>o===clouds.m),particles:hide(o=>o.renderOrder===3),shadow:()=>{sun.castShadow=false;return()=>sun.castShadow=true}}},TGT:Jet,fireBullet,stepBullets,NET,get SPAWN(){return SPAWN},losClear,shot(az,el,d,z=0,fov=40){const p=player;hc.clearRect(0,0,9999,9999);const o=V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(V(0,0,z)).applyQuaternion(p.q);camera.position.copy(p.pos).add(o);camera.up.copy(p.up);camera.lookAt(V(0,0,z).applyQuaternion(p.q).add(p.pos));camera.up.set(0,1,0);camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();render()},G,opt,TUT,jets,missiles,laser,flares,bullets,keys,mouse,camQ,camera,renderer,groundH,llToWorld,RW,tick,startGame,toMenu,step:simulate,Missile,Bomb,sees,canLock,TYPES,get player(){return player},get state(){return state},steer,nodeCount:()=>terrain.geometry.instanceCount,V,THREE};
 </script></body></html>
