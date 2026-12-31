@@ -557,8 +557,22 @@ function jetParts(type){if(geoCache[type])return geoCache[type];const B=[],D=[],
  if(TEX[type])return geoCache[type]=texParts(type,both,add,B);
  if(type==='j20'){
   /* real mesh (see 14_j20mesh.js for the credit). Every moving part is its own piece; opos keeps the rest position so the paint never slides */
-  const geo=unpack(J20M);
-  const[f0,f1]=J20M.flap,part=(k,o)=>s=>{const q=[s*o[0],o[1],o[2]];return[geo(k+(s>0?'L':'R'),q),q]};
+  /* the model is the older J-20. Measured against side and plan drawings of the J-20A it is put right here: spine raised to the canopy and sloping back, flatter rear belly, taller fins, bigger canards, wingtips 13 m apart, longer nozzles. Only shapes move: opos keeps the old place, so the paint stays put */
+  const base=unpack(J20M),SP=[[-7.1,0],[-6.5,.03],[-6,.10],[-5.6,.17],[-5,.24],[-4.5,.27],[-4,.24],[-3.5,.20],[-3,.17],[-2.4,.14],[-1,.14],[1,.15],[3,.15],[4.5,.11],[6,.05],[7.3,0]],
+   hump=z=>{if(z<=-7.1||z>=7.3)return 0;let i=0;while(SP[i+1][0]<z)i++;const[a,h]=SP[i],[b,k]=SP[i+1],[,g]=SP[i-1]||SP[i],[,l]=SP[i+2]||SP[i+1],t=(z-a)/(b-a);return .5*(2*h+(k-g)*t+(2*g-5*h+4*k-l)*t*t+(3*h-g-3*k+l)*t*t*t)},
+   warp=(k,[x,y,z])=>{const s=x<0?-1:1,u=Math.abs(x);if(k.startsWith('noz')){const c=.747,g=1.07;return[s*(c+(u-c)*g),-.075+(y+.075)*g,z<7.31?z:7.31+(z-7.31)*1.5]}
+    if(k.startsWith('rud'))return[s*(2.19+(u-2.19)*1.1),y+Math.max(0,y-.5)*.1,z+Math.max(0,y-.5)*.05];
+    if(k.startsWith('can')&&k.length===4)return[s*(1.88+(u-1.88)*1.075),y,z+(u-1.88)*.02];if(/^(seat|dash|strut|tyre|bay|ir)/.test(k))return[x,y,z];
+    let X=u,Y=y,Z=z;if(u>3.2){X=3.2+(u-3.2)*.956;Z+=.14*(u-3.2)/3.4*sstep(3,6,z)}
+    /* strake between canard and wing bows outward */if(z>-2.1&&z<.3&&k==='body')X+=.17*Math.sin((z+2.1)/2.4*Math.PI)**2*sstep(1.6,2.1,u)*sstep(-.1,.3,y)*(1-sstep(2.6,3.2,u));
+    Y+=hump(z)*(1-sstep(.12,lerp(.95,1.35,sstep(-5,-1,z)),u))*sstep(.3,.7,y);
+    if(y<-.35)Y+=.11*sstep(1,2.6,z)*(1-sstep(6.5,8,z))*sstep(-.35,-.9,y);return[s*X,Y,Z]},
+   /* the spine is a few long flat strips: cut them small enough to bend */
+   fine=g=>{const A=Object.entries(g.attributes).map(([k,a])=>[k,a.itemSize,Array.from(a.array)]),P=A.find(a=>a[0]==='position')[2];let I=Array.from(g.index.array);for(let r=0;r<5;r++){const E=new Map(),O=[],mid=(i,j)=>{const a=3*i,b=3*j,x=Math.min(Math.abs(P[a]),Math.abs(P[b])),z=Math.max(P[a+2],P[b+2]),w=Math.min(P[a+2],P[b+2]);if(Math.max(P[a+1],P[b+1])<.3||x>1.4||z<-7.2||w>7.4||Math.hypot(P[a]-P[b],P[a+1]-P[b+1],(P[a+2]-P[b+2])*.6)<.24)return-1;const k=i<j?i*1e6+j:j*1e6+i;let m=E.get(k);if(m===undefined){m=P.length/3;for(const[,n,v]of A)for(let c=0;c<n;c++)v.push((v[i*n+c]+v[j*n+c])/2);E.set(k,m)}return m};
+     for(let t=0;t<I.length;t+=3){const v=[I[t],I[t+1],I[t+2]],m=[mid(v[0],v[1]),mid(v[1],v[2]),mid(v[2],v[0])],n=m.filter(q=>q>=0).length;if(!n)O.push(...v);else if(n===3)O.push(v[0],m[0],m[2],m[0],v[1],m[1],m[2],m[1],v[2],m[0],m[1],m[2]);else{let i=n===1?m.findIndex(q=>q>=0):(m.findIndex(q=>q<0)+1)%3;const a=v[i],b=v[(i+1)%3],c=v[(i+2)%3],p=m[i],q=m[(i+1)%3];if(n===1)O.push(a,p,c,p,b,c);else O.push(p,b,q,a,p,q,a,q,c)}}if(O.length===I.length)break;I=O}
+    const q=new THREE.BufferGeometry();for(const[k,n,v]of A)q.setAttribute(k,new THREE.Float32BufferAttribute(v,n));q.setIndex(I);return q},
+   geo=(k,o,lo)=>{let g=base(k,undefined,lo);if(/^(body|canSkin|canFrame|glass)$/.test(k))g=fine(g);const P=g.attributes.position,M9=g.attributes.normal,e=.004,o2=o?warp(k,o):[0,0,0],J=new THREE.Matrix3(),n=V();for(let i=0;i<P.count;i++){const p=[P.getX(i),P.getY(i),P.getZ(i)],q=warp(k,p);if(q[0]!==p[0]||q[1]!==p[1]||q[2]!==p[2]){const[a,b,c]=[0,1,2].map(d=>{const r=[...p];r[d]+=e;const h=[...p];h[d]-=e;const A=warp(k,r),B=warp(k,h);return A.map((v,t)=>(v-B[t])/(2*e))});J.set(a[0],b[0],c[0],a[1],b[1],c[1],a[2],b[2],c[2]).invert().transpose();n.fromBufferAttribute(M9,i).applyMatrix3(J).normalize();M9.setXYZ(i,n.x,n.y,n.z)}P.setXYZ(i,q[0]-o2[0],q[1]-o2[1],q[2]-o2[2])}return g};
+  const[f0,f1]=J20M.flap,part=(k,o)=>s=>{const q=[s*o[0],o[1],o[2]];return[geo(k+(s>0?'L':'R'),q),warp(k+'L',q)]};
   M.mesh=true;M.body=geo('body');M.canG=geo('glass');M.frame=geo('canFrame');M.canSkin=geo('canSkin');M.shut=geo('shut');M.open=geo('open');M.seat=geo('seat',undefined,.2);M.dash=geo('dash',undefined,.2);M.strut=geo('strut');M.tyre=geo('tyre');M.nozG=s=>geo(s>0?'nozR':'nozL',undefined,.15);
   /* blanks at the back of the intake ducts and ahead of the burners */
   M.dark=merge([1,-1].flatMap(s=>[box(.80,.78,.03,s*.73,-.125,-1.69),rod([s*.747,-.075,7.36],[s*.747,-.075,7.38],.47,.47,28)]));
@@ -567,7 +581,7 @@ function jetParts(type){if(geoCache[type])return geoCache[type];const B=[],D=[],
   const bb=[box(2.16,.03,3.86,0,-.52,-1.2),box(.03,.46,3.86,1.08,-.74,-1.2),box(.03,.46,3.86,-1.08,-.74,-1.2),box(.04,.44,3.8,0,-.74,-1.2),box(2.1,.44,.03,0,-.74,-3.05),box(2.1,.44,.03,0,-.74,.62)];for(let z=-2.7;z<.6;z+=.55)bb.push(box(2.1,.06,.05,0,-.56,z));for(const x of[.27,-.27,.79,-.79])bb.push(box(.07,.12,2,x,-.60,-1.2));M.bayG={rad0:merge(bb)};
   for(const s of[1,-1])M.bayG['ir'+s]=merge([box(.03,.56,2.94,s*1.13,-.38,-1.87),box(.55,.03,2.94,s*1.40,-.09,-1.87),box(.30,.03,2.94,s*1.28,-.67,-1.87),box(.32,.56,.03,s*1.29,-.38,-3.32),box(.32,.56,.03,s*1.29,-.38,-.43),box(.16,.06,1.5,s*1.22,-.38,-1.87)]);
   M.st=[[1.38,-.38,-1.87,0],[-1.38,-.38,-1.87,0],[.27,-.76,-1.2,1],[-.27,-.76,-1.2,1],[.79,-.76,-1.2,1],[-.79,-.76,-1.2,1]];
-  M.noz=[[.747,-.075,7.62,.44,.56],[-.747,-.075,7.62,.44,.56]];M.eye=[0,1.09,-6.90];M.r=5.6;M.tips=[[6.6],[-6.6]];M.pl=7.8;M.gl=2.34;M.gunP=[0,0,0];M.gear=[];M.lights=[[-6.45,-.08,5.4],[6.45,-.08,5.4],[0,.62,6.9]];
+  M.noz=[[.747,-.075,7.86,.47,.80],[-.747,-.075,7.86,.47,.80]];M.eye=[0,1.09,-6.90];M.r=5.6;M.tips=[[6.45],[-6.45]];M.pl=7.8;M.gl=2.34;M.gunP=[0,0,0];M.gear=[];M.lights=[[-6.32,-.08,5.5],[6.32,-.08,5.5],[0,.62,6.9]];
   return geoCache[type]=M;
  }else{
   /* real mesh (see 14_su27mesh.js for the credit) */
